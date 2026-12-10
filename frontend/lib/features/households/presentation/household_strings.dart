@@ -134,9 +134,6 @@ abstract final class HouseholdStrings {
   static const openExisting = 'Entrar al hogar existente';
   static const retry = 'Reintentar';
   static const waiting = 'Cargando…';
-  static const home = 'Inicio';
-  static const homeSoon =
-      'Pronto podrás organizar aquí las tareas de tu hogar.';
   static const myHouseholds = 'Mis hogares';
   static const weekdays = [
     'Lunes',

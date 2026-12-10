@@ -18,6 +18,10 @@ const _destinations = {
   RouteNames.householdPreferences: '/households/:householdId/preferences',
   RouteNames.householdTemplates: '/households/:householdId/templates',
   RouteNames.home: '/home',
+  RouteNames.tasks: '/tasks',
+  RouteNames.load: '/load',
+  RouteNames.household: '/household',
+  RouteNames.notifications: '/notifications',
 };
 
 class N2Screen {

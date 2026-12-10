@@ -25,6 +25,7 @@ enum AppIcons {
   copy('copy', 18),
   eye('eye', 22),
   eyeOff('eye-off', 22),
+  food('food', 18),
   flagChile('flag-chile', 24, height: 16, tinted: false),
   hand('hand', 18),
   handHeart('hand-heart', 18),
@@ -39,15 +40,20 @@ enum AppIcons {
   pawOutline('paw-outline', 18),
   plus('plus', 18),
   refresh('refresh', 18),
+  repeat('repeat', 16),
   share('share', 20),
   shield('shield', 14),
   shieldCheck('shield-check', 16),
   shieldLarge('shield-large', 20),
   sparkle('sparkle', 18),
+  sparkles('sparkles', 18),
   swap('swap', 18),
   tasks('tasks', 24),
   template('template', 20),
-  users('users', 24);
+  timer('timer', 16),
+  unassigned('unassigned', 16),
+  users('users', 24),
+  wrench('wrench', 18);
 
   const AppIcons(this.file, this.size, {double? height, this.tinted = true})
     : height = height ?? size;

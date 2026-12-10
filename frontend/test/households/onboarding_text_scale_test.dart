@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hogar_app/features/households/presentation/screens/home_placeholder_screen.dart';
 import 'package:hogar_app/features/households/presentation/screens/household_choice_screen.dart';
 import 'package:hogar_app/features/households/presentation/screens/household_create_screen.dart';
 import 'package:hogar_app/features/households/presentation/screens/household_invite_screen.dart';
@@ -52,7 +51,6 @@ void main() {
     'A7': const PreferencesScreen(householdId: 'household-1'),
     'A9': const TemplatesScreen(householdId: 'household-1'),
     'A10': const HouseholdJoinScreen(),
-    'home': const HomePlaceholderScreen(),
   };
   for (final entry in screens.entries) {
     testWidgets('${entry.key} lays out at 200 percent text', (tester) async {

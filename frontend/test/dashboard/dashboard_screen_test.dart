@@ -1,0 +1,153 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hogar_app/core/router/route_names.dart';
+import 'package:hogar_app/features/dashboard/presentation/screens/dashboard_screen.dart';
+import '../notifications/notification_fixtures.dart';
+import '../support/fake_http_adapter.dart';
+import '../support/n2_screen_harness.dart';
+import 'dashboard_fixtures.dart';
+
+HttpResponder respondWith(Map<String, dynamic> dashboard) => (request) async {
+  if (request.uri.path.endsWith('/notifications')) {
+    return jsonResponse(notificationPageJson([], unreadCount: 0));
+  }
+  return jsonResponse(dashboard);
+};
+
+void main() {
+  final yesterday = DateTime.now().subtract(const Duration(days: 1));
+  final busy = dashboardJson(
+    overdue: [
+      taskJson(
+        id: 'late',
+        title: 'Sacar el reciclaje',
+        category: 'maintenance',
+        due: yesterday,
+        time: '19:00',
+        status: 'overdue',
+        minutes: 10,
+      ),
+    ],
+    today: [
+      taskJson(
+        id: 'dinner',
+        title: 'Cocinar la cena',
+        category: 'food',
+        time: '20:00',
+        minutes: 45,
+      ),
+      taskJson(id: 'laundry', title: 'Poner la lavadora', time: '18:30'),
+    ],
+    available: [
+      taskJson(
+        id: 'plants',
+        title: 'Regar las plantas',
+        time: '19:00',
+        minutes: 15,
+        free: true,
+      ),
+    ],
+  );
+
+  testWidgets('B1 shows my week and the task sections', (tester) async {
+    await pumpN2Screen(tester, const DashboardScreen(), respondWith(busy));
+    expect(find.text('Hola, Marta'), findsOneWidget);
+    expect(find.text('4 h 40'), findsOneWidget);
+    expect(find.text('3 h 20 hechas · 7 de 10 tareas'), findsOneWidget);
+    expect(find.text('Acordado 30 %'), findsOneWidget);
+    expect(find.text('Atrasada'), findsOneWidget);
+    expect(find.text('Ayer 19:00'), findsOneWidget);
+    expect(find.text('Tarea actual'), findsOneWidget);
+    expect(find.text('Hoy 18:30'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Regar las plantas'), 200);
+    expect(find.text('Tareas de hoy'), findsOneWidget);
+    expect(find.text('1 h 10'), findsOneWidget);
+    expect(find.text('Disponibles para tomar'), findsOneWidget);
+    expect(find.text('Sin responsable'), findsOneWidget);
+  });
+
+  testWidgets('B1 picks the earliest pending task of today as current', (
+    tester,
+  ) async {
+    await pumpN2Screen(tester, const DashboardScreen(), respondWith(busy));
+    final current = tester.getTopLeft(find.text('Poner la lavadora')).dy;
+    final later = tester.getTopLeft(find.text('Cocinar la cena')).dy;
+    expect(current, lessThan(later));
+  });
+
+  testWidgets('B1 opens the load tab from my week', (tester) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const DashboardScreen(),
+      respondWith(busy),
+    );
+    await tapText(tester, 'Ver detalle');
+    expect(screen.location, '/load');
+    expect(find.text(RouteNames.load), findsOneWidget);
+  });
+
+  testWidgets('B3 invites admins to use a template when nothing is pending', (
+    tester,
+  ) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const DashboardScreen(),
+      respondWith(dashboardJson()),
+    );
+    expect(find.text('Hoy no hay nada pendiente'), findsOneWidget);
+    await tapText(tester, 'Usar una plantilla');
+    expect(screen.location, '/households/household-1/templates');
+  });
+
+  testWidgets('B3 hides templates from members', (tester) async {
+    await pumpN2Screen(
+      tester,
+      const DashboardScreen(),
+      respondWith(dashboardJson(role: 'member')),
+    );
+    expect(find.text('Hoy no hay nada pendiente'), findsOneWidget);
+    expect(find.text('Usar una plantilla'), findsNothing);
+  });
+
+  testWidgets('B4 shows a skeleton while the panel loads', (tester) async {
+    final pending = Completer<ResponseBody>();
+    await pumpN2Screen(
+      tester,
+      const DashboardScreen(),
+      (request) => request.uri.path.endsWith('/dashboard')
+          ? pending.future
+          : Future.value(jsonResponse(notificationPageJson([]))),
+    );
+    expect(find.text('Cargando el panel del hogar…'), findsOneWidget);
+    pending.complete(jsonResponse(dashboardJson()));
+    await settle(tester);
+    expect(find.text('Hoy no hay nada pendiente'), findsOneWidget);
+  });
+
+  testWidgets('the panel offers a retry when it cannot load', (tester) async {
+    var calls = 0;
+    await pumpN2Screen(tester, const DashboardScreen(), (request) async {
+      if (!request.uri.path.endsWith('/dashboard')) {
+        return jsonResponse(notificationPageJson([]));
+      }
+      calls++;
+      return calls == 1
+          ? apiError('SERVICE_UNAVAILABLE', 503)
+          : jsonResponse(dashboardJson());
+    });
+    await tapText(tester, 'Reintentar');
+    expect(find.text('Hoy no hay nada pendiente'), findsOneWidget);
+  });
+
+  testWidgets('B1 lays out at 200 percent text', (tester) async {
+    await pumpN2Screen(
+      tester,
+      const DashboardScreen(),
+      respondWith(busy),
+      scale: 2,
+    );
+    expect(tester.takeException(), isNull);
+  });
+}
