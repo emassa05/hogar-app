@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 enum AppIcons {
+  alert('alert', 18),
   alertCircle('alert-circle', 16),
   arrowRight('arrow-right', 20),
   baby('baby', 18),
   balance('balance', 24),
   ban('ban', 18),
+  bell('bell', 20),
   building('building', 18),
+  calendar('calendar', 18),
   check('check', 12),
   checkCircle('check-circle', 16),
   checkCircleLarge('check-circle-22', 22),
@@ -23,6 +26,7 @@ enum AppIcons {
   eye('eye', 22),
   eyeOff('eye-off', 22),
   flagChile('flag-chile', 24, height: 16, tinted: false),
+  hand('hand', 18),
   handHeart('hand-heart', 18),
   heart('heart', 18),
   home('home', 24),
@@ -39,6 +43,8 @@ enum AppIcons {
   shield('shield', 14),
   shieldCheck('shield-check', 16),
   shieldLarge('shield-large', 20),
+  sparkle('sparkle', 18),
+  swap('swap', 18),
   tasks('tasks', 24),
   template('template', 20),
   users('users', 24);
