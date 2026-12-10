@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_icon.dart';
@@ -10,6 +12,9 @@ import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/segmented_tabs.dart';
 import '../../../../core/widgets/tab_layout.dart';
+import '../../../suggestions/presentation/suggestion_controller.dart';
+import '../../../suggestions/presentation/suggestion_strings.dart';
+import '../../../suggestions/presentation/widgets/discover_banner.dart';
 import '../../domain/load_distribution.dart';
 import '../load_providers.dart';
 import '../load_strings.dart';
@@ -80,32 +85,44 @@ class LoadScreen extends ConsumerWidget {
   }
 }
 
-class _LoadContent extends StatelessWidget {
+class _LoadContent extends ConsumerWidget {
   const _LoadContent({required this.distribution});
   final LoadDistribution distribution;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      DistributionCard(distribution: distribution),
-      Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 4),
-        child: SectionLabel(
-          label: LoadStrings.byMember,
-          count: distribution.members.length,
-        ),
-      ),
-      for (final member in distribution.members)
+  Widget build(BuildContext context, WidgetRef ref) {
+    final suggestions =
+        ref.watch(suggestionControllerProvider).valueOrNull?.items ?? const [];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        DistributionCard(distribution: distribution),
+        if (suggestions.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          DiscoverBanner(
+            title: SuggestionStrings.toBalance(suggestions.length),
+            body: suggestions.first.summary,
+            onTap: () => context.pushNamed(RouteNames.suggestions),
+          ),
+        ],
         Padding(
-          padding: const EdgeInsets.only(top: 12),
-          child: MemberLoadCard(
-            member: member,
-            share: distribution.plannedShareOf(member),
+          padding: const EdgeInsets.only(top: 20, bottom: 4),
+          child: SectionLabel(
+            label: LoadStrings.byMember,
+            count: distribution.members.length,
           ),
         ),
-    ],
-  );
+        for (final member in distribution.members)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: MemberLoadCard(
+              member: member,
+              share: distribution.plannedShareOf(member),
+            ),
+          ),
+      ],
+    );
+  }
 }
 
 class _StepButton extends StatelessWidget {
