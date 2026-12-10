@@ -18,6 +18,7 @@ import '../../features/households/presentation/screens/household_choice_screen.d
 import '../../features/households/presentation/screens/household_create_screen.dart';
 import '../../features/households/presentation/screens/household_invite_screen.dart';
 import '../../features/households/presentation/screens/household_join_screen.dart';
+import '../../features/load/presentation/screens/load_screen.dart';
 import '../../features/notifications/presentation/screens/notification_center_screen.dart';
 import '../../features/profile/presentation/screens/availability_screen.dart';
 import '../../features/profile/presentation/screens/preferences_screen.dart';
@@ -178,7 +179,7 @@ GoRouter appRouter(Ref ref) {
               ),
               RouteNames.home => const DashboardScreen(),
               RouteNames.tasks => const TabPlaceholder(tab: AppTab.tasks),
-              RouteNames.load => const TabPlaceholder(tab: AppTab.load),
+              RouteNames.load => const LoadScreen(),
               RouteNames.household => const TabPlaceholder(
                 tab: AppTab.household,
               ),
