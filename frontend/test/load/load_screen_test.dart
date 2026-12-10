@@ -6,7 +6,7 @@ import 'load_fixtures.dart';
 
 HttpResponder respondWith(Map<String, dynamic> load, {List<Uri>? log}) =>
     (request) async {
-      log?.add(request.uri);
+      if (request.uri.path.endsWith('/load')) log?.add(request.uri);
       return jsonResponse(load);
     };
 
