@@ -28,6 +28,7 @@ abstract final class AppStrings {
   static const home = 'Inicio';
   static const tasks = 'Tareas';
   static const load = 'Carga';
+  static const suggestions = 'Sugerencias';
   static const household = 'Hogar';
   static const notifications = 'Avisos';
   static const myProfile = 'Mi perfil';

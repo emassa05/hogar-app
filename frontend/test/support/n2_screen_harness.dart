@@ -22,6 +22,8 @@ const _destinations = {
   RouteNames.load: '/load',
   RouteNames.household: '/household',
   RouteNames.notifications: '/notifications',
+  RouteNames.suggestions: '/load/suggestions',
+  RouteNames.suggestionDetail: '/load/suggestions/:suggestionId',
 };
 
 class N2Screen {

@@ -23,4 +23,6 @@ abstract final class RouteNames {
   static const load = 'load';
   static const household = 'household';
   static const notifications = 'notifications';
+  static const suggestions = 'suggestions';
+  static const suggestionDetail = 'suggestion-detail';
 }

@@ -23,6 +23,8 @@ import '../../features/notifications/presentation/screens/notification_center_sc
 import '../../features/profile/presentation/screens/availability_screen.dart';
 import '../../features/profile/presentation/screens/preferences_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/suggestions/presentation/screens/suggestion_detail_screen.dart';
+import '../../features/suggestions/presentation/screens/suggestions_screen.dart';
 import '../../features/templates/presentation/screens/templates_screen.dart';
 import '../l10n/app_strings.dart';
 import '../session/session_controller.dart';
@@ -87,6 +89,11 @@ GoRouter appRouter(Ref ref) {
     RouteNames.load: ('/load', AppStrings.load),
     RouteNames.household: ('/household', AppStrings.household),
     RouteNames.notifications: ('/notifications', AppStrings.notifications),
+    RouteNames.suggestions: ('/load/suggestions', AppStrings.suggestions),
+    RouteNames.suggestionDetail: (
+      '/load/suggestions/:suggestionId',
+      AppStrings.suggestions,
+    ),
   };
   final router = GoRouter(
     refreshListenable: refresh,
@@ -184,6 +191,10 @@ GoRouter appRouter(Ref ref) {
                 tab: AppTab.household,
               ),
               RouteNames.notifications => const NotificationCenterScreen(),
+              RouteNames.suggestions => const SuggestionsScreen(),
+              RouteNames.suggestionDetail => SuggestionDetailScreen(
+                suggestionId: state.pathParameters['suggestionId']!,
+              ),
               _ => AppScaffold(
                 header: StepHeader(title: entry.value.$2),
                 child: const Text(AppStrings.foundation),
