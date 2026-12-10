@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/app_strings.dart';
+import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -88,7 +91,19 @@ class _LoadContent extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      DistributionCard(distribution: distribution),
+      DistributionCard(
+        distribution: distribution,
+        footer: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: TextLinkButton(
+              label: LoadStrings.seeHistory,
+              onPressed: () => context.pushNamed(RouteNames.loadHistory),
+            ),
+          ),
+        ),
+      ),
       Padding(
         padding: const EdgeInsets.only(top: 20, bottom: 4),
         child: SectionLabel(

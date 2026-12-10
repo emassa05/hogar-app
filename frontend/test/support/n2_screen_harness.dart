@@ -20,6 +20,7 @@ const _destinations = {
   RouteNames.home: '/home',
   RouteNames.tasks: '/tasks',
   RouteNames.load: '/load',
+  RouteNames.loadHistory: '/load/history',
   RouteNames.household: '/household',
   RouteNames.notifications: '/notifications',
 };

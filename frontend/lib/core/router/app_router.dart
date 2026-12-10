@@ -18,6 +18,7 @@ import '../../features/households/presentation/screens/household_choice_screen.d
 import '../../features/households/presentation/screens/household_create_screen.dart';
 import '../../features/households/presentation/screens/household_invite_screen.dart';
 import '../../features/households/presentation/screens/household_join_screen.dart';
+import '../../features/load/presentation/screens/load_history_screen.dart';
 import '../../features/load/presentation/screens/load_screen.dart';
 import '../../features/notifications/presentation/screens/notification_center_screen.dart';
 import '../../features/profile/presentation/screens/availability_screen.dart';
@@ -85,6 +86,7 @@ GoRouter appRouter(Ref ref) {
     RouteNames.home: ('/home', AppStrings.home),
     RouteNames.tasks: ('/tasks', AppStrings.tasks),
     RouteNames.load: ('/load', AppStrings.load),
+    RouteNames.loadHistory: ('/load/history', AppStrings.load),
     RouteNames.household: ('/household', AppStrings.household),
     RouteNames.notifications: ('/notifications', AppStrings.notifications),
   };
@@ -180,6 +182,7 @@ GoRouter appRouter(Ref ref) {
               RouteNames.home => const DashboardScreen(),
               RouteNames.tasks => const TabPlaceholder(tab: AppTab.tasks),
               RouteNames.load => const LoadScreen(),
+              RouteNames.loadHistory => const LoadHistoryScreen(),
               RouteNames.household => const TabPlaceholder(
                 tab: AppTab.household,
               ),
