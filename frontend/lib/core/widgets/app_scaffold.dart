@@ -17,6 +17,7 @@ class AppScaffold extends StatelessWidget {
     this.halos,
     this.background,
     this.bodyPadding,
+    this.bottomBar,
     super.key,
   });
   final Widget child;
@@ -26,6 +27,7 @@ class AppScaffold extends StatelessWidget {
   final List<Halo>? halos;
   final Gradient? background;
   final EdgeInsets? bodyPadding;
+  final Widget? bottomBar;
 
   bool get _household => variant == ScaffoldVariant.household;
 
@@ -122,6 +124,7 @@ class AppScaffold extends StatelessWidget {
                   ),
                 ),
                 if (footer != null) _footer(context),
+                ?bottomBar,
               ],
             ),
           ],

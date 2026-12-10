@@ -32,6 +32,9 @@ abstract final class AppShadows {
   static const outlinedPill = [
     BoxShadow(offset: Offset(0, 2), blurRadius: 6, color: Color(0x0D1E1A5E)),
   ];
+  static const headerAvatar = [
+    BoxShadow(offset: Offset(0, 3), blurRadius: 8, color: Color(0x1F1E1A5E)),
+  ];
   static const card = [
     BoxShadow(offset: Offset(0, 6), blurRadius: 18, color: Color(0x0F1E1A5E)),
   ];

@@ -186,6 +186,14 @@ abstract final class AppTypography {
     letterSpacing: -0.6,
     color: AppColors.textPrimary,
   );
+  static const screenTitle = TextStyle(
+    fontFamily: sans,
+    fontSize: 32,
+    height: 38 / 32,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -0.64,
+    color: AppColors.textPrimary,
+  );
   static const accent = TextStyle(
     fontFamily: serif,
     fontSize: 37,

@@ -5,6 +5,7 @@ enum AppIcons {
   alertCircle('alert-circle', 16),
   arrowRight('arrow-right', 20),
   baby('baby', 18),
+  balance('balance', 24),
   ban('ban', 18),
   building('building', 18),
   check('check', 12),
@@ -38,7 +39,9 @@ enum AppIcons {
   shield('shield', 14),
   shieldCheck('shield-check', 16),
   shieldLarge('shield-large', 20),
-  template('template', 20);
+  tasks('tasks', 24),
+  template('template', 20),
+  users('users', 24);
 
   const AppIcons(this.file, this.size, {double? height, this.tinted = true})
     : height = height ?? size;
