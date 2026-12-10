@@ -172,6 +172,21 @@ final currentWeekLoadProvider =
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 typedef CurrentWeekLoadRef = AutoDisposeFutureProviderRef<LoadDistribution?>;
+String _$loadHistoryHash() => r'7f5f3d0188ad9a3d07ed3fedfcd9539b53a48f18';
+
+@ProviderFor(loadHistory)
+final loadHistoryProvider = AutoDisposeFutureProvider<LoadStatistics?>.internal(
+  loadHistory,
+  name: r'loadHistoryProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$loadHistoryHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+typedef LoadHistoryRef = AutoDisposeFutureProviderRef<LoadStatistics?>;
 String _$loadSelectionHash() => r'744e24a41638c6d50094504b5ed41e904aebbc0e';
 
 @ProviderFor(LoadSelection)
@@ -187,3 +202,18 @@ final loadSelectionProvider =
     );
 
 typedef _$LoadSelection = AutoDisposeNotifier<LoadQuery>;
+String _$historyPeriodHash() => r'54f0c095249aadef96257cb527af8532a919cb46';
+
+@ProviderFor(HistoryPeriod)
+final historyPeriodProvider =
+    AutoDisposeNotifierProvider<HistoryPeriod, LoadPeriod>.internal(
+      HistoryPeriod.new,
+      name: r'historyPeriodProvider',
+      debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+          ? null
+          : _$historyPeriodHash,
+      dependencies: null,
+      allTransitiveDependencies: null,
+    );
+
+typedef _$HistoryPeriod = AutoDisposeNotifier<LoadPeriod>;

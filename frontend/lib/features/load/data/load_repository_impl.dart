@@ -4,6 +4,7 @@ import '../../../core/network/dio_client.dart';
 import '../../../core/result/result.dart';
 import '../domain/load_distribution.dart';
 import '../domain/load_repository.dart';
+import '../domain/load_statistics.dart';
 import 'load_remote_data_source.dart';
 part 'load_repository_impl.g.dart';
 
@@ -21,6 +22,16 @@ class LoadRepositoryImpl implements LoadRepository {
       period: period,
       date: date,
     )).toDomain(),
+  );
+
+  @override
+  Future<Result<LoadStatistics>> statistics(
+    String householdId, {
+    required DateTime from,
+    required DateTime to,
+  }) => capture(
+    () async =>
+        (await remote.statistics(householdId, from: from, to: to)).toDomain(),
   );
 }
 

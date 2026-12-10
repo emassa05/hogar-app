@@ -1,10 +1,16 @@
 import '../../../core/result/result.dart';
 import 'load_distribution.dart';
+import 'load_statistics.dart';
 
 abstract interface class LoadRepository {
   Future<Result<LoadDistribution>> distribution(
     String householdId, {
     required LoadPeriod period,
     required DateTime date,
+  });
+  Future<Result<LoadStatistics>> statistics(
+    String householdId, {
+    required DateTime from,
+    required DateTime to,
   });
 }

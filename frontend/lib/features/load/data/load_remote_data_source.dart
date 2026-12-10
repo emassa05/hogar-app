@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import '../../../core/network/api_response.dart';
 import '../domain/load_distribution.dart';
 import 'load_distribution_dtos.dart';
+import 'load_statistics_dtos.dart';
 
 class LoadRemoteDataSource {
   const LoadRemoteDataSource(this.dio);
@@ -21,6 +22,23 @@ class LoadRemoteDataSource {
       (await dio.get<Object?>(
         '/households/$householdId/load',
         queryParameters: {'period': period.name, 'date': localDate(date)},
+      )).data,
+    ),
+  );
+
+  Future<LoadStatisticsDto> statistics(
+    String householdId, {
+    required DateTime from,
+    required DateTime to,
+  }) async => LoadStatisticsDto.fromJson(
+    ApiResponse.object(
+      (await dio.get<Object?>(
+        '/households/$householdId/statistics',
+        queryParameters: {
+          'period': 'custom',
+          'from': localDate(from),
+          'to': localDate(to),
+        },
       )).data,
     ),
   );
