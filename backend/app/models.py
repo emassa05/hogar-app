@@ -17,6 +17,7 @@ from app.modules.households.models import (
     Restriction,
     TemplateApplication,
 )
+from app.modules.tasks.models import Participation, Task, TaskEvent
 from app.modules.users.models import User
 
 metadata = Base.metadata
@@ -30,11 +31,14 @@ __all__ = [
     "Invitation",
     "LoginThrottle",
     "Membership",
+    "Participation",
     "PhoneVerification",
     "PreferredActivity",
     "RefreshToken",
     "Restriction",
     "SmsDispatch",
+    "Task",
+    "TaskEvent",
     "TemplateApplication",
     "User",
     "metadata",
