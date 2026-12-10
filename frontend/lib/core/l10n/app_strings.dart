@@ -26,6 +26,10 @@ abstract final class AppStrings {
   static const characterPicker = 'ELIGE UN PERSONAJE';
   static const noCharacter = 'Sin elegir';
   static const home = 'Inicio';
+  static const tasks = 'Tareas';
+  static const load = 'Carga';
+  static const household = 'Hogar';
+  static const myProfile = 'Mi perfil';
   static const comingSoon =
       'Próximamente podrás organizar las tareas de tu hogar.';
   static const foundation = 'Estamos preparando tu hogar.';
