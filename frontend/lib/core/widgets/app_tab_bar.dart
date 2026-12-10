@@ -74,7 +74,7 @@ class _TabItem extends StatelessWidget {
       label: tab.label,
       excludeSemantics: true,
       child: InkResponse(
-        onTap: selected ? null : () => context.goNamed(tab.routeName),
+        onTap: () => context.goNamed(tab.routeName),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
