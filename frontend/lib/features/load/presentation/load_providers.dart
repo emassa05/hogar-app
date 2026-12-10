@@ -4,6 +4,7 @@ import '../../../core/result/result_value.dart';
 import '../../../core/session/session_controller.dart';
 import '../data/load_repository_impl.dart';
 import '../domain/load_distribution.dart';
+import '../domain/load_statistics.dart';
 part 'load_providers.g.dart';
 
 typedef LoadQuery = ({LoadPeriod period, DateTime date});
@@ -61,3 +62,38 @@ Future<LoadDistribution?> selectedLoad(Ref ref) {
 @riverpod
 Future<LoadDistribution?> currentWeekLoad(Ref ref) =>
     ref.watch(householdLoadProvider(LoadPeriod.week, _today()).future);
+
+typedef HistoryRange = ({DateTime from, DateTime to});
+
+HistoryRange historyRange(LoadPeriod period, DateTime today) =>
+    switch (period) {
+      LoadPeriod.week => (
+        from: DateTime(today.year, today.month, today.day - today.weekday - 48),
+        to: DateTime(today.year, today.month, today.day - today.weekday + 7),
+      ),
+      LoadPeriod.month => (
+        from: DateTime(today.year, today.month - 5),
+        to: DateTime(today.year, today.month + 1, 0),
+      ),
+    };
+
+@riverpod
+class HistoryPeriod extends _$HistoryPeriod {
+  @override
+  LoadPeriod build() => LoadPeriod.week;
+
+  void select(LoadPeriod period) => state = period;
+}
+
+@riverpod
+Future<LoadStatistics?> loadHistory(Ref ref) async {
+  final householdId = ref.watch(
+    sessionControllerProvider.select((value) => value.user?.activeHouseholdId),
+  );
+  if (householdId == null) return null;
+  final range = historyRange(ref.watch(historyPeriodProvider), _today());
+  return (await ref
+          .read(loadRepositoryProvider)
+          .statistics(householdId, from: range.from, to: range.to))
+      .valueOrThrow;
+}
