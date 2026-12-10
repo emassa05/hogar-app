@@ -7,6 +7,7 @@ import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/tab_layout.dart';
+import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../household_controller.dart';
 import '../household_strings.dart';
 import '../widgets/household_layout.dart' show LoadPlaceholder, asAppException;
@@ -19,6 +20,7 @@ class HomePlaceholderScreen extends ConsumerWidget {
     return TabLayout(
       tab: AppTab.home,
       title: HouseholdStrings.home,
+      actions: const [NotificationBell()],
       child: household.when(
         skipLoadingOnRefresh: false,
         loading: () => const LoadPlaceholder(error: null, onRetry: _noop),

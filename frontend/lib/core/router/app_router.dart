@@ -18,6 +18,7 @@ import '../../features/households/presentation/screens/household_choice_screen.d
 import '../../features/households/presentation/screens/household_create_screen.dart';
 import '../../features/households/presentation/screens/household_invite_screen.dart';
 import '../../features/households/presentation/screens/household_join_screen.dart';
+import '../../features/notifications/presentation/screens/notification_center_screen.dart';
 import '../../features/profile/presentation/screens/availability_screen.dart';
 import '../../features/profile/presentation/screens/preferences_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -84,6 +85,7 @@ GoRouter appRouter(Ref ref) {
     RouteNames.tasks: ('/tasks', AppStrings.tasks),
     RouteNames.load: ('/load', AppStrings.load),
     RouteNames.household: ('/household', AppStrings.household),
+    RouteNames.notifications: ('/notifications', AppStrings.notifications),
   };
   final router = GoRouter(
     refreshListenable: refresh,
@@ -180,6 +182,7 @@ GoRouter appRouter(Ref ref) {
               RouteNames.household => const TabPlaceholder(
                 tab: AppTab.household,
               ),
+              RouteNames.notifications => const NotificationCenterScreen(),
               _ => AppScaffold(
                 header: StepHeader(title: entry.value.$2),
                 child: const Text(AppStrings.foundation),

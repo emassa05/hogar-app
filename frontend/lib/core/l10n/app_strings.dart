@@ -29,6 +29,7 @@ abstract final class AppStrings {
   static const tasks = 'Tareas';
   static const load = 'Carga';
   static const household = 'Hogar';
+  static const notifications = 'Avisos';
   static const myProfile = 'Mi perfil';
   static const comingSoon =
       'Próximamente podrás organizar las tareas de tu hogar.';
