@@ -27,7 +27,9 @@ import '../session/session_controller.dart';
 import '../session/session_state.dart';
 import '../validation/validators.dart';
 import '../widgets/app_scaffold.dart';
+import '../widgets/app_tab_bar.dart';
 import '../widgets/step_header.dart';
+import '../widgets/tab_layout.dart';
 import 'route_names.dart';
 
 part 'app_router.g.dart';
@@ -79,6 +81,9 @@ GoRouter appRouter(Ref ref) {
     ),
     RouteNames.householdJoin: ('/households/join', AppStrings.chooseHousehold),
     RouteNames.home: ('/home', AppStrings.home),
+    RouteNames.tasks: ('/tasks', AppStrings.tasks),
+    RouteNames.load: ('/load', AppStrings.load),
+    RouteNames.household: ('/household', AppStrings.household),
   };
   final router = GoRouter(
     refreshListenable: refresh,
@@ -87,7 +92,7 @@ GoRouter appRouter(Ref ref) {
       final flow = ref.read(authControllerProvider);
       final path = location.uri.path;
       if (session.status == SessionStatus.restoring) return null;
-      final protected = path.startsWith('/households') || path == '/home';
+      final protected = !_isPublic(path);
       final destination = session.user?.activeHouseholdId == null
           ? '/households/start'
           : '/home';
@@ -170,6 +175,11 @@ GoRouter appRouter(Ref ref) {
                 householdId: state.pathParameters['householdId']!,
               ),
               RouteNames.home => const HomePlaceholderScreen(),
+              RouteNames.tasks => const TabPlaceholder(tab: AppTab.tasks),
+              RouteNames.load => const TabPlaceholder(tab: AppTab.load),
+              RouteNames.household => const TabPlaceholder(
+                tab: AppTab.household,
+              ),
               _ => AppScaffold(
                 header: StepHeader(title: entry.value.$2),
                 child: const Text(AppStrings.foundation),
@@ -185,6 +195,13 @@ GoRouter appRouter(Ref ref) {
   });
   return router;
 }
+
+bool _isPublic(String path) =>
+    path == '/' ||
+    path == '/login' ||
+    path == '/account-created' ||
+    path.startsWith('/register/') ||
+    path.startsWith('/recover/');
 
 class _RouterRefresh extends ChangeNotifier {
   void update() => notifyListeners();

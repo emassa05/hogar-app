@@ -5,18 +5,20 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_tab_bar.dart';
+import '../../../../core/widgets/tab_layout.dart';
 import '../household_controller.dart';
 import '../household_strings.dart';
-import '../widgets/household_layout.dart';
+import '../widgets/household_layout.dart' show LoadPlaceholder, asAppException;
 
 class HomePlaceholderScreen extends ConsumerWidget {
   const HomePlaceholderScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final household = ref.watch(activeHouseholdProvider);
-    return HouseholdLayout(
+    return TabLayout(
+      tab: AppTab.home,
       title: HouseholdStrings.home,
-      showBack: false,
       child: household.when(
         skipLoadingOnRefresh: false,
         loading: () => const LoadPlaceholder(error: null, onRetry: _noop),
