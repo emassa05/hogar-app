@@ -1,6 +1,6 @@
 part of 'app_router.dart';
 
-String _$appRouterHash() => r'2ee1aba391c45e42a5a8bd9847aaf5831f8c4e59';
+String _$appRouterHash() => r'3858001af1662cf5bb2bae3a5c063bcd9699abb2';
 
 @ProviderFor(appRouter)
 final appRouterProvider = Provider<GoRouter>.internal(

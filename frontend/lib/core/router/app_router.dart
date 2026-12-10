@@ -13,7 +13,7 @@ import '../../features/auth/presentation/screens/name_screen.dart';
 import '../../features/auth/presentation/screens/password_screen.dart';
 import '../../features/auth/presentation/screens/phone_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
-import '../../features/households/presentation/screens/home_placeholder_screen.dart';
+import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/households/presentation/screens/household_choice_screen.dart';
 import '../../features/households/presentation/screens/household_create_screen.dart';
 import '../../features/households/presentation/screens/household_invite_screen.dart';
@@ -176,7 +176,7 @@ GoRouter appRouter(Ref ref) {
               RouteNames.householdTemplates => TemplatesScreen(
                 householdId: state.pathParameters['householdId']!,
               ),
-              RouteNames.home => const HomePlaceholderScreen(),
+              RouteNames.home => const DashboardScreen(),
               RouteNames.tasks => const TabPlaceholder(tab: AppTab.tasks),
               RouteNames.load => const TabPlaceholder(tab: AppTab.load),
               RouteNames.household => const TabPlaceholder(
