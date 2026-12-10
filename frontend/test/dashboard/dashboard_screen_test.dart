@@ -4,14 +4,21 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/core/router/route_names.dart';
 import 'package:hogar_app/features/dashboard/presentation/screens/dashboard_screen.dart';
+import '../load/load_fixtures.dart';
 import '../notifications/notification_fixtures.dart';
 import '../support/fake_http_adapter.dart';
 import '../support/n2_screen_harness.dart';
 import 'dashboard_fixtures.dart';
 
-HttpResponder respondWith(Map<String, dynamic> dashboard) => (request) async {
+HttpResponder respondWith(
+  Map<String, dynamic> dashboard, {
+  Map<String, dynamic>? load,
+}) => (request) async {
   if (request.uri.path.endsWith('/notifications')) {
     return jsonResponse(notificationPageJson([], unreadCount: 0));
+  }
+  if (request.uri.path.endsWith('/load')) {
+    return load == null ? apiError('NOT_FOUND', 404) : jsonResponse(load);
   }
   return jsonResponse(dashboard);
 };
@@ -109,6 +116,44 @@ void main() {
     );
     expect(find.text('Hoy no hay nada pendiente'), findsOneWidget);
     expect(find.text('Usar una plantilla'), findsNothing);
+  });
+
+  testWidgets('B2 flags the load tab when the week is out of balance', (
+    tester,
+  ) async {
+    await pumpN2Screen(
+      tester,
+      const DashboardScreen(),
+      respondWith(busy, load: loadJson()),
+    );
+    expect(loadAlertDot(), findsOneWidget);
+  });
+
+  testWidgets('B3 confirms a balanced week', (tester) async {
+    await pumpN2Screen(
+      tester,
+      const DashboardScreen(),
+      respondWith(
+        dashboardJson(),
+        load: loadJson(
+          members: [
+            memberLoadJson(
+              id: 'marta',
+              name: 'Marta',
+              share: 30,
+              deviation: 0,
+              imbalanced: false,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.scrollUntilVisible(find.text('Reparto equilibrado'), 200);
+    expect(
+      find.textContaining('Nadie se desvía más de 5 puntos'),
+      findsOneWidget,
+    );
+    expect(loadAlertDot(), findsNothing);
   });
 
   testWidgets('B4 shows a skeleton while the panel loads', (tester) async {
