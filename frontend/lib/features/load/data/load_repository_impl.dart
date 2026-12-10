@@ -1,0 +1,29 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../core/network/dio_client.dart';
+import '../../../core/result/result.dart';
+import '../domain/load_distribution.dart';
+import '../domain/load_repository.dart';
+import 'load_remote_data_source.dart';
+part 'load_repository_impl.g.dart';
+
+class LoadRepositoryImpl implements LoadRepository {
+  const LoadRepositoryImpl(this.remote);
+  final LoadRemoteDataSource remote;
+  @override
+  Future<Result<LoadDistribution>> distribution(
+    String householdId, {
+    required LoadPeriod period,
+    required DateTime date,
+  }) => capture(
+    () async => (await remote.distribution(
+      householdId,
+      period: period,
+      date: date,
+    )).toDomain(),
+  );
+}
+
+@Riverpod(keepAlive: true)
+LoadRepository loadRepository(Ref ref) =>
+    LoadRepositoryImpl(LoadRemoteDataSource(ref.watch(dioClientProvider)));
