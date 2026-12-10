@@ -27,6 +27,7 @@ abstract final class AppColors {
   static const borderSuccess = Color(0xFF17A968);
   static const borderDanger = Color(0xFFDC4747);
   static const borderWarning = Color(0xFFB5790D);
+  static const borderDiscover = Color(0xFF12A2BF);
   static const focus = Color(0xFF5B4FE0);
   static const focusRing = Color(0x245B4FE0);
   static const dangerRing = Color(0x1FDC4747);
