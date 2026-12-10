@@ -20,6 +20,9 @@ abstract final class RouteNames {
   static const householdJoin = 'household-join';
   static const home = 'home';
   static const tasks = 'tasks';
+  static const taskCreate = 'task-create';
+  static const taskDetail = 'task-detail';
+  static const taskEdit = 'task-edit';
   static const load = 'load';
   static const loadHistory = 'load-history';
   static const household = 'household';

@@ -1,0 +1,202 @@
+import '../domain/task_entities.dart';
+
+abstract final class TaskStrings {
+  static const tasks = 'Tareas';
+  static const all = 'Todas';
+  static const mine = 'Mías';
+  static const available = 'Disponibles';
+  static const overdue = 'Atrasadas';
+  static const overdueTag = 'Atrasada';
+  static const upcomingTag = 'Próxima';
+  static const unassignedTag = 'Sin responsable';
+  static const completedTag = 'Completada';
+  static const take = 'Tomar';
+  static const filters = 'Filtros';
+  static const activeFilters = 'Filtros activos';
+  static const clearFilters = 'Limpiar';
+  static const showResults = 'Ver resultados';
+  static const status = 'Estado';
+  static const pendingFilter = 'Pendientes';
+  static const overdueFilter = 'Atrasadas';
+  static const completedFilter = 'Completadas';
+  static const category = 'Categoría';
+  static const anyCategory = 'Todas';
+  static const period = 'Periodo';
+  static const thisWeek = 'Esta semana';
+  static const thisMonth = 'Este mes';
+  static const emptyTitle = 'No hay tareas aquí';
+  static const emptyBody =
+      'Prueba con otro día o cambia los filtros. También puedes crear una tarea nueva.';
+  static const newTask = 'Nueva tarea';
+  static const createTask = 'Crear tarea';
+  static const openTask = 'Abrir tarea';
+  static const taskDetail = 'Detalle de tarea';
+  static const moreActions = 'Más acciones';
+  static const complete = 'Completar';
+  static const completeTask = 'Completar tarea';
+  static const completed = 'Completada';
+  static const howLong = '¿Cuánto tardaste?';
+  static const realTimeHelp =
+      'Se registra el tiempo real para que el índice de carga refleje lo que costó de verdad.';
+  static const register = 'Registrar';
+  static const lessMinutes = 'Restar 5 minutos';
+  static const moreMinutes = 'Sumar 5 minutos';
+  static const takeTitle = '¿Seguro que quieres tomar esta tarea?';
+  static const release = 'Liberar mi parte';
+  static const releaseBody = 'Quedará libre para que otra persona la tome';
+  static const editTask = 'Editar tarea';
+  static const editTaskBody = 'Nombre, categoría, fecha y detalles';
+  static const deleteTask = 'Eliminar tarea';
+  static const deleteTaskBody = 'Se borra para todo el hogar';
+  static const deleteConfirm = 'Eliminar tarea';
+  static const weight = 'Cómo pesa esta tarea';
+  static const participations = 'Participaciones';
+  static const freeSpot = 'Libre';
+  static const saveChanges = 'Guardar cambios';
+  static const name = 'Nombre';
+  static const nameHelp = 'Frases cortas y accionables funcionan mejor.';
+  static const nameHint = 'Limpiar el baño';
+  static const description = 'Descripción o instrucciones';
+  static const descriptionHint = 'Lo que conviene saber para hacerla bien';
+  static const date = 'Fecha';
+  static const time = 'Hora';
+  static const noTime = 'Sin hora';
+  static const chooseCategory = 'Elige una categoría';
+  static const weightTitle = '¿Cuánto pesa esta tarea?';
+  static const weightBody =
+      'Estos cuatro valores alimentan el índice de carga doméstica.';
+  static const durationLabel = 'Duración estimada';
+  static const effort = 'Esfuerzo físico';
+  static const effortHelp =
+      'Cuánto cansa físicamente: agacharse, cargar peso, estar de pie.';
+  static const mentalLoad = 'Carga mental';
+  static const mentalLoadHelp =
+      'Cuánto hay que planificar, recordar o decidir. Es trabajo aunque no se vea.';
+  static const priority = 'Prioridad';
+  static const whoTitle = '¿Quién la hace?';
+  static const assigned = 'Asignada a una persona';
+  static const assignedBody = 'Una responsable concreta';
+  static const shared = 'Compartida';
+  static const sharedBody = 'Varias personas a la vez';
+  static const free = 'Disponible para tomar';
+  static const freeBody = 'Sin responsable; la toma quien pueda';
+  static const chooseAssignee = 'Elige a la responsable';
+  static const choosePeople = 'Elige a quienes participan';
+  static const onlyAdminsAssign =
+      'Solo quien administra el hogar puede asignar tareas a otras personas.';
+  static const back = 'Atrás';
+  static const continueLabel = 'Continuar';
+  static const lowScale = 'Muy bajo';
+  static const highScale = 'Muy alto';
+  static const titleRequired = 'Escribe un nombre para la tarea.';
+  static const categoryRequired = 'Elige una categoría.';
+  static const chooseSomeone = 'Elige al menos a una persona.';
+  static const unavailable = 'Este contenido ya no está disponible.';
+
+  static String stepOf(int step) => 'Paso $step de 3';
+  static String minutes(int value) => '$value min';
+  static String duration(int minutes) {
+    if (minutes < 60) return '$minutes min';
+    final hours = minutes ~/ 60;
+    final rest = minutes % 60;
+    return rest == 0 ? '$hours h' : '$hours h $rest';
+  }
+
+  static String estimated(int minutes) => 'Estimado: ${duration(minutes)}';
+  static String takeBody(int minutes) =>
+      'Pasará a tu nombre y sumará ${duration(minutes)} a tu carga de esta semana.';
+  static String deleteTitle(String title) => '¿Eliminar «$title»?';
+  static const deleteBody =
+      'Se borra para todo el hogar. El historial y las estadísticas anteriores se conservan.';
+  static String completedBy(String name) => 'Completada por $name';
+  static String registeredMinutes(int minutes) =>
+      '${duration(minutes)} registrados';
+  static String scaleLabel(int value) => switch (value) {
+    1 => 'Muy bajo',
+    2 => 'Bajo',
+    3 => 'Medio',
+    4 => 'Alto',
+    _ => 'Muy alto',
+  };
+  static String priorityLabel(TaskPriority priority) => switch (priority) {
+    TaskPriority.low => 'Baja',
+    TaskPriority.medium => 'Media',
+    TaskPriority.high => 'Alta',
+  };
+  static String weightSummary(HouseholdTask task) =>
+      'esfuerzo ${scaleLabel(task.effort).toLowerCase()} · '
+      'carga mental ${scaleLabel(task.mentalLoad).toLowerCase()} · '
+      'prioridad ${priorityLabel(task.priority).toLowerCase()}';
+  static String statusLabel(TaskStatus status) => switch (status) {
+    TaskStatus.pending => pendingFilter,
+    TaskStatus.overdue => overdueFilter,
+    TaskStatus.completed => completedFilter,
+  };
+
+  static const _weekdayLetters = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  static const _weekdayShort = [
+    'Lun',
+    'Mar',
+    'Mié',
+    'Jue',
+    'Vie',
+    'Sáb',
+    'Dom',
+  ];
+  static const _weekdayLong = [
+    'Lunes',
+    'Martes',
+    'Miércoles',
+    'Jueves',
+    'Viernes',
+    'Sábado',
+    'Domingo',
+  ];
+  static const _months = [
+    'ene',
+    'feb',
+    'mar',
+    'abr',
+    'may',
+    'jun',
+    'jul',
+    'ago',
+    'sep',
+    'oct',
+    'nov',
+    'dic',
+  ];
+
+  static String weekdayLetter(DateTime day) => _weekdayLetters[day.weekday - 1];
+  static String weekdayLong(DateTime day) => _weekdayLong[day.weekday - 1];
+  static String shortDate(DateTime day) =>
+      '${_weekdayShort[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
+  static String relativeDay(DateTime day, DateTime today) {
+    final difference = TaskDates.daysBetween(today, day);
+    return switch (difference) {
+      0 => 'Hoy',
+      1 => 'Mañana',
+      -1 => 'Ayer',
+      _ => shortDate(day),
+    };
+  }
+
+  static String dueLabel(HouseholdTask task, DateTime today) {
+    final day = relativeDay(task.dueDate, today);
+    return task.dueTime == null ? day : '$day ${task.dueTime}';
+  }
+}
+
+abstract final class TaskDates {
+  static DateTime dateOnly(DateTime value) =>
+      DateTime(value.year, value.month, value.day);
+  static int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+  static DateTime startOfWeek(DateTime value) =>
+      DateTime(value.year, value.month, value.day - value.weekday + 1);
+  static DateTime addDays(DateTime value, int days) =>
+      DateTime(value.year, value.month, value.day + days);
+}
