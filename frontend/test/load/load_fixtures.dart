@@ -105,3 +105,65 @@ Finder loadAlertDot() => find.byWidgetPredicate(
       widget.decoration is BoxDecoration &&
       (widget.decoration! as BoxDecoration).color == AppColors.iconDanger,
 );
+
+Map<String, dynamic> memberStatisticsJson({
+  required String id,
+  required String name,
+  String avatar = 'indigo',
+  int minutes = 200,
+  int? capacity = 50,
+  int completed = 5,
+  int overdue = 1,
+  int reassigned = 1,
+  int unplanned = 0,
+}) => {
+  'member': {
+    'user_id': id,
+    'display_name': name,
+    'avatar': avatar,
+    'is_active': true,
+  },
+  'completed_count': completed,
+  'overdue_count': overdue,
+  'reassigned_count': reassigned,
+  'unplanned_count': unplanned,
+  'planned': figuresJson(minutes: minutes),
+  'completed': figuresJson(minutes: minutes ~/ 2),
+  'capacity_percent': capacity,
+};
+
+Map<String, dynamic> statisticsJson({List<int> ivanMinutes = const []}) {
+  final weeks = ivanMinutes.isEmpty ? [100, 120, 160] : ivanMinutes;
+  final series = [
+    for (final (index, minutes) in weeks.indexed)
+      {
+        'range': {
+          'start': '2026-03-${(2 + index * 7).toString().padLeft(2, '0')}',
+          'end': '2026-03-${(8 + index * 7).toString().padLeft(2, '0')}',
+        },
+        'members': [
+          memberStatisticsJson(id: 'marta', name: 'Marta Núñez', minutes: 100),
+          memberStatisticsJson(
+            id: 'ivan',
+            name: 'Iván Ríos',
+            avatar: 'peach',
+            minutes: minutes,
+            unplanned: 2,
+          ),
+        ],
+      },
+  ];
+  return {
+    'range': {'start': '2026-03-02', 'end': '2026-03-22'},
+    'members': (series.last['members']! as List),
+    'totals': {
+      'completed_count': 30,
+      'overdue_count': 6,
+      'reassigned_count': 6,
+      'unplanned_count': 6,
+      'planned': figuresJson(),
+      'completed': figuresJson(),
+    },
+    'series': series,
+  };
+}
