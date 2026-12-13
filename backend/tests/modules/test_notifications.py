@@ -7,7 +7,7 @@ from app.common.clock import utc_now
 from app.common.database import get_database
 from app.modules.notifications.models import NotificationType
 from app.modules.notifications.service import NotificationService
-from tests.factories import RegisteredUser, create_household
+from tests.factories import RegisteredUser, create_household, join_household
 
 
 async def seed_notifications(user: RegisteredUser, household_id: str, count: int) -> None:
@@ -25,6 +25,30 @@ async def seed_notifications(user: RegisteredUser, household_id: str, count: int
         for offset, notification in enumerate(session.new):
             notification.created_at = utc_now() - timedelta(minutes=offset)
         await session.commit()
+
+
+async def test_admins_receive_member_joined_notification(
+    client: AsyncClient, marta: RegisteredUser, pablo: RegisteredUser
+) -> None:
+    household = await create_household(client, marta)
+    await join_household(client, pablo, marta, household["id"])
+
+    response = await client.get(
+        "/notifications", params={"household_id": household["id"]}, headers=marta.headers
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["unread_count"] == 1
+    assert body["next_cursor"] is None
+    [notification] = body["items"]
+    assert notification["type"] == "member_joined"
+    assert notification["household_id"] == household["id"]
+    assert notification["title"] == "Pablo se unió al hogar"
+    assert notification["data"] == {"household_id": household["id"], "user_id": pablo.user_id}
+    assert notification["read_at"] is None
+    pablo_inbox = await client.get("/notifications", headers=pablo.headers)
+    assert pablo_inbox.json() == {"items": [], "next_cursor": None, "unread_count": 0}
 
 
 async def test_inbox_paginates_newest_first(client: AsyncClient, marta: RegisteredUser) -> None:
