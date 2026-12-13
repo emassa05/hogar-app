@@ -17,6 +17,7 @@ from app.modules.households.models import (
     Restriction,
     TemplateApplication,
 )
+from app.modules.notifications.models import Notification
 from app.modules.users.models import User
 
 metadata = Base.metadata
@@ -30,6 +31,7 @@ __all__ = [
     "Invitation",
     "LoginThrottle",
     "Membership",
+    "Notification",
     "PhoneVerification",
     "PreferredActivity",
     "RefreshToken",

@@ -10,6 +10,7 @@ from app.modules.households.router import (
     profiles_router,
     templates_router,
 )
+from app.modules.notifications.router import router as notifications_router
 from app.modules.users.router import router as users_router
 
 api_router = APIRouter(dependencies=[Depends(default_rate_limit)])
@@ -21,3 +22,4 @@ api_router.include_router(invitations_router)
 api_router.include_router(profiles_router)
 api_router.include_router(templates_router)
 api_router.include_router(catalog_router)
+api_router.include_router(notifications_router)
