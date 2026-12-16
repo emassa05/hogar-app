@@ -415,32 +415,29 @@ class _CommentTextSheetState extends State<CommentTextSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: SheetFrame(
-      title: widget.title,
-      children: [
-        AppTextField(
-          label: widget.label,
-          controller: _text,
-          hintText: widget.hint,
-          maxLength: widget.maxLength,
-          maxLines: 4,
+  Widget build(BuildContext context) => SheetFrame(
+    title: widget.title,
+    children: [
+      AppTextField(
+        label: widget.label,
+        controller: _text,
+        hintText: widget.hint,
+        maxLength: widget.maxLength,
+        maxLines: 4,
+        compact: true,
+        textCapitalization: TextCapitalization.sentences,
+        onChanged: (_) => setState(() {}),
+      ),
+      SheetButtons(
+        primary: PrimaryButton(
+          label: widget.action,
           compact: true,
-          textCapitalization: TextCapitalization.sentences,
-          onChanged: (_) => setState(() {}),
+          onPressed: _text.text.trim().isEmpty
+              ? null
+              : () => Navigator.of(context).pop(_text.text.trim()),
         ),
-        SheetButtons(
-          primary: PrimaryButton(
-            label: widget.action,
-            compact: true,
-            onPressed: _text.text.trim().isEmpty
-                ? null
-                : () => Navigator.of(context).pop(_text.text.trim()),
-          ),
-          busy: false,
-        ),
-      ],
-    ),
+        busy: false,
+      ),
+    ],
   );
 }
