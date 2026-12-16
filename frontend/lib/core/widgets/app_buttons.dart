@@ -15,6 +15,7 @@ class PrimaryButton extends StatelessWidget {
     this.loading = false,
     this.compact = false,
     this.trailingIcon,
+    this.leadingIcon,
     super.key,
   });
   final String label;
@@ -22,6 +23,7 @@ class PrimaryButton extends StatelessWidget {
   final bool loading;
   final bool compact;
   final AppIcons? trailingIcon;
+  final AppIcons? leadingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +44,10 @@ class PrimaryButton extends StatelessWidget {
         loading: loading,
         color: foreground,
         style: compact ? AppTypography.buttonCompact : AppTypography.button,
+        leading: leadingIcon,
         trailing: trailingIcon,
-        iconSize: 20,
-        gap: 10,
+        iconSize: compact ? 18 : 20,
+        gap: compact ? 8 : 10,
       ),
     );
     return SizedBox(width: double.infinity, child: button);

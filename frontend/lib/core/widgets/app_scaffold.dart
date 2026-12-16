@@ -18,6 +18,7 @@ class AppScaffold extends StatelessWidget {
     this.background,
     this.bodyPadding,
     this.bottomBar,
+    this.floatingAction,
     super.key,
   });
   final Widget child;
@@ -28,6 +29,7 @@ class AppScaffold extends StatelessWidget {
   final Gradient? background;
   final EdgeInsets? bodyPadding;
   final Widget? bottomBar;
+  final Widget? floatingAction;
 
   bool get _household => variant == ScaffoldVariant.household;
 
@@ -63,6 +65,15 @@ class AppScaffold extends StatelessWidget {
       ),
     );
   }
+
+  Widget _withFloatingAction(Widget body) => floatingAction == null
+      ? body
+      : Stack(
+          children: [
+            Positioned.fill(child: body),
+            Positioned(right: 16, bottom: 12, child: floatingAction!),
+          ],
+        );
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
@@ -102,24 +113,26 @@ class AppScaffold extends StatelessWidget {
                         : _constrained(header!),
                   ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (!_household)
-                          SafeArea(
-                            bottom: false,
-                            child: header == null
-                                ? const SizedBox.shrink()
-                                : _constrained(header!),
+                  child: _withFloatingAction(
+                    SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!_household)
+                            SafeArea(
+                              bottom: false,
+                              child: header == null
+                                  ? const SizedBox.shrink()
+                                  : _constrained(header!),
+                            ),
+                          Padding(
+                            padding: bodyPadding ?? _defaultBodyPadding,
+                            child: _constrained(child),
                           ),
-                        Padding(
-                          padding: bodyPadding ?? _defaultBodyPadding,
-                          child: _constrained(child),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
