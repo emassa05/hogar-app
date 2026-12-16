@@ -14,14 +14,16 @@ import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_content.dart';
-import '../../../../core/widgets/avatar_circle.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../catalog/domain/catalog_entities.dart';
 import '../../../catalog/presentation/catalog_providers.dart';
 import '../../../households/domain/household_entities.dart';
 import '../../../households/presentation/widgets/household_layout.dart';
-import '../../../load/presentation/member_colors.dart';
+import '../../../routines/presentation/routine_actions.dart';
+import '../../../routines/presentation/routine_plan.dart';
+import '../../../routines/presentation/routine_strings.dart';
+import '../../../routines/presentation/widgets/routine_widgets.dart';
 import '../../domain/task_entities.dart';
 import '../../domain/task_repository.dart';
 import '../task_controllers.dart';
@@ -84,21 +86,25 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   late TaskPriority _priority = widget.task?.priority ?? TaskPriority.medium;
   AssignmentMode _mode = AssignmentMode.assigned;
   final Set<String> _people = {};
+  bool _routine = false;
+  RoutinePlan? _plan;
   int _step = 1;
   bool _showErrors = false;
   IdempotentAction? _action;
   String? _actionFingerprint;
 
   bool get _editing => widget.task != null;
+  bool get _planningRoutine => _routine && _step == 3;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => ref
-          .read(taskActionsProvider(widget.householdId).notifier)
-          .clearError(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(taskActionsProvider(widget.householdId).notifier).clearError();
+      ref
+          .read(routineActionsProvider(widget.householdId).notifier)
+          .clearError();
+    });
   }
 
   @override
@@ -219,6 +225,31 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     );
   }
 
+  RoutinePlan _resolvedPlan(HouseholdDetail household) =>
+      (_plan ?? RoutinePlan.initial(_dueDate)).withMembers(household);
+
+  Future<void> _createRoutine(
+    HouseholdDetail household,
+    String myUserId,
+  ) async {
+    final plan = _resolvedPlan(household);
+    if (!plan.isValid) {
+      setState(() => _showErrors = true);
+      return;
+    }
+    final draft = plan.draft(_details, myUserId);
+    final fingerprint = draft.toRequest().toString();
+    if (_action == null || fingerprint != _actionFingerprint) {
+      _action = IdempotentAction();
+      _actionFingerprint = fingerprint;
+    }
+    final created = await ref
+        .read(routineActionsProvider(widget.householdId).notifier)
+        .create(draft, _action!.key);
+    if (created == null || !mounted) return;
+    context.goNamed(RouteNames.tasks);
+  }
+
   Future<void> _save() async {
     if (!_detailsValid) {
       setState(() => _showErrors = true);
@@ -256,12 +287,16 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
 
   @override
   Widget build(BuildContext context) {
-    final actions = ref.watch(taskActionsProvider(widget.householdId));
+    final taskActions = ref.watch(taskActionsProvider(widget.householdId));
+    final routineActions = ref.watch(
+      routineActionsProvider(widget.householdId),
+    );
+    final actions = _routine ? routineActions : taskActions;
     final household = ref.watch(taskHouseholdProvider(widget.householdId));
     final me = household.valueOrNull?.members
         .where((member) => member.isMe)
         .firstOrNull;
-    final error = actions.error;
+    final error = _routine && _step < 3 ? null : actions.error;
     final footer = _editing
         ? PrimaryButton(
             label: TaskStrings.saveChanges,
@@ -271,12 +306,22 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           )
         : FooterActions(
             children: [
-              if (_step > 1)
+              if (_step > 1 && !_planningRoutine)
                 SecondaryButton(
                   label: TaskStrings.back,
                   onPressed: actions.busy ? null : _previous,
                 ),
-              if (_step < 3)
+              if (_planningRoutine)
+                PrimaryButton(
+                  label: RoutineStrings.createRoutine,
+                  compact: true,
+                  leadingIcon: AppIcons.check,
+                  loading: actions.busy,
+                  onPressed: me == null
+                      ? null
+                      : () => _createRoutine(household.requireValue, me.userId),
+                )
+              else if (_step < 3)
                 PrimaryButton(
                   label: TaskStrings.continueLabel,
                   compact: true,
@@ -293,8 +338,12 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
             ],
           );
     return HouseholdLayout(
-      title: _editing ? TaskStrings.editTask : TaskStrings.newTask,
-      step: _editing ? null : _step,
+      title: _editing
+          ? TaskStrings.editTask
+          : _planningRoutine
+          ? RoutineStrings.newRoutine
+          : TaskStrings.newTask,
+      step: _editing || _planningRoutine ? null : _step,
       busy: actions.busy,
       onBack: _editing ? null : _previous,
       footer: footer,
@@ -303,7 +352,22 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         children: [
           if (_editing || _step == 1) _detailsStep(),
           if (!_editing && _step == 2) _weightStep(),
-          if (!_editing && _step == 3)
+          if (_planningRoutine)
+            AsyncContent<HouseholdDetail>(
+              value: household,
+              onRetry: () =>
+                  ref.invalidate(taskHouseholdProvider(widget.householdId)),
+              builder: (detail) => RoutinePlanStep(
+                plan: _resolvedPlan(detail),
+                household: detail,
+                title: _title.text.trim(),
+                categoryKey: _category!.key,
+                startsOn: _dueDate,
+                showErrors: _showErrors,
+                onChanged: (plan) => setState(() => _plan = plan),
+              ),
+            ),
+          if (!_editing && _step == 3 && !_routine)
             AsyncContent<HouseholdDetail>(
               value: household,
               onRetry: () =>
@@ -336,7 +400,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: 16),
-        _PickerField(
+        PickerField(
           label: TaskStrings.category,
           value: _category?.name,
           placeholder: TaskStrings.chooseCategory,
@@ -370,8 +434,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         Row(
           children: [
             Expanded(
-              child: _PickerField(
-                label: TaskStrings.date,
+              child: PickerField(
+                label: _routine ? RoutineStrings.startsOn : TaskStrings.date,
                 value: TaskStrings.shortDate(_dueDate),
                 icon: AppIcons.calendar,
                 onTap: _pickDate,
@@ -379,7 +443,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _PickerField(
+              child: PickerField(
                 label: TaskStrings.time,
                 value: _dueTime ?? TaskStrings.noTime,
                 icon: AppIcons.clock,
@@ -388,6 +452,16 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
             ),
           ],
         ),
+        if (!_editing) ...[
+          const SizedBox(height: 16),
+          RoutineSwitchCard(
+            value: _routine,
+            onChanged: (value) => setState(() {
+              _routine = value;
+              _showErrors = false;
+            }),
+          ),
+        ],
       ],
     );
   }
@@ -543,7 +617,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         ])
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: _ChoiceCard(
+            child: ChoiceCard(
               title: title,
               body: body,
               icon: icon,
@@ -578,7 +652,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           for (final member in members)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: _MemberChoice(
+              child: MemberChoice(
                 member: member,
                 selected:
                     _people.contains(member.userId) ||
@@ -605,90 +679,6 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       ],
     );
   }
-}
-
-class _PickerField extends StatelessWidget {
-  const _PickerField({
-    required this.label,
-    required this.onTap,
-    this.value,
-    this.placeholder,
-    this.error,
-    this.icon,
-    this.leading,
-    this.trailing,
-  });
-  final String label;
-  final String? value;
-  final String? placeholder;
-  final String? error;
-  final AppIcons? icon;
-  final Widget? leading;
-  final AppIcons? trailing;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Text(label, style: AppTypography.labelMedium),
-      const SizedBox(height: 6),
-      Semantics(
-        button: true,
-        label: '$label: ${value ?? placeholder ?? ''}',
-        excludeSemantics: true,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.medium),
-          child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
-            padding: EdgeInsets.only(
-              left: leading == null ? 14 : 10,
-              right: 14,
-            ),
-            decoration: BoxDecoration(
-              color: error == null ? AppColors.surface : AppColors.dangerSubtle,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
-              border: Border.all(
-                color: error == null
-                    ? AppColors.borderStrong
-                    : AppColors.borderDanger,
-              ),
-            ),
-            child: Row(
-              children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 10)],
-                if (icon != null) ...[
-                  AppIcon(icon!, size: 18, color: AppColors.iconSecondary),
-                  const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: Text(
-                    value ?? placeholder ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTypography.fieldInputCompact.copyWith(
-                      color: value == null
-                          ? AppColors.textTertiary
-                          : AppColors.textPrimary,
-                    ),
-                  ),
-                ),
-                if (trailing != null)
-                  AppIcon(trailing!, size: 18, color: AppColors.iconSecondary),
-              ],
-            ),
-          ),
-        ),
-      ),
-      if (error != null) ...[
-        const SizedBox(height: 6),
-        Text(
-          error!,
-          style: AppTypography.bodySmall.copyWith(color: AppColors.danger),
-        ),
-      ],
-    ],
-  );
 }
 
 class _WeightSection extends StatelessWidget {
@@ -888,152 +878,6 @@ class _PriorityOption extends StatelessWidget {
           style: AppTypography.labelMedium.copyWith(
             color: selected ? AppColors.inverse : AppColors.textSecondary,
           ),
-        ),
-      ),
-    ),
-  );
-}
-
-class _Radio extends StatelessWidget {
-  const _Radio({required this.selected});
-  final bool selected;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 22,
-    height: 22,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      color: selected ? AppColors.brand : AppColors.surface,
-      shape: BoxShape.circle,
-      border: selected
-          ? null
-          : Border.all(color: AppColors.borderStrong, width: 1.5),
-    ),
-    child: selected
-        ? Container(
-            width: 8,
-            height: 8,
-            decoration: const BoxDecoration(
-              color: AppColors.inverse,
-              shape: BoxShape.circle,
-            ),
-          )
-        : null,
-  );
-}
-
-class _ChoiceCard extends StatelessWidget {
-  const _ChoiceCard({
-    required this.title,
-    required this.body,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-  final String title;
-  final String body;
-  final AppIcons icon;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: '$title. $body',
-    excludeSemantics: true,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: EdgeInsets.all(selected ? 13 : 14),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.brandSubtle : AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? AppColors.borderSelected : AppColors.border,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            _Radio(selected: selected),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w500,
-                      color: selected ? AppColors.brand : AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(body, style: AppTypography.caption),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            AppIcon(icon, size: 20, color: AppColors.iconSecondary),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _MemberChoice extends StatelessWidget {
-  const _MemberChoice({
-    required this.member,
-    required this.selected,
-    required this.onTap,
-  });
-  final Member member;
-  final bool selected;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    selected: selected,
-    label: member.displayName,
-    excludeSemantics: true,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: selected ? 13 : 14,
-          vertical: selected ? 11 : 12,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? AppColors.borderSelected : AppColors.borderSubtle,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            AvatarCircle(
-              avatar: member.avatar,
-              name: member.displayName,
-              size: 36,
-              borderWidth: 1.5,
-              borderColor: memberColor(member.avatar),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(member.displayName, style: AppTypography.cardTitle),
-            ),
-            if (selected)
-              const AppIcon(
-                AppIcons.check,
-                size: 20,
-                color: AppColors.iconBrand,
-              ),
-          ],
         ),
       ),
     ),

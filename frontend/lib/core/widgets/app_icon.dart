@@ -28,6 +28,7 @@ enum AppIcons {
   cook('cook', 16, tinted: false),
   copy('copy', 18),
   doc('doc', 20),
+  drag('drag', 20),
   eye('eye', 22),
   eyeOff('eye-off', 22),
   filter('filter', 20),

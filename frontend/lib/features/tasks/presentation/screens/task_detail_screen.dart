@@ -15,6 +15,8 @@ import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/step_header.dart';
+import '../../../routines/presentation/routine_actions.dart';
+import '../../../routines/presentation/widgets/end_routine_sheet.dart';
 import '../../domain/task_entities.dart';
 import '../task_category_visuals.dart';
 import '../task_controllers.dart';
@@ -66,6 +68,13 @@ class TaskDetailScreen extends ConsumerWidget {
         );
       case TaskMenuAction.release:
         await actions.release(task, mine!);
+      case TaskMenuAction.endRoutine:
+        ref.read(routineActionsProvider(householdId).notifier).clearError();
+        final ended = await showTaskSheet<bool>(
+          context,
+          (_) => EndRoutineSheet(task: task),
+        );
+        if (ended == true && context.mounted) _back(context);
       case TaskMenuAction.delete:
         final deleted = await showTaskSheet<bool>(
           context,

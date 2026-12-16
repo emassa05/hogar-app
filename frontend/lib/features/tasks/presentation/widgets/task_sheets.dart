@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../catalog/domain/catalog_entities.dart';
+import '../../../routines/presentation/routine_strings.dart';
 import '../../domain/task_entities.dart';
 import '../task_category_visuals.dart';
 import '../task_controllers.dart';
@@ -116,25 +117,37 @@ class MinutesStepper extends StatelessWidget {
   const MinutesStepper({
     required this.value,
     required this.onChanged,
+    this.min = 1,
+    this.max = _maxMinutes,
+    this.step = _minuteStep,
+    this.unit = TaskStrings.minutesUnit,
+    this.lessLabel = TaskStrings.lessMinutes,
+    this.moreLabel = TaskStrings.moreMinutes,
     super.key,
   });
   final int value;
   final ValueChanged<int> onChanged;
+  final int min;
+  final int max;
+  final int step;
+  final String unit;
+  final String lessLabel;
+  final String moreLabel;
 
-  void _change(int delta) => onChanged((value + delta).clamp(1, _maxMinutes));
+  void _change(int delta) => onChanged((value + delta).clamp(min, max));
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
       _StepperButton(
-        label: TaskStrings.lessMinutes,
+        label: lessLabel,
         icon: AppIcons.minus,
-        onPressed: value > 1 ? () => _change(-_minuteStep) : null,
+        onPressed: value > min ? () => _change(-step) : null,
       ),
       Expanded(
         child: Semantics(
           liveRegion: true,
-          label: TaskStrings.minutes(value),
+          label: '$value $unit',
           excludeSemantics: true,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -147,7 +160,7 @@ class MinutesStepper extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                TaskStrings.minutesUnit,
+                unit,
                 style: AppTypography.bodyMedium.copyWith(
                   color: AppColors.textTertiary,
                 ),
@@ -157,9 +170,9 @@ class MinutesStepper extends StatelessWidget {
         ),
       ),
       _StepperButton(
-        label: TaskStrings.moreMinutes,
+        label: moreLabel,
         icon: AppIcons.plus,
-        onPressed: value < _maxMinutes ? () => _change(_minuteStep) : null,
+        onPressed: value < max ? () => _change(step) : null,
       ),
     ],
   );
@@ -312,7 +325,7 @@ class _TakeTaskSheetState extends ConsumerState<TakeTaskSheet> {
           ),
         ),
         if (actions.error != null) ErrorBanner(error: actions.error!),
-        _SheetButtons(
+        SheetButtons(
           primary: PrimaryButton(
             label: AppStrings.confirm,
             compact: true,
@@ -344,8 +357,8 @@ class DeleteTaskSheet extends ConsumerWidget {
           ),
         ),
         if (actions.error != null) ErrorBanner(error: actions.error!),
-        _SheetButtons(
-          primary: _DangerButton(
+        SheetButtons(
+          primary: DangerButton(
             label: TaskStrings.deleteConfirm,
             loading: actions.busy,
             onPressed: () async {
@@ -363,8 +376,8 @@ class DeleteTaskSheet extends ConsumerWidget {
   }
 }
 
-class _SheetButtons extends StatelessWidget {
-  const _SheetButtons({required this.primary, required this.busy});
+class SheetButtons extends StatelessWidget {
+  const SheetButtons({required this.primary, required this.busy, super.key});
   final Widget primary;
   final bool busy;
   @override
@@ -384,11 +397,12 @@ class _SheetButtons extends StatelessWidget {
   );
 }
 
-class _DangerButton extends StatelessWidget {
-  const _DangerButton({
+class DangerButton extends StatelessWidget {
+  const DangerButton({
     required this.label,
     required this.loading,
     required this.onPressed,
+    super.key,
   });
   final String label;
   final bool loading;
@@ -428,7 +442,7 @@ class _DangerButton extends StatelessWidget {
   );
 }
 
-enum TaskMenuAction { edit, release, delete }
+enum TaskMenuAction { edit, release, endRoutine, delete }
 
 class TaskActionsSheet extends StatelessWidget {
   const TaskActionsSheet({
@@ -482,6 +496,17 @@ class TaskActionsSheet extends StatelessWidget {
         ),
       SheetActionGroup(
         actions: [
+          if (task.routineId != null)
+            SheetAction(
+              icon: AppIcons.repeat,
+              iconColor: AppColors.iconDanger,
+              iconBackground: AppColors.dangerSubtle,
+              title: RoutineStrings.endRoutine,
+              body: RoutineStrings.endRoutineBody,
+              danger: true,
+              showChevron: false,
+              onTap: () => Navigator.of(context).pop(TaskMenuAction.endRoutine),
+            ),
           SheetAction(
             icon: AppIcons.trash,
             iconColor: AppColors.iconDanger,

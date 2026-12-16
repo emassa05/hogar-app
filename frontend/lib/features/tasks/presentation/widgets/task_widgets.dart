@@ -5,6 +5,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/avatar_circle.dart';
+import '../../../households/domain/household_entities.dart';
 import '../../../load/presentation/member_colors.dart';
 import '../../domain/task_entities.dart';
 import '../task_category_visuals.dart';
@@ -434,4 +435,244 @@ class CategoryBadge extends StatelessWidget {
       child: AppIcon(visual.icon, size: iconSize, color: visual.color),
     );
   }
+}
+
+class PickerField extends StatelessWidget {
+  const PickerField({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.value,
+    this.placeholder,
+    this.error,
+    this.icon,
+    this.leading,
+    this.trailing,
+  });
+  final String label;
+  final String? value;
+  final String? placeholder;
+  final String? error;
+  final AppIcons? icon;
+  final Widget? leading;
+  final AppIcons? trailing;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(label, style: AppTypography.labelMedium),
+      const SizedBox(height: 6),
+      Semantics(
+        button: true,
+        label: '$label: ${value ?? placeholder ?? ''}',
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.medium),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 48),
+            padding: EdgeInsets.only(
+              left: leading == null ? 14 : 10,
+              right: 14,
+            ),
+            decoration: BoxDecoration(
+              color: error == null ? AppColors.surface : AppColors.dangerSubtle,
+              borderRadius: BorderRadius.circular(AppRadius.medium),
+              border: Border.all(
+                color: error == null
+                    ? AppColors.borderStrong
+                    : AppColors.borderDanger,
+              ),
+            ),
+            child: Row(
+              children: [
+                if (leading != null) ...[leading!, const SizedBox(width: 10)],
+                if (icon != null) ...[
+                  AppIcon(icon!, size: 18, color: AppColors.iconSecondary),
+                  const SizedBox(width: 8),
+                ],
+                Expanded(
+                  child: Text(
+                    value ?? placeholder ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.fieldInputCompact.copyWith(
+                      color: value == null
+                          ? AppColors.textTertiary
+                          : AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+                if (trailing != null)
+                  AppIcon(trailing!, size: 18, color: AppColors.iconSecondary),
+              ],
+            ),
+          ),
+        ),
+      ),
+      if (error != null) ...[
+        const SizedBox(height: 6),
+        Text(
+          error!,
+          style: AppTypography.bodySmall.copyWith(color: AppColors.danger),
+        ),
+      ],
+    ],
+  );
+}
+
+class ChoiceRadio extends StatelessWidget {
+  const ChoiceRadio({required this.selected, super.key});
+  final bool selected;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 22,
+    height: 22,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: selected ? AppColors.brand : AppColors.surface,
+      shape: BoxShape.circle,
+      border: selected
+          ? null
+          : Border.all(color: AppColors.borderStrong, width: 1.5),
+    ),
+    child: selected
+        ? Container(
+            width: 8,
+            height: 8,
+            decoration: const BoxDecoration(
+              color: AppColors.inverse,
+              shape: BoxShape.circle,
+            ),
+          )
+        : null,
+  );
+}
+
+class ChoiceCard extends StatelessWidget {
+  const ChoiceCard({
+    super.key,
+    required this.title,
+    required this.body,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+  final String title;
+  final String body;
+  final AppIcons icon;
+  final bool selected;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: onTap != null,
+    selected: selected,
+    label: '$title. $body',
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedOpacity(
+        opacity: onTap == null ? 0.5 : 1,
+        duration: const Duration(milliseconds: 150),
+        child: Container(
+          padding: EdgeInsets.all(selected ? 13 : 14),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.brandSubtle : AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? AppColors.borderSelected : AppColors.border,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              ChoiceRadio(selected: selected),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: selected
+                            ? AppColors.brand
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(body, style: AppTypography.caption),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              AppIcon(icon, size: 20, color: AppColors.iconSecondary),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class MemberChoice extends StatelessWidget {
+  const MemberChoice({
+    super.key,
+    required this.member,
+    required this.selected,
+    required this.onTap,
+  });
+  final Member member;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: member.displayName,
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: selected ? 13 : 14,
+          vertical: selected ? 11 : 12,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppColors.borderSelected : AppColors.borderSubtle,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            AvatarCircle(
+              avatar: member.avatar,
+              name: member.displayName,
+              size: 36,
+              borderWidth: 1.5,
+              borderColor: memberColor(member.avatar),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(member.displayName, style: AppTypography.cardTitle),
+            ),
+            if (selected)
+              const AppIcon(
+                AppIcons.check,
+                size: 20,
+                color: AppColors.iconBrand,
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
