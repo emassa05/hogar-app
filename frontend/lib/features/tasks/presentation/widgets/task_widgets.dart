@@ -1,435 +1,114 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/motion/pressable_scale.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_shadows.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/avatar_circle.dart';
+import '../../../load/presentation/member_colors.dart';
 import '../../domain/task_entities.dart';
-import '../task_strings.dart';
+import '../task_category_visuals.dart';
 
 class PersonAvatar extends StatelessWidget {
-  const PersonAvatar({required this.person, this.size = 28, super.key});
+  const PersonAvatar({
+    required this.person,
+    this.size = 26,
+    this.outlined = true,
+    super.key,
+  });
   final TaskPerson person;
   final double size;
+  final bool outlined;
   @override
   Widget build(BuildContext context) => AvatarCircle(
     avatar: person.avatar,
     name: person.displayName,
     size: size,
+    borderWidth: outlined ? 1.3 : 0,
+    borderColor: memberColor(person.avatar),
     semanticLabel: person.displayName,
   );
 }
 
-enum TagTone { danger, warning, neutral, success, brand }
+enum TagTone { danger, warning, neutral, success, brand, priority }
 
 class StatusTag extends StatelessWidget {
-  const StatusTag({required this.label, required this.tone, super.key});
+  const StatusTag({
+    required this.label,
+    required this.tone,
+    this.icon,
+    super.key,
+  });
   final String label;
   final TagTone tone;
+  final AppIcons? icon;
 
   (Color, Color) get _colors => switch (tone) {
-    TagTone.danger => (AppColors.dangerSubtle, AppColors.danger),
-    TagTone.warning => (AppColors.warningSubtle, AppColors.warning),
-    TagTone.neutral => (AppColors.sunken, AppColors.textSecondary),
-    TagTone.success => (AppColors.successSubtle, AppColors.success),
-    TagTone.brand => (AppColors.brandSubtle, AppColors.brand),
+    TagTone.danger => (const Color(0xFFFBD5D5), AppColors.danger),
+    TagTone.warning => (const Color(0xFFFBE8BC), AppColors.warning),
+    TagTone.neutral => (const Color(0xFFEEF0F5), AppColors.textSecondary),
+    TagTone.success => (const Color(0xFFD3F3E1), AppColors.success),
+    TagTone.brand => (const Color(0xFFDBE1FC), AppColors.brand),
+    TagTone.priority => (const Color(0xFFD3F3E1), AppColors.danger),
   };
 
   @override
   Widget build(BuildContext context) {
     final (background, foreground) = _colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: EdgeInsets.fromLTRB(icon == null ? 9 : 7, 3, 9, 3),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(7),
       ),
-      child: Text(
-        label,
-        style: AppTypography.labelMedium.copyWith(color: foreground),
-      ),
-    );
-  }
-}
-
-(String, TagTone)? taskTag(HouseholdTask task) {
-  if (task.isCompleted) return (TaskStrings.completedTag, TagTone.success);
-  if (task.status == TaskStatus.overdue) {
-    return (TaskStrings.overdueTag, TagTone.danger);
-  }
-  if (task.assignees.isEmpty) {
-    return (TaskStrings.unassignedTag, TagTone.neutral);
-  }
-  return null;
-}
-
-class SegmentedTabs<T> extends StatelessWidget {
-  const SegmentedTabs({
-    required this.values,
-    required this.labels,
-    required this.selected,
-    required this.onSelected,
-    super.key,
-  });
-  final List<T> values;
-  final List<String> labels;
-  final T selected;
-  final ValueChanged<T> onSelected;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      color: AppColors.sunken,
-      borderRadius: BorderRadius.circular(AppRadius.large),
-    ),
-    child: Row(
-      children: [
-        for (final (index, value) in values.indexed)
-          Expanded(
-            child: Semantics(
-              button: true,
-              selected: value == selected,
-              label: labels[index],
-              excludeSemantics: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onSelected(value),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  constraints: const BoxConstraints(minHeight: 40),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: value == selected
-                        ? AppColors.surface
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.medium),
-                    boxShadow: value == selected
-                        ? AppShadows.elevationSmall
-                        : null,
-                  ),
-                  child: Text(
-                    labels[index],
-                    style: AppTypography.labelLarge.copyWith(
-                      color: value == selected
-                          ? AppColors.textPrimary
-                          : AppColors.textTertiary,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
-class DayStrip extends StatelessWidget {
-  const DayStrip({
-    required this.selected,
-    required this.today,
-    required this.onSelected,
-    super.key,
-  });
-  final DateTime selected;
-  final DateTime today;
-  final ValueChanged<DateTime> onSelected;
-  @override
-  Widget build(BuildContext context) {
-    final start = TaskDates.startOfWeek(selected);
-    return Row(
-      children: [
-        for (var offset = 0; offset < 7; offset++)
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(right: offset == 6 ? 0 : 6),
-              child: _DayCell(
-                day: TaskDates.addDays(start, offset),
-                selected:
-                    TaskDates.daysBetween(
-                      TaskDates.addDays(start, offset),
-                      selected,
-                    ) ==
-                    0,
-                isToday:
-                    TaskDates.daysBetween(
-                      TaskDates.addDays(start, offset),
-                      today,
-                    ) ==
-                    0,
-                onTap: () => onSelected(TaskDates.addDays(start, offset)),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _DayCell extends StatelessWidget {
-  const _DayCell({
-    required this.day,
-    required this.selected,
-    required this.isToday,
-    required this.onTap,
-  });
-  final DateTime day;
-  final bool selected;
-  final bool isToday;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final foreground = selected ? AppColors.inverse : AppColors.textPrimary;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: '${TaskStrings.weekdayLong(day)} ${day.day}',
-      excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.neutralStrong : AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.medium),
-            border: Border.all(
-              color: selected ? AppColors.neutralStrong : AppColors.border,
-            ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                TaskStrings.weekdayLetter(day),
-                style: AppTypography.labelMedium.copyWith(color: foreground),
-              ),
-              Text(
-                '${day.day}',
-                style: AppTypography.titleSmall.copyWith(color: foreground),
-              ),
-              const SizedBox(height: 2),
-              Container(
-                width: 4,
-                height: 4,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isToday
-                      ? (selected ? AppColors.inverse : AppColors.brand)
-                      : Colors.transparent,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class TaskCard extends StatelessWidget {
-  const TaskCard({
-    required this.task,
-    required this.today,
-    required this.myUserId,
-    required this.onOpen,
-    this.onTake,
-    this.onComplete,
-    super.key,
-  });
-  final HouseholdTask task;
-  final DateTime today;
-  final String myUserId;
-  final VoidCallback onOpen;
-  final VoidCallback? onTake;
-  final VoidCallback? onComplete;
-
-  @override
-  Widget build(BuildContext context) {
-    final tag = taskTag(task);
-    final free = task.assignees.isEmpty && !task.isCompleted;
-    final overdue = task.status == TaskStatus.overdue;
-    final mine = task.participationOf(myUserId);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 52,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  task.dueTime ?? '—',
-                  style: AppTypography.dataMedium.copyWith(
-                    color: overdue ? AppColors.danger : AppColors.textSecondary,
-                  ),
-                ),
-                if (TaskDates.daysBetween(today, task.dueDate) != 0)
-                  Text(
-                    TaskStrings.relativeDay(task.dueDate, today).toLowerCase(),
-                    style: AppTypography.caption,
-                  ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Semantics(
-            button: true,
-            label: '${TaskStrings.openTask}: ${task.title}',
-            child: PressableScale(
-              child: Material(
-                color: overdue
-                    ? AppColors.dangerSubtle
-                    : free
-                    ? AppColors.surface.withValues(alpha: 0.6)
-                    : AppColors.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.large),
-                  side: BorderSide(
-                    color: free ? AppColors.borderStrong : AppColors.border,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: InkWell(
-                  onTap: onOpen,
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (tag != null) ...[
-                                StatusTag(label: tag.$1, tone: tag.$2),
-                                const SizedBox(height: 8),
-                              ],
-                              Text(
-                                task.title,
-                                style: AppTypography.titleMedium.copyWith(
-                                  decoration: task.isCompleted
-                                      ? TextDecoration.lineThrough
-                                      : null,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                '${TaskStrings.duration(task.estimatedDurationMinutes)} · ${task.categoryName}',
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.textTertiary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        _TaskTrailing(
-                          task: task,
-                          mine: mine,
-                          onTake: onTake,
-                          onComplete: onComplete,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _TaskTrailing extends StatelessWidget {
-  const _TaskTrailing({
-    required this.task,
-    required this.mine,
-    required this.onTake,
-    required this.onComplete,
-  });
-  final HouseholdTask task;
-  final Participation? mine;
-  final VoidCallback? onTake;
-  final VoidCallback? onComplete;
-  @override
-  Widget build(BuildContext context) {
-    if (mine != null && !mine!.isCompleted && onComplete != null) {
-      return Semantics(
-        button: true,
-        label: '${TaskStrings.complete}: ${task.title}',
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onComplete,
-          child: SizedBox.square(
-            dimension: 48,
-            child: Center(
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.borderStrong, width: 1.5),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    if (task.hasFreeParticipation && mine == null && onTake != null) {
-      return SizedBox(
-        width: 96,
-        child: PrimaryButton(
-          label: TaskStrings.take,
-          compact: true,
-          onPressed: onTake,
-        ),
-      );
-    }
-    if (task.assignees.isNotEmpty) {
-      return Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final person in task.assignees.take(3))
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: PersonAvatar(person: person),
+          if (icon != null) ...[
+            AppIcon(icon!, size: 13, color: foreground),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            label,
+            style: AppTypography.labelMedium.copyWith(
+              color: foreground,
+              letterSpacing: 0.12,
             ),
+          ),
         ],
-      );
-    }
-    if (task.isCompleted) {
-      return const AppIcon(AppIcons.checkCircle, color: AppColors.iconSuccess);
-    }
-    return const SizedBox.shrink();
+      ),
+    );
   }
 }
 
 class SheetFrame extends StatelessWidget {
-  const SheetFrame({required this.children, this.title, super.key});
-  final String? title;
+  const SheetFrame({
+    required this.children,
+    this.title,
+    this.subtitle,
+    this.leading,
+    this.closable = false,
+    this.gap = 16,
+    super.key,
+  });
   final List<Widget> children;
+  final String? title;
+  final String? subtitle;
+  final Widget? leading;
+  final bool closable;
+  final double gap;
+
+  bool get _prominent => closable || leading != null;
+
   @override
   Widget build(BuildContext context) => SafeArea(
+    top: false,
     child: Padding(
       padding: EdgeInsets.fromLTRB(
         20,
-        12,
+        10,
         20,
-        16 + MediaQuery.viewInsetsOf(context).bottom,
+        28 + MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -438,7 +117,7 @@ class SheetFrame extends StatelessWidget {
           children: [
             Center(
               child: Container(
-                width: 40,
+                width: 44,
                 height: 4,
                 decoration: BoxDecoration(
                   color: AppColors.border,
@@ -446,16 +125,89 @@ class SheetFrame extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: _prominent ? 18 : 10),
             if (title != null) ...[
-              Semantics(
-                header: true,
-                child: Text(title!, style: AppTypography.titleMedium),
-              ),
-              const SizedBox(height: 16),
+              _header(context),
+              SizedBox(height: _prominent ? gap : 10),
             ],
-            ...children,
+            for (final (index, child) in children.indexed) ...[
+              if (index > 0) SizedBox(height: gap),
+              child,
+            ],
           ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _header(BuildContext context) => Row(
+    crossAxisAlignment: subtitle != null && leading == null
+        ? CrossAxisAlignment.start
+        : CrossAxisAlignment.center,
+    children: [
+      if (leading != null) ...[leading!, const SizedBox(width: 12)],
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(
+                title!,
+                style: _prominent && leading == null
+                    ? AppTypography.titleLarge
+                    : AppTypography.titleMedium,
+              ),
+            ),
+            if (subtitle != null) ...[
+              SizedBox(height: leading == null ? 4 : 2),
+              Text(
+                subtitle!,
+                style: leading == null
+                    ? AppTypography.bodySmall.copyWith(
+                        color: AppColors.textTertiary,
+                      )
+                    : AppTypography.caption.copyWith(
+                        fontSize: 12,
+                        height: 16 / 12,
+                      ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      if (closable) ...[const SizedBox(width: 10), const SheetCloseButton()],
+    ],
+  );
+}
+
+class SheetCloseButton extends StatelessWidget {
+  const SheetCloseButton({super.key});
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: MaterialLocalizations.of(context).closeButtonTooltip,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.of(context).pop(),
+      child: SizedBox.square(
+        dimension: 44,
+        child: Center(
+          child: Container(
+            width: 34,
+            height: 34,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.sunken,
+              shape: BoxShape.circle,
+            ),
+            child: const AppIcon(
+              AppIcons.close,
+              size: 18,
+              color: AppColors.iconPrimary,
+            ),
+          ),
         ),
       ),
     ),
@@ -468,151 +220,218 @@ Future<T?> showTaskSheet<T>(BuildContext context, WidgetBuilder builder) =>
       isScrollControlled: true,
       showDragHandle: false,
       backgroundColor: AppColors.surface,
+      barrierColor: const Color(0x730F1724),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: builder,
     );
 
-class ActionRow extends StatelessWidget {
-  const ActionRow({
+class SheetActionGroup extends StatelessWidget {
+  const SheetActionGroup({required this.actions, super.key});
+  final List<SheetAction> actions;
+  @override
+  Widget build(BuildContext context) => Container(
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: AppColors.borderSubtle),
+    ),
+    child: Column(
+      children: [
+        for (final (index, action) in actions.indexed) ...[
+          if (index > 0)
+            const Padding(
+              padding: EdgeInsets.only(left: 62),
+              child: Divider(height: 1, color: AppColors.borderSubtle),
+            ),
+          action,
+        ],
+      ],
+    ),
+  );
+}
+
+class SheetAction extends StatelessWidget {
+  const SheetAction({
     required this.icon,
+    required this.iconColor,
+    required this.iconBackground,
     required this.title,
-    required this.body,
     required this.onTap,
+    this.body,
     this.danger = false,
+    this.trailing,
+    this.background,
+    this.showChevron = true,
     super.key,
   });
   final AppIcons icon;
+  final Color iconColor;
+  final Color iconBackground;
   final String title;
-  final String body;
+  final String? body;
   final VoidCallback onTap;
   final bool danger;
+  final Widget? trailing;
+  final Color? background;
+  final bool showChevron;
+
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    label: '$title. $body',
+    label: [title, ?body].join('. '),
     excludeSemantics: true,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.medium),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: danger ? AppColors.dangerSubtle : AppColors.brandSubtle,
-                borderRadius: BorderRadius.circular(10),
+    child: Material(
+      color: background ?? Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 11, 14, 11),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: iconBackground,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: AppIcon(icon, size: 20, color: iconColor),
               ),
-              child: AppIcon(
-                icon,
-                color: danger ? AppColors.iconDanger : AppColors.iconBrand,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.labelLarge.copyWith(
-                      color: danger ? AppColors.danger : AppColors.textPrimary,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: 15,
+                        height: 20 / 15,
+                        fontWeight: FontWeight.w500,
+                        color: danger
+                            ? AppColors.danger
+                            : AppColors.textPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(body, style: AppTypography.bodySmall),
-                ],
+                    if (body != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        body!,
+                        style: AppTypography.caption.copyWith(
+                          fontSize: 12,
+                          height: 16 / 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
-            const AppIcon(AppIcons.chevronRight, color: AppColors.iconTertiary),
-          ],
+              const SizedBox(width: 12),
+              trailing ??
+                  (showChevron
+                      ? const AppIcon(
+                          AppIcons.chevronRight,
+                          size: 18,
+                          color: AppColors.iconTertiary,
+                        )
+                      : const SizedBox.shrink()),
+            ],
+          ),
         ),
       ),
     ),
   );
 }
 
-class ScaleSelector extends StatelessWidget {
-  const ScaleSelector({
+class TaskChoicePill extends StatelessWidget {
+  const TaskChoicePill({
     required this.label,
-    required this.value,
-    required this.onChanged,
-    this.help,
+    required this.selected,
+    required this.onTap,
     super.key,
   });
   final String label;
-  final int value;
-  final ValueChanged<int> onChanged;
-  final String? help;
+  final bool selected;
+  final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Row(
-        children: [
-          Expanded(child: Text(label, style: AppTypography.labelLarge)),
-          Text(
-            TaskStrings.scaleLabel(value),
-            style: AppTypography.labelMedium.copyWith(color: AppColors.brand),
-          ),
-        ],
-      ),
-      const SizedBox(height: 10),
-      Row(
-        children: [
-          for (var level = 1; level <= 5; level++)
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: level == 5 ? 0 : 6),
-                child: Semantics(
-                  button: true,
-                  selected: level == value,
-                  label: '$label ${TaskStrings.scaleLabel(level)}',
-                  excludeSemantics: true,
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onChanged(level),
-                    child: Container(
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: level <= value
-                            ? AppColors.brand
-                            : AppColors.sunken,
-                        borderRadius: BorderRadius.circular(AppRadius.small),
-                      ),
-                      child: Text(
-                        '$level',
-                        style: AppTypography.labelLarge.copyWith(
-                          color: level <= value
-                              ? AppColors.inverse
-                              : AppColors.textTertiary,
-                        ),
-                      ),
-                    ),
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: selected,
+    label: label,
+    excludeSemantics: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Align(
+          widthFactor: 1,
+          child: Container(
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.brand : AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: selected ? null : Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selected) ...[
+                  const AppIcon(
+                    AppIcons.checkSmall,
+                    size: 14,
+                    color: AppColors.inverse,
+                  ),
+                  const SizedBox(width: 6),
+                ],
+                Text(
+                  label,
+                  style: AppTypography.labelMedium.copyWith(
+                    color: selected
+                        ? AppColors.inverse
+                        : AppColors.textSecondary,
                   ),
                 ),
-              ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
-      const SizedBox(height: 6),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(TaskStrings.lowScale, style: AppTypography.caption),
-          Text(TaskStrings.highScale, style: AppTypography.caption),
-        ],
-      ),
-      if (help != null) ...[
-        const SizedBox(height: 6),
-        Text(help!, style: AppTypography.bodySmall),
-      ],
-    ],
+    ),
   );
+}
+
+class CategoryBadge extends StatelessWidget {
+  const CategoryBadge({
+    required this.categoryKey,
+    this.size = 38,
+    this.iconSize = 20,
+    this.radius = 11,
+    this.background,
+    super.key,
+  });
+  final String categoryKey;
+  final double size;
+  final double iconSize;
+  final double radius;
+  final Color? background;
+  @override
+  Widget build(BuildContext context) {
+    final visual = taskCategoryVisual(categoryKey);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: background ?? visual.background,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: AppIcon(visual.icon, size: iconSize, color: visual.color),
+    );
+  }
 }

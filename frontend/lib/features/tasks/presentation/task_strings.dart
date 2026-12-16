@@ -1,4 +1,5 @@
 import '../domain/task_entities.dart';
+import 'task_state.dart';
 
 abstract final class TaskStrings {
   static const tasks = 'Tareas';
@@ -11,6 +12,12 @@ abstract final class TaskStrings {
   static const unassignedTag = 'Sin responsable';
   static const completedTag = 'Completada';
   static const take = 'Tomar';
+  static const minutesUnit = 'min';
+  static const chooseCategoryBody =
+      'Agrupa la tarea y le da color en el reparto y las estadísticas.';
+  static const today = 'Hoy';
+  static const routine = 'Rutina';
+  static const todayLabel = 'Hoy';
   static const filters = 'Filtros';
   static const activeFilters = 'Filtros activos';
   static const clearFilters = 'Limpiar';
@@ -48,9 +55,10 @@ abstract final class TaskStrings {
   static const editTaskBody = 'Nombre, categoría, fecha y detalles';
   static const deleteTask = 'Eliminar tarea';
   static const deleteTaskBody = 'Se borra para todo el hogar';
-  static const deleteConfirm = 'Eliminar tarea';
+  static const deleteConfirm = 'Eliminar la tarea';
   static const weight = 'Cómo pesa esta tarea';
-  static const participations = 'Participaciones';
+  static const history = 'Historial de cumplimiento';
+  static String people(int count) => '$count personas';
   static const freeSpot = 'Libre';
   static const saveChanges = 'Guardar cambios';
   static const name = 'Nombre';
@@ -88,6 +96,9 @@ abstract final class TaskStrings {
   static const continueLabel = 'Continuar';
   static const lowScale = 'Muy bajo';
   static const highScale = 'Muy alto';
+  static const lowMentalLoad = 'Nula';
+  static const highMentalLoad = 'Muy alta';
+  static const otherDuration = 'Otra';
   static const titleRequired = 'Escribe un nombre para la tarea.';
   static const categoryRequired = 'Elige una categoría.';
   static const chooseSomeone = 'Elige al menos a una persona.';
@@ -107,7 +118,7 @@ abstract final class TaskStrings {
       'Pasará a tu nombre y sumará ${duration(minutes)} a tu carga de esta semana.';
   static String deleteTitle(String title) => '¿Eliminar «$title»?';
   static const deleteBody =
-      'Se borra para todo el hogar. El historial y las estadísticas anteriores se conservan.';
+      'Se elimina para todo el hogar. El historial de cumplimiento se conserva.';
   static String completedBy(String name) => 'Completada por $name';
   static String registeredMinutes(int minutes) =>
       '${duration(minutes)} registrados';
@@ -118,6 +129,13 @@ abstract final class TaskStrings {
     4 => 'Alto',
     _ => 'Muy alto',
   };
+  static String feminineScaleLabel(int value) => switch (value) {
+    1 => 'Muy baja',
+    2 => 'Baja',
+    3 => 'Media',
+    4 => 'Alta',
+    _ => 'Muy alta',
+  };
   static String priorityLabel(TaskPriority priority) => switch (priority) {
     TaskPriority.low => 'Baja',
     TaskPriority.medium => 'Media',
@@ -125,8 +143,13 @@ abstract final class TaskStrings {
   };
   static String weightSummary(HouseholdTask task) =>
       'esfuerzo ${scaleLabel(task.effort).toLowerCase()} · '
-      'carga mental ${scaleLabel(task.mentalLoad).toLowerCase()} · '
+      'carga mental ${feminineScaleLabel(task.mentalLoad).toLowerCase()} · '
       'prioridad ${priorityLabel(task.priority).toLowerCase()}';
+  static String periodLabel(TaskPeriod period) => switch (period) {
+    TaskPeriod.day => today,
+    TaskPeriod.week => thisWeek,
+    TaskPeriod.month => thisMonth,
+  };
   static String statusLabel(TaskStatus status) => switch (status) {
     TaskStatus.pending => pendingFilter,
     TaskStatus.overdue => overdueFilter,
@@ -169,6 +192,8 @@ abstract final class TaskStrings {
 
   static String weekdayLetter(DateTime day) => _weekdayLetters[day.weekday - 1];
   static String weekdayLong(DateTime day) => _weekdayLong[day.weekday - 1];
+  static String historyDate(DateTime day) =>
+      '${_weekdayShort[day.weekday - 1]} ${day.day}';
   static String shortDate(DateTime day) =>
       '${_weekdayShort[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
   static String relativeDay(DateTime day, DateTime today) {

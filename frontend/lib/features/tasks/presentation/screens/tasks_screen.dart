@@ -8,19 +8,22 @@ import '../../../../core/router/route_names.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
-import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
-import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/async_content.dart';
+import '../../../../core/widgets/floating_add_button.dart';
 import '../../../../core/widgets/section_label.dart';
+import '../../../../core/widgets/segmented_tabs.dart';
 import '../../../../core/widgets/step_header.dart';
+import '../../../../core/widgets/tab_layout.dart';
 import '../../../catalog/presentation/catalog_providers.dart';
 import '../../domain/task_entities.dart';
 import '../../domain/task_repository.dart';
 import '../task_controllers.dart';
 import '../task_state.dart';
 import '../task_strings.dart';
+import '../widgets/task_list_widgets.dart';
 import '../widgets/task_sheets.dart';
 import '../widgets/task_widgets.dart';
 
@@ -48,13 +51,6 @@ class TasksScreen extends ConsumerWidget {
           categoryKey: choice.categoryKey,
         );
   }
-
-  void _open(BuildContext context, HouseholdTask task) => unawaited(
-    context.pushNamed(
-      RouteNames.taskDetail,
-      pathParameters: {'taskId': task.id},
-    ),
-  );
 
   Future<void> _take(
     BuildContext context,
@@ -93,28 +89,31 @@ class TasksScreen extends ConsumerWidget {
       sessionControllerProvider.select((value) => value.user?.id),
     );
     final today = TaskDates.dateOnly(DateTime.now());
-    return AppScaffold(
-      variant: ScaffoldVariant.household,
-      header: StepHeader(
-        title: TaskStrings.tasks,
-        onBack: context.canPop() ? () => context.pop() : null,
-      ),
-      footer: PrimaryButton(
-        label: TaskStrings.newTask,
-        trailingIcon: AppIcons.plus,
-        onPressed: () => unawaited(context.pushNamed(RouteNames.taskCreate)),
-      ),
-      child: Column(
+    final upcoming = tasks.valueOrNull?.upcoming ?? const <HouseholdTask>[];
+    return TabLayout(
+      tab: AppTab.tasks,
+      title: TaskStrings.tasks,
+      bodyPadding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+      actions: [
+        HeaderIconButton(
+          icon: AppIcons.filter,
+          tooltip: filters.isFiltered
+              ? TaskStrings.activeFilters
+              : TaskStrings.filters,
+          onPressed: () => _openFilters(context, ref, filters),
+        ),
+      ],
+      headerBottom: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SegmentedTabs<AssigneeFilter>(
             values: AssigneeFilter.values,
-            labels: const [
-              TaskStrings.all,
-              TaskStrings.mine,
-              TaskStrings.available,
-            ],
             selected: filters.assignee,
+            labelOf: (value) => switch (value) {
+              AssigneeFilter.all => TaskStrings.all,
+              AssigneeFilter.mine => TaskStrings.mine,
+              AssigneeFilter.free => TaskStrings.available,
+            },
             onSelected: controller.selectAssignee,
           ),
           const SizedBox(height: 12),
@@ -122,39 +121,48 @@ class TasksScreen extends ConsumerWidget {
             selected: filters.selectedDay,
             today: today,
             onSelected: controller.selectDay,
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextLinkButton(
-              label: filters.isFiltered
-                  ? TaskStrings.activeFilters
-                  : TaskStrings.filters,
-              onPressed: () => _openFilters(context, ref, filters),
-            ),
-          ),
-          AsyncContent<TaskListData>(
-            value: tasks,
-            onRetry: () => ref.invalidate(taskListProvider(householdId)),
-            builder: (data) => data.isEmpty
-                ? const _EmptyTasks()
-                : _TaskSections(
-                    data: data,
-                    today: today,
-                    userId: userId ?? '',
-                    onOpen: (task) => _open(context, task),
-                    onTake: (task) => _take(context, ref, task, today),
-                    onComplete: (task, participation) =>
-                        _complete(context, ref, task, participation),
-                  ),
+            busyDays: {
+              for (final task in upcoming)
+                if (!task.isCompleted) TaskDates.dateOnly(task.dueDate),
+            },
+            priorityDays: {
+              for (final task in upcoming)
+                if (!task.isCompleted && task.priority == TaskPriority.high)
+                  TaskDates.dateOnly(task.dueDate),
+            },
           ),
         ],
+      ),
+      floatingAction: FloatingAddButton(
+        label: TaskStrings.newTask,
+        onPressed: () => unawaited(context.pushNamed(RouteNames.taskCreate)),
+      ),
+      child: AsyncContent<TaskListData>(
+        value: tasks,
+        onRetry: () => ref.invalidate(taskListProvider(householdId)),
+        builder: (data) => data.isEmpty
+            ? const _EmptyTasks()
+            : _TaskTimeline(
+                data: data,
+                today: today,
+                userId: userId ?? '',
+                onOpen: (task) => unawaited(
+                  context.pushNamed(
+                    RouteNames.taskDetail,
+                    pathParameters: {'taskId': task.id},
+                  ),
+                ),
+                onTake: (task) => _take(context, ref, task, today),
+                onComplete: (task, participation) =>
+                    _complete(context, ref, task, participation),
+              ),
       ),
     );
   }
 }
 
-class _TaskSections extends StatelessWidget {
-  const _TaskSections({
+class _TaskTimeline extends StatelessWidget {
+  const _TaskTimeline({
     required this.data,
     required this.today,
     required this.userId,
@@ -169,20 +177,27 @@ class _TaskSections extends StatelessWidget {
   final ValueChanged<HouseholdTask> onTake;
   final void Function(HouseholdTask, Participation) onComplete;
 
-  Widget _card(HouseholdTask task) {
-    final mine = task.participationOf(userId);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: TaskCard(
+  List<Widget> _group(List<HouseholdTask> tasks, {HouseholdTask? next}) => [
+    for (final (index, task) in tasks.indexed)
+      TaskTimelineRow(
         task: task,
+        tone: toneOf(task, today, isNext: identical(task, next)),
         today: today,
         myUserId: userId,
+        connected: index < tasks.length - 1,
         onOpen: () => onOpen(task),
         onTake: () => onTake(task),
-        onComplete: mine == null ? null : () => onComplete(task, mine),
+        onComplete: switch (task.participationOf(userId)) {
+          final mine? => () => onComplete(task, mine),
+          null => null,
+        },
       ),
-    );
-  }
+  ];
+
+  Widget _header(String label, int count, {String? trailing}) => Padding(
+    padding: const EdgeInsets.only(top: 12, bottom: 6),
+    child: SectionLabel(label: label, count: count, trailing: trailing),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -190,27 +205,28 @@ class _TaskSections extends StatelessWidget {
     for (final task in data.upcoming) {
       days.putIfAbsent(TaskDates.dateOnly(task.dueDate), () => []).add(task);
     }
+    final next = days[today]
+        ?.where((task) => !task.isCompleted && task.assignees.isNotEmpty)
+        .firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (data.overdue.isNotEmpty) ...[
-          SectionLabel(label: TaskStrings.overdue, count: data.overdue.length),
-          const SizedBox(height: 12),
-          ...data.overdue.map(_card),
+          _header(TaskStrings.overdue, data.overdue.length),
+          ..._group(data.overdue),
         ],
-        for (final entry in days.entries) ...[
-          SectionLabel(
-            label: TaskStrings.relativeDay(entry.key, today),
-            count: entry.value.length,
+        for (final MapEntry(key: day, value: tasks) in days.entries) ...[
+          _header(
+            TaskStrings.relativeDay(day, today),
+            tasks.length,
             trailing: TaskStrings.duration(
-              entry.value.fold(
+              tasks.fold(
                 0,
                 (total, task) => total + task.estimatedDurationMinutes,
               ),
             ),
           ),
-          const SizedBox(height: 12),
-          ...entry.value.map(_card),
+          ..._group(tasks, next: next),
         ],
       ],
     );
@@ -220,29 +236,32 @@ class _TaskSections extends StatelessWidget {
 class _EmptyTasks extends StatelessWidget {
   const _EmptyTasks();
   @override
-  Widget build(BuildContext context) => const AppCard(
-    padding: EdgeInsets.all(24),
-    child: Column(
-      children: [
-        IconTile(
-          icon: AppIcons.checkCircleLarge,
-          background: AppColors.successSubtle,
-          color: AppColors.iconSuccess,
-          size: 48,
-        ),
-        SizedBox(height: 12),
-        Text(
-          TaskStrings.emptyTitle,
-          style: AppTypography.titleMedium,
-          textAlign: TextAlign.center,
-        ),
-        SizedBox(height: 6),
-        Text(
-          TaskStrings.emptyBody,
-          style: AppTypography.bodySmall,
-          textAlign: TextAlign.center,
-        ),
-      ],
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.only(top: 12),
+    child: AppCard(
+      padding: EdgeInsets.all(24),
+      child: Column(
+        children: [
+          IconTile(
+            icon: AppIcons.checkCircleLarge,
+            background: AppColors.successSubtle,
+            color: AppColors.iconSuccess,
+            size: 48,
+          ),
+          SizedBox(height: 12),
+          Text(
+            TaskStrings.emptyTitle,
+            style: AppTypography.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          SizedBox(height: 6),
+          Text(
+            TaskStrings.emptyBody,
+            style: AppTypography.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     ),
   );
 }

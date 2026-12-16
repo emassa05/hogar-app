@@ -4,7 +4,14 @@ import '../domain/task_entities.dart';
 import '../domain/task_repository.dart';
 part 'task_state.freezed.dart';
 
-enum TaskPeriod { week, month }
+enum TaskPeriod {
+  day(0),
+  week(6),
+  month(30);
+
+  const TaskPeriod(this.extraDays);
+  final int extraDays;
+}
 
 const defaultTaskStatuses = {TaskStatus.pending, TaskStatus.overdue};
 
@@ -22,7 +29,7 @@ class TaskListFilters with _$TaskListFilters {
   DateTime get windowEnd => DateTime(
     selectedDay.year,
     selectedDay.month,
-    selectedDay.day + (period == TaskPeriod.week ? 6 : 30),
+    selectedDay.day + period.extraDays,
   );
   bool get isFiltered =>
       categoryKey != null ||

@@ -9,7 +9,6 @@ import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
-import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -17,6 +16,7 @@ import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/step_header.dart';
 import '../../domain/task_entities.dart';
+import '../task_category_visuals.dart';
 import '../task_controllers.dart';
 import '../task_strings.dart';
 import '../widgets/task_sheets.dart';
@@ -50,6 +50,7 @@ class TaskDetailScreen extends ConsumerWidget {
       context,
       (_) => TaskActionsSheet(
         task: task,
+        today: TaskDates.dateOnly(DateTime.now()),
         canRelease: mine != null && !mine.isCompleted,
       ),
     );
@@ -130,65 +131,111 @@ class TaskDetailScreen extends ConsumerWidget {
       child: AsyncContent<HouseholdTask>(
         value: value,
         onRetry: () => ref.invalidate(taskDetailProvider(householdId, taskId)),
-        builder: (task) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: StatusTag(label: task.categoryName, tone: TagTone.neutral),
-            ),
-            const SizedBox(height: 12),
-            Semantics(
-              header: true,
-              child: Text(task.title, style: AppTypography.display),
-            ),
-            if (task.description != null) ...[
+        builder: (task) {
+          final history = task.participations
+              .where((participation) => participation.isCompleted)
+              .toList();
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _CategoryChip(task: task),
+              ),
               const SizedBox(height: 10),
-              Text(task.description!, style: AppTypography.bodyMedium),
-            ],
-            const SizedBox(height: 14),
-            _Summary(task: task, today: today),
-            const SizedBox(height: 16),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(TaskStrings.weight, style: AppTypography.cardTitle),
-                  const SizedBox(height: 6),
-                  Text(
-                    TaskStrings.weightSummary(task),
-                    style: AppTypography.bodySmall,
+              Semantics(
+                header: true,
+                child: Text(
+                  task.title,
+                  style: AppTypography.display.copyWith(
+                    decoration: task.isCompleted
+                        ? TextDecoration.lineThrough
+                        : null,
                   ),
+                ),
+              ),
+              if (task.description != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  task.description!,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              _Summary(task: task, today: today),
+              const SizedBox(height: 10),
+              _WeightCard(task: task),
+              if (actions.error != null) ...[
+                const SizedBox(height: 16),
+                ErrorBanner(error: actions.error!),
+              ],
+              if (mine != null && !mine.isCompleted) ...[
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  label: TaskStrings.complete,
+                  compact: true,
+                  leadingIcon: AppIcons.check,
+                  loading: actions.busy,
+                  onPressed: () => _complete(context, ref, task, mine),
+                ),
+              ] else if (mine == null && task.hasFreeParticipation) ...[
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  label: TaskStrings.take,
+                  compact: true,
+                  leadingIcon: AppIcons.hand,
+                  loading: actions.busy,
+                  onPressed: () => _take(context, ref, task, today),
+                ),
+              ],
+              if (history.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                const SectionLabel(label: TaskStrings.history),
+                const SizedBox(height: 16),
+                for (final (index, participation) in history.indexed) ...[
+                  if (index > 0) const SizedBox(height: 10),
+                  _HistoryTile(participation: participation),
                 ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (actions.error != null) ...[
-              ErrorBanner(error: actions.error!),
-              const SizedBox(height: 12),
+              ],
             ],
-            if (mine != null && !mine.isCompleted)
-              PrimaryButton(
-                label: TaskStrings.complete,
-                loading: actions.busy,
-                onPressed: () => _complete(context, ref, task, mine),
-              )
-            else if (mine == null && task.hasFreeParticipation)
-              PrimaryButton(
-                label: TaskStrings.take,
-                loading: actions.busy,
-                onPressed: () => _take(context, ref, task, today),
-              ),
-            const SizedBox(height: 20),
-            SectionLabel(
-              label: TaskStrings.participations,
-              count: task.participations.length,
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({required this.task});
+  final HouseholdTask task;
+  @override
+  Widget build(BuildContext context) {
+    final visual = taskCategoryVisual(task.categoryKey);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(9, 4, 10, 4),
+      decoration: BoxDecoration(
+        color: visual.background,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: visual.solid,
+              shape: BoxShape.circle,
             ),
-            const SizedBox(height: 12),
-            for (final participation in task.participations)
-              _ParticipationTile(participation: participation, today: today),
-          ],
-        ),
+          ),
+          const SizedBox(width: 5),
+          Text(
+            task.categoryName,
+            style: AppTypography.labelMedium.copyWith(color: visual.color),
+          ),
+        ],
       ),
     );
   }
@@ -198,99 +245,227 @@ class _Summary extends StatelessWidget {
   const _Summary({required this.task, required this.today});
   final HouseholdTask task;
   final DateTime today;
+
+  static final _strong = AppTypography.bodyMedium.copyWith(
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPrimary,
+  );
+
+  Widget get _dot => Text(
+    '·',
+    style: AppTypography.bodyMedium.copyWith(color: const Color(0xFF7C8493)),
+  );
+
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      for (final person in task.assignees)
+  Widget build(BuildContext context) {
+    final people = task.assignees;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        if (people.isEmpty)
+          Text(TaskStrings.unassignedTag, style: _strong)
+        else
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (index, person) in people.take(3).indexed)
+                Padding(
+                  padding: EdgeInsets.only(left: index == 0 ? 0 : 4),
+                  child: PersonAvatar(person: person, size: 22),
+                ),
+              const SizedBox(width: 6),
+              Text(
+                people.length == 1
+                    ? people.single.displayName
+                    : TaskStrings.people(people.length),
+                style: _strong,
+              ),
+            ],
+          ),
+        _dot,
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PersonAvatar(person: person, size: 24),
+            AppIcon(
+              AppIcons.clock,
+              color: task.status == TaskStatus.overdue
+                  ? AppColors.iconDanger
+                  : AppColors.iconSecondary,
+            ),
             const SizedBox(width: 6),
-            Text(person.displayName, style: AppTypography.labelLarge),
+            Text(
+              TaskStrings.dueLabel(task, today),
+              style: _strong.copyWith(
+                color: task.status == TaskStatus.overdue
+                    ? AppColors.danger
+                    : AppColors.textPrimary,
+              ),
+            ),
           ],
         ),
-      Row(
-        mainAxisSize: MainAxisSize.min,
+        _dot,
+        Text(
+          TaskStrings.duration(task.estimatedDurationMinutes),
+          style: _strong,
+        ),
+      ],
+    );
+  }
+}
+
+class _WeightCard extends StatefulWidget {
+  const _WeightCard({required this.task});
+  final HouseholdTask task;
+  @override
+  State<_WeightCard> createState() => _WeightCardState();
+}
+
+class _WeightCardState extends State<_WeightCard> {
+  bool _expanded = false;
+
+  Widget _row(String label, String value) => Padding(
+    padding: const EdgeInsets.only(top: 8),
+    child: Row(
+      children: [
+        Expanded(child: Text(label, style: AppTypography.bodySmall)),
+        Text(
+          value,
+          style: AppTypography.bodySmall.copyWith(
+            fontWeight: FontWeight.w500,
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final task = widget.task;
+    return Semantics(
+      button: true,
+      expanded: _expanded,
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: AppColors.borderSubtle),
+        ),
+        child: InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          customBorder: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        TaskStrings.weight,
+                        style: AppTypography.bodyMedium.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _expanded ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 160),
+                      child: const AppIcon(
+                        AppIcons.chevronDown,
+                        size: 18,
+                        color: AppColors.iconTertiary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  TaskStrings.weightSummary(task),
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
+                if (_expanded) ...[
+                  const SizedBox(height: 4),
+                  _row(
+                    TaskStrings.durationLabel,
+                    TaskStrings.duration(task.estimatedDurationMinutes),
+                  ),
+                  _row(TaskStrings.effort, TaskStrings.scaleLabel(task.effort)),
+                  _row(
+                    TaskStrings.mentalLoad,
+                    TaskStrings.feminineScaleLabel(task.mentalLoad),
+                  ),
+                  _row(
+                    TaskStrings.priority,
+                    TaskStrings.priorityLabel(task.priority),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HistoryTile extends StatelessWidget {
+  const _HistoryTile({required this.participation});
+  final Participation participation;
+  @override
+  Widget build(BuildContext context) {
+    final completedAt = participation.completedAt?.toLocal();
+    final minutes = participation.actualDurationMinutes;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.borderSubtle),
+      ),
+      child: Row(
         children: [
-          const AppIcon(AppIcons.clock, color: AppColors.iconSecondary),
-          const SizedBox(width: 4),
-          Text(
-            TaskStrings.dueLabel(task, today),
-            style: AppTypography.labelLarge.copyWith(
-              color: task.status == TaskStatus.overdue
-                  ? AppColors.danger
-                  : AppColors.textPrimary,
+          const AppIcon(AppIcons.check, size: 16, color: AppColors.iconSuccess),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  participation.assignee == null
+                      ? TaskStrings.completed
+                      : TaskStrings.completedBy(
+                          participation.assignee!.displayName,
+                        ),
+                  style: AppTypography.bodySmall.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                if (completedAt != null || minutes != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    [
+                      if (completedAt != null)
+                        TaskStrings.historyDate(completedAt),
+                      if (minutes != null)
+                        TaskStrings.registeredMinutes(minutes),
+                    ].join(' · '),
+                    style: AppTypography.dataSmall,
+                  ),
+                ],
+              ],
             ),
           ),
         ],
-      ),
-      Text(
-        TaskStrings.duration(task.estimatedDurationMinutes),
-        style: AppTypography.labelLarge,
-      ),
-    ],
-  );
-}
-
-class _ParticipationTile extends StatelessWidget {
-  const _ParticipationTile({required this.participation, required this.today});
-  final Participation participation;
-  final DateTime today;
-  @override
-  Widget build(BuildContext context) {
-    final person = participation.assignee;
-    final completedAt = participation.completedAt?.toLocal();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: AppCard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        child: Row(
-          children: [
-            if (person == null)
-              const IconTile(
-                icon: AppIcons.plus,
-                background: AppColors.sunken,
-                color: AppColors.iconSecondary,
-                size: 28,
-              )
-            else
-              PersonAvatar(person: person),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    participation.isCompleted && person != null
-                        ? TaskStrings.completedBy(person.displayName)
-                        : person?.displayName ?? TaskStrings.freeSpot,
-                    style: AppTypography.labelLarge,
-                  ),
-                  if (completedAt != null)
-                    Text(
-                      [
-                        TaskStrings.relativeDay(
-                          TaskDates.dateOnly(completedAt),
-                          today,
-                        ),
-                        if (participation.actualDurationMinutes != null)
-                          TaskStrings.registeredMinutes(
-                            participation.actualDurationMinutes!,
-                          ),
-                      ].join(' · '),
-                      style: AppTypography.dataSmall,
-                    ),
-                ],
-              ),
-            ),
-            if (participation.isCompleted)
-              const AppIcon(AppIcons.checkCircle, color: AppColors.iconSuccess),
-          ],
-        ),
       ),
     );
   }
