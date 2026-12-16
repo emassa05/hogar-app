@@ -50,6 +50,7 @@ enum AppIcons {
   plus('plus', 18),
   refresh('refresh', 18),
   repeat('repeat', 16),
+  send('send', 18),
   share('share', 20),
   shield('shield', 14),
   shieldCheck('shield-check', 16),

@@ -15,6 +15,7 @@ import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/step_header.dart';
+import '../../../comments/presentation/widgets/task_comments_section.dart';
 import '../../../routines/presentation/routine_actions.dart';
 import '../../../routines/presentation/widgets/end_routine_sheet.dart';
 import '../../domain/task_entities.dart';
@@ -199,6 +200,12 @@ class TaskDetailScreen extends ConsumerWidget {
                   onPressed: () => _take(context, ref, task, today),
                 ),
               ],
+              const SizedBox(height: 20),
+              TaskCommentsSection(
+                householdId: householdId,
+                taskId: taskId,
+                userId: userId,
+              ),
               if (history.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 const SectionLabel(label: TaskStrings.history),
