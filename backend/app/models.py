@@ -17,6 +17,7 @@ from app.modules.households.models import (
     Restriction,
     TemplateApplication,
 )
+from app.modules.swaps.models import SwapRequest
 from app.modules.tasks.models import Participation, Task, TaskEvent
 from app.modules.users.models import User
 
@@ -37,6 +38,7 @@ __all__ = [
     "RefreshToken",
     "Restriction",
     "SmsDispatch",
+    "SwapRequest",
     "Task",
     "TaskEvent",
     "TemplateApplication",
