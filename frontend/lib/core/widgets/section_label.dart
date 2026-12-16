@@ -37,35 +37,52 @@ class SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     header: true,
-    child: Row(
-      children: [
-        Flexible(flex: 3, child: Text(label, style: AppTypography.labelSmall)),
-        if (count != null) ...[
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-            decoration: BoxDecoration(
-              color: AppColors.neutral,
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
+    child: LayoutBuilder(
+      builder: (context, constraints) => Row(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.5),
             child: Text(
-              '$count',
-              style: AppTypography.dataSmall.copyWith(
-                color: AppColors.textSecondary,
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelSmall,
+            ),
+          ),
+          if (count != null) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+              decoration: BoxDecoration(
+                color: AppColors.neutral,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              child: Text(
+                '$count',
+                style: AppTypography.dataSmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
             ),
-          ),
-        ],
-        const SizedBox(width: 10),
-        const Expanded(child: Divider(color: AppColors.borderSubtle)),
-        if (trailing != null) ...[
+          ],
           const SizedBox(width: 10),
-          Flexible(
-            flex: 2,
-            child: Text(trailing!, style: AppTypography.dataSmall),
-          ),
+          const Expanded(child: Divider(color: AppColors.borderSubtle)),
+          if (trailing != null) ...[
+            const SizedBox(width: 10),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: constraints.maxWidth * 0.25,
+              ),
+              child: Text(
+                trailing!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.dataSmall,
+              ),
+            ),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }
