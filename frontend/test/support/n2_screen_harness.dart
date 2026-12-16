@@ -20,6 +20,7 @@ const _destinations = {
   RouteNames.home: '/home',
   RouteNames.tasks: '/tasks',
   RouteNames.taskCreate: '/tasks/new',
+  RouteNames.taskUnplanned: '/tasks/unplanned',
   RouteNames.taskDetail: '/tasks/:taskId',
   RouteNames.taskEdit: '/tasks/:taskId/edit',
   RouteNames.load: '/load',
