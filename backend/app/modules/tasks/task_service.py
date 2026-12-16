@@ -1,6 +1,6 @@
 import uuid
 from collections.abc import Iterable
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from enum import StrEnum
 from statistics import fmean
 from typing import Any
@@ -15,6 +15,7 @@ from app.common.errors import (
     ForbiddenError,
     NotFoundError,
     PreconditionFailedError,
+    UnprocessableError,
     ValidationFailedError,
 )
 from app.modules.catalog.data import ACTIVITIES_BY_KEY, CATEGORIES_BY_KEY
@@ -27,6 +28,7 @@ from app.modules.tasks.models import (
     Task,
     TaskEvent,
     TaskEventType,
+    TaskKind,
     TaskOrigin,
     TaskStatus,
 )
@@ -40,7 +42,9 @@ from app.modules.tasks.repository import (
 from app.modules.tasks.schemas import (
     CompleteParticipationRequest,
     CreateTaskRequest,
+    CreateUnplannedTaskRequest,
     ParticipationResponse,
+    SimilarTaskResponse,
     TaskEventResponse,
     TaskResponse,
     UpdateTaskRequest,
@@ -82,6 +86,11 @@ def json_value(value: Any) -> Any:
     if isinstance(value, date | datetime):
         return value.isoformat()
     return value
+
+
+UNPLANNED_LOOKBACK_DAYS = 7
+SIMILAR_WINDOW_DAYS = 1
+MAX_SIMILAR_TASKS = 5
 
 
 def task_not_found() -> NotFoundError:
@@ -175,6 +184,114 @@ class TaskService:
         )
         await self.session.flush()
         return await self._response(context, task)
+
+    async def create_unplanned(
+        self, context: HouseholdContext, request: CreateUnplannedTaskRequest
+    ) -> TaskResponse:
+        validate_catalog(request.category_key, request.activity_key)
+        today = local_moment(context.household.timezone).today
+        earliest = today - timedelta(days=UNPLANNED_LOOKBACK_DAYS)
+        if not earliest <= request.performed_on <= today:
+            raise UnprocessableError(
+                ErrorCode.UNPLANNED_TASK_OUT_OF_RANGE,
+                "Unplanned tasks must have been done in the last 7 days.",
+                details={"min_date": earliest.isoformat(), "max_date": today.isoformat()},
+            )
+        if not request.confirm_despite_similar:
+            await self._ensure_no_similar(context, request)
+
+        now = utc_now()
+        task = Task(
+            id=uuid.uuid4(),
+            household_id=context.household.id,
+            title=request.title,
+            category_key=request.category_key,
+            activity_key=request.activity_key,
+            due_date=request.performed_on,
+            estimated_duration_minutes=request.actual_duration_minutes,
+            effort=request.effort,
+            mental_load=request.mental_load,
+            priority=request.priority,
+            kind=TaskKind.INDIVIDUAL,
+            origin=TaskOrigin.UNPLANNED,
+            performed_on=request.performed_on,
+            created_by=context.user.id,
+            created_at=now,
+            updated_at=now,
+            completed_at=now,
+            participations=[
+                Participation(
+                    position=0,
+                    assignee_id=context.user.id,
+                    completed_at=now,
+                    actual_duration_minutes=request.actual_duration_minutes,
+                )
+            ],
+        )
+        await self.tasks.add(task)
+        self._record(
+            context,
+            task,
+            TaskEventType.CREATED,
+            {"assignee_user_ids": [str(context.user.id)]},
+            now,
+        )
+        self._record(
+            context,
+            task,
+            TaskEventType.COMPLETED,
+            {
+                "participation_id": str(task.participations[0].id),
+                "actual_duration_minutes": request.actual_duration_minutes,
+                "task_completed": True,
+            },
+            now,
+        )
+        await self.session.flush()
+        return await self._response(context, task)
+
+    async def _ensure_no_similar(
+        self, context: HouseholdContext, request: CreateUnplannedTaskRequest
+    ) -> None:
+        window = timedelta(days=SIMILAR_WINDOW_DAYS)
+        similar = await self.tasks.similar(
+            context.household.id,
+            request.category_key,
+            request.activity_key,
+            request.performed_on - window,
+            request.performed_on + window,
+            MAX_SIMILAR_TASKS,
+        )
+        if not similar:
+            return
+        references = await self._references(
+            context,
+            {
+                participation.assignee_id
+                for task in similar
+                for participation in task.participations
+                if participation.assignee_id is not None
+            },
+        )
+        raise ConflictError(
+            ErrorCode.SIMILAR_TASKS_FOUND,
+            "There are similar tasks around that date.",
+            details={
+                "similar_tasks": [
+                    SimilarTaskResponse(
+                        task_id=task.id,
+                        title=task.title,
+                        date=task.due_date,
+                        assignees=[
+                            references[participation.assignee_id]
+                            for participation in task.participations
+                            if participation.assignee_id in references
+                        ],
+                    ).model_dump(mode="json")
+                    for task in similar
+                ]
+            },
+        )
 
     async def update(
         self, context: HouseholdContext, task_id: uuid.UUID, request: UpdateTaskRequest

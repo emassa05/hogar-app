@@ -151,6 +151,32 @@ class TaskRepository:
             conditions.append(Task.routine_id == filters.routine_id)
         return conditions
 
+    async def similar(
+        self,
+        household_id: uuid.UUID,
+        category_key: str,
+        activity_key: str | None,
+        first: date,
+        last: date,
+        limit: int,
+    ) -> list[Task]:
+        same_kind = Task.category_key == category_key
+        if activity_key is not None:
+            same_kind = or_(same_kind, Task.activity_key == activity_key)
+        statement = (
+            select(Task)
+            .where(
+                Task.household_id == household_id,
+                Task.deleted_at.is_(None),
+                Task.due_date.between(first, last),
+                same_kind,
+            )
+            .options(selectinload(Task.participations))
+            .order_by(Task.due_date, effective_due_time(), Task.id)
+            .limit(limit)
+        )
+        return list(await self.session.scalars(statement))
+
     async def events_page(
         self, task_id: uuid.UUID, cursor: tuple[datetime, uuid.UUID] | None, limit: int
     ) -> list[TaskEvent]:
