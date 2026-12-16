@@ -461,6 +461,10 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
               _showErrors = false;
             }),
           ),
+          const SizedBox(height: 16),
+          _UnplannedEntryCard(
+            onTap: () => context.pushReplacementNamed(RouteNames.taskUnplanned),
+          ),
         ],
       ],
     );
@@ -487,7 +491,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
       ),
       const SizedBox(height: 16),
-      _WeightSection(
+      WeightSection(
         icon: AppIcons.clock,
         title: TaskStrings.durationLabel,
         gap: 10,
@@ -515,12 +519,12 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         ],
       ),
       const SizedBox(height: 16),
-      _WeightSection(
+      WeightSection(
         icon: AppIcons.balance,
         title: TaskStrings.effort,
-        trailing: _ValueTag(TaskStrings.scaleLabel(_effort)),
+        trailing: ValueTag(TaskStrings.scaleLabel(_effort)),
         children: [
-          _ScaleBoxes(
+          ScaleBoxes(
             label: TaskStrings.effort,
             value: _effort,
             onChanged: (value) => setState(() => _effort = value),
@@ -535,12 +539,12 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         ],
       ),
       const SizedBox(height: 16),
-      _WeightSection(
+      WeightSection(
         icon: AppIcons.brain,
         title: TaskStrings.mentalLoad,
-        trailing: _ValueTag(TaskStrings.feminineScaleLabel(_mentalLoad)),
+        trailing: ValueTag(TaskStrings.feminineScaleLabel(_mentalLoad)),
         children: [
-          _ScaleBoxes(
+          ScaleBoxes(
             label: TaskStrings.mentalLoad,
             value: _mentalLoad,
             onChanged: (value) => setState(() => _mentalLoad = value),
@@ -558,7 +562,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         ],
       ),
       const SizedBox(height: 16),
-      _WeightSection(
+      WeightSection(
         icon: AppIcons.alert,
         title: TaskStrings.priority,
         children: [
@@ -681,66 +685,6 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   }
 }
 
-class _WeightSection extends StatelessWidget {
-  const _WeightSection({
-    required this.icon,
-    required this.title,
-    required this.children,
-    this.trailing,
-    this.gap = 12,
-  });
-  final AppIcons icon;
-  final String title;
-  final Widget? trailing;
-  final List<Widget> children;
-  final double gap;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.border),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            AppIcon(icon, size: 20, color: AppColors.iconSecondary),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(title, style: AppTypography.cardTitle),
-              ),
-            ),
-            ?trailing,
-          ],
-        ),
-        for (final child in children) ...[SizedBox(height: gap), child],
-      ],
-    ),
-  );
-}
-
-class _ValueTag extends StatelessWidget {
-  const _ValueTag(this.label);
-  final String label;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-    decoration: BoxDecoration(
-      color: AppColors.brandSubtle,
-      borderRadius: BorderRadius.circular(7),
-    ),
-    child: Text(
-      label,
-      style: AppTypography.labelMedium.copyWith(color: AppColors.brand),
-    ),
-  );
-}
-
 class _DurationChip extends StatelessWidget {
   const _DurationChip({
     required this.label,
@@ -780,56 +724,6 @@ class _DurationChip extends StatelessWidget {
         ),
       ),
     ),
-  );
-}
-
-class _ScaleBoxes extends StatelessWidget {
-  const _ScaleBoxes({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-  });
-  final String label;
-  final int value;
-  final ValueChanged<int> onChanged;
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (var level = 1; level <= 5; level++) ...[
-        if (level > 1) const SizedBox(width: 6),
-        Expanded(
-          child: Semantics(
-            button: true,
-            selected: level == value,
-            label: '$label $level',
-            excludeSemantics: true,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(level),
-              child: Container(
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: level <= value ? AppColors.brand : AppColors.sunken,
-                  borderRadius: BorderRadius.circular(11),
-                  border: level <= value
-                      ? null
-                      : Border.all(color: AppColors.border),
-                ),
-                child: Text(
-                  '$level',
-                  style: AppTypography.labelLarge.copyWith(
-                    color: level <= value
-                        ? AppColors.inverse
-                        : AppColors.textTertiary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    ],
   );
 }
 
@@ -877,6 +771,75 @@ class _PriorityOption extends StatelessWidget {
           label,
           style: AppTypography.labelMedium.copyWith(
             color: selected ? AppColors.inverse : AppColors.textSecondary,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _UnplannedEntryCard extends StatelessWidget {
+  const _UnplannedEntryCard({required this.onTap});
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '${TaskStrings.unplannedEntry}. ${TaskStrings.unplannedEntryBody}',
+    excludeSemantics: true,
+    child: Material(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.borderSubtle),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.brandSubtle,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const AppIcon(
+                  AppIcons.check,
+                  size: 18,
+                  color: AppColors.iconBrand,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      TaskStrings.unplannedEntry,
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      TaskStrings.unplannedEntryBody,
+                      style: AppTypography.caption,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              const AppIcon(
+                AppIcons.chevronRight,
+                size: 18,
+                color: AppColors.iconSecondary,
+              ),
+            ],
           ),
         ),
       ),

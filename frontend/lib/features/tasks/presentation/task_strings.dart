@@ -35,6 +35,22 @@ abstract final class TaskStrings {
   static const emptyBody =
       'Prueba con otro día o cambia los filtros. También puedes crear una tarea nueva.';
   static const newTask = 'Nueva tarea';
+  static const unplannedTitle = 'Registrar imprevisto';
+  static const unplannedEntry = '¿Ya la hiciste? Regístrala como imprevisto';
+  static const unplannedEntryBody = 'Cuenta en la carga real del hogar';
+  static const unplannedNoticeTitle = 'Esto ya ocurrió';
+  static const unplannedNoticeBody =
+      'Registra una tarea que no estaba planificada para que cuente en la carga real del hogar. Se guarda como completada.';
+  static const whatHappened = 'Qué pasó';
+  static const whatHappenedHint = 'Por ejemplo, limpiar lo que tiró el perro';
+  static const whenHappened = 'Cuándo fue';
+  static const actualDuration = 'Duración real';
+  static const registerDone = 'Registrar como hecha';
+  static const similarTitle = '¿Ya estaba en la lista?';
+  static const similarBody =
+      'Hay tareas parecidas cerca de esa fecha. Si es otra distinta, regístrala igualmente.';
+  static const registerAnyway = 'Registrar igualmente';
+  static const nobodyAssigned = 'Sin responsable';
   static const createTask = 'Crear tarea';
   static const openTask = 'Abrir tarea';
   static const taskDetail = 'Detalle de tarea';

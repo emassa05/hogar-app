@@ -29,6 +29,7 @@ import '../../features/suggestions/presentation/screens/suggestions_screen.dart'
 import '../../features/tasks/presentation/screens/task_detail_screen.dart';
 import '../../features/tasks/presentation/screens/task_form_screen.dart';
 import '../../features/tasks/presentation/screens/tasks_screen.dart';
+import '../../features/tasks/presentation/screens/unplanned_task_screen.dart';
 import '../../features/tasks/presentation/task_strings.dart';
 import '../../features/tasks/presentation/widgets/active_household_scope.dart';
 import '../../features/templates/presentation/screens/templates_screen.dart';
@@ -93,6 +94,7 @@ GoRouter appRouter(Ref ref) {
     RouteNames.home: ('/home', AppStrings.home),
     RouteNames.tasks: ('/tasks', AppStrings.tasks),
     RouteNames.taskCreate: ('/tasks/new', TaskStrings.newTask),
+    RouteNames.taskUnplanned: ('/tasks/unplanned', TaskStrings.unplannedTitle),
     RouteNames.taskDetail: ('/tasks/:taskId', TaskStrings.taskDetail),
     RouteNames.taskEdit: ('/tasks/:taskId/edit', TaskStrings.editTask),
     RouteNames.load: ('/load', AppStrings.load),
@@ -201,6 +203,10 @@ GoRouter appRouter(Ref ref) {
               RouteNames.taskCreate => ActiveHouseholdScope(
                 builder: (householdId) =>
                     TaskFormScreen(householdId: householdId),
+              ),
+              RouteNames.taskUnplanned => ActiveHouseholdScope(
+                builder: (householdId) =>
+                    UnplannedTaskScreen(householdId: householdId),
               ),
               RouteNames.taskDetail => ActiveHouseholdScope(
                 builder: (householdId) => TaskDetailScreen(

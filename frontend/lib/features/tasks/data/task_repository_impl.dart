@@ -42,6 +42,19 @@ class TaskRepositoryImpl implements TaskRepository {
   );
 
   @override
+  Future<Result<HouseholdTask>> createUnplanned(
+    String householdId,
+    UnplannedTaskDraft draft,
+    String actionKey,
+  ) => capture(
+    () async => (await remote.createUnplanned(
+      householdId,
+      draft,
+      actionKey,
+    )).toDomain(),
+  );
+
+  @override
   Future<Result<HouseholdTask>> update(
     String householdId,
     String taskId,

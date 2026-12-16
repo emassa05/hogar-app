@@ -102,6 +102,15 @@ class TaskActions extends _$TaskActions {
         ref.read(taskRepositoryProvider).create(householdId, draft, actionKey),
   );
 
+  Future<HouseholdTask?> createUnplanned(
+    UnplannedTaskDraft draft,
+    String actionKey,
+  ) => _run(
+    () => ref
+        .read(taskRepositoryProvider)
+        .createUnplanned(householdId, draft, actionKey),
+  );
+
   Future<HouseholdTask?> update(
     HouseholdTask task,
     Map<String, dynamic> changes,

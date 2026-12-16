@@ -676,3 +676,117 @@ class MemberChoice extends StatelessWidget {
     ),
   );
 }
+
+class WeightSection extends StatelessWidget {
+  const WeightSection({
+    required this.icon,
+    required this.title,
+    required this.children,
+    this.trailing,
+    this.gap = 12,
+    super.key,
+  });
+  final AppIcons icon;
+  final String title;
+  final Widget? trailing;
+  final List<Widget> children;
+  final double gap;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            AppIcon(icon, size: 20, color: AppColors.iconSecondary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(title, style: AppTypography.cardTitle),
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+        for (final child in children) ...[SizedBox(height: gap), child],
+      ],
+    ),
+  );
+}
+
+class ValueTag extends StatelessWidget {
+  const ValueTag(this.label, {super.key});
+  final String label;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+    decoration: BoxDecoration(
+      color: AppColors.brandSubtle,
+      borderRadius: BorderRadius.circular(7),
+    ),
+    child: Text(
+      label,
+      style: AppTypography.labelMedium.copyWith(color: AppColors.brand),
+    ),
+  );
+}
+
+class ScaleBoxes extends StatelessWidget {
+  const ScaleBoxes({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.height = 44,
+    super.key,
+  });
+  final String label;
+  final int value;
+  final ValueChanged<int> onChanged;
+  final double height;
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      for (var level = 1; level <= 5; level++) ...[
+        if (level > 1) const SizedBox(width: 6),
+        Expanded(
+          child: Semantics(
+            button: true,
+            selected: level == value,
+            label: '$label $level',
+            excludeSemantics: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(level),
+              child: Container(
+                height: height,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: level <= value ? AppColors.brand : AppColors.sunken,
+                  borderRadius: BorderRadius.circular(11),
+                  border: level <= value
+                      ? null
+                      : Border.all(color: AppColors.border),
+                ),
+                child: Text(
+                  '$level',
+                  style: AppTypography.labelLarge.copyWith(
+                    color: level <= value
+                        ? AppColors.inverse
+                        : AppColors.textTertiary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+}

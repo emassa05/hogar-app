@@ -497,7 +497,7 @@ class _TaskListFiltersControllerProviderElement
       (origin as TaskListFiltersControllerProvider).householdId;
 }
 
-String _$taskActionsHash() => r'7b6206d653f1dec713405f9410455395a3012f19';
+String _$taskActionsHash() => r'f31d9fb5a50b858e5b32b62857c1687567a09373';
 
 abstract class _$TaskActions
     extends BuildlessAutoDisposeNotifier<TaskActionState> {

@@ -51,6 +51,18 @@ class TaskRemoteDataSource {
     ),
   );
 
+  Future<TaskDto> createUnplanned(
+    String householdId,
+    UnplannedTaskDraft draft,
+    String actionKey,
+  ) async => _task(
+    await dio.post<Object?>(
+      '/households/$householdId/unplanned-tasks',
+      data: draft.toRequest(),
+      options: _idempotent(actionKey),
+    ),
+  );
+
   Future<TaskDto> update(
     String householdId,
     String taskId,

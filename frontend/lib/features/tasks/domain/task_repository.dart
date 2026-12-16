@@ -87,6 +87,45 @@ class TaskDraft {
   };
 }
 
+class UnplannedTaskDraft {
+  const UnplannedTaskDraft({
+    required this.title,
+    required this.categoryKey,
+    required this.performedOn,
+    required this.actualDurationMinutes,
+    required this.effort,
+    required this.mentalLoad,
+    this.confirmDespiteSimilar = false,
+  });
+  final String title;
+  final String categoryKey;
+  final DateTime performedOn;
+  final int actualDurationMinutes;
+  final int effort;
+  final int mentalLoad;
+  final bool confirmDespiteSimilar;
+
+  UnplannedTaskDraft confirmed() => UnplannedTaskDraft(
+    title: title,
+    categoryKey: categoryKey,
+    performedOn: performedOn,
+    actualDurationMinutes: actualDurationMinutes,
+    effort: effort,
+    mentalLoad: mentalLoad,
+    confirmDespiteSimilar: true,
+  );
+
+  Map<String, dynamic> toRequest() => {
+    'title': title.trim(),
+    'category_key': categoryKey,
+    'performed_on': formatLocalDate(performedOn),
+    'actual_duration_minutes': actualDurationMinutes,
+    'effort': effort,
+    'mental_load': mentalLoad,
+    'confirm_despite_similar': confirmDespiteSimilar,
+  };
+}
+
 String formatLocalDate(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-'
     '${date.month.toString().padLeft(2, '0')}-'
@@ -103,6 +142,11 @@ abstract interface class TaskRepository {
   Future<Result<HouseholdTask>> create(
     String householdId,
     TaskDraft draft,
+    String actionKey,
+  );
+  Future<Result<HouseholdTask>> createUnplanned(
+    String householdId,
+    UnplannedTaskDraft draft,
     String actionKey,
   );
   Future<Result<HouseholdTask>> update(
