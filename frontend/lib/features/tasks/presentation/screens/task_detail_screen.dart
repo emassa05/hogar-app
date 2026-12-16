@@ -18,6 +18,8 @@ import '../../../../core/widgets/step_header.dart';
 import '../../../comments/presentation/widgets/task_comments_section.dart';
 import '../../../routines/presentation/routine_actions.dart';
 import '../../../routines/presentation/widgets/end_routine_sheet.dart';
+import '../../../swaps/domain/swap_request.dart';
+import '../../../swaps/presentation/widgets/propose_swap_sheet.dart';
 import '../../domain/task_entities.dart';
 import '../task_category_visuals.dart';
 import '../task_controllers.dart';
@@ -67,6 +69,26 @@ class TaskDetailScreen extends ConsumerWidget {
             pathParameters: {'taskId': task.id},
           ),
         );
+      case TaskMenuAction.proposeSwap:
+        final userId = ref.read(sessionControllerProvider).user?.id;
+        if (mine == null || userId == null) return;
+        final proposed = await showTaskSheet<SwapRequest>(
+          context,
+          (_) => ProposeSwapSheet(
+            householdId: householdId,
+            task: task,
+            mine: mine,
+            userId: userId,
+          ),
+        );
+        if (proposed != null && context.mounted) {
+          unawaited(
+            context.pushNamed(
+              RouteNames.swapDetail,
+              pathParameters: {'swapId': proposed.id},
+            ),
+          );
+        }
       case TaskMenuAction.release:
         await actions.release(task, mine!);
       case TaskMenuAction.endRoutine:

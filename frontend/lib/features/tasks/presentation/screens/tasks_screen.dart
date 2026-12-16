@@ -18,6 +18,7 @@ import '../../../../core/widgets/segmented_tabs.dart';
 import '../../../../core/widgets/step_header.dart';
 import '../../../../core/widgets/tab_layout.dart';
 import '../../../catalog/presentation/catalog_providers.dart';
+import '../../../swaps/presentation/widgets/incoming_swaps_banner.dart';
 import '../../domain/task_entities.dart';
 import '../../domain/task_repository.dart';
 import '../task_controllers.dart';
@@ -137,25 +138,31 @@ class TasksScreen extends ConsumerWidget {
         label: TaskStrings.newTask,
         onPressed: () => unawaited(context.pushNamed(RouteNames.taskCreate)),
       ),
-      child: AsyncContent<TaskListData>(
-        value: tasks,
-        onRetry: () => ref.invalidate(taskListProvider(householdId)),
-        builder: (data) => data.isEmpty
-            ? const _EmptyTasks()
-            : _TaskTimeline(
-                data: data,
-                today: today,
-                userId: userId ?? '',
-                onOpen: (task) => unawaited(
-                  context.pushNamed(
-                    RouteNames.taskDetail,
-                    pathParameters: {'taskId': task.id},
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          IncomingSwapsBanner(householdId: householdId),
+          AsyncContent<TaskListData>(
+            value: tasks,
+            onRetry: () => ref.invalidate(taskListProvider(householdId)),
+            builder: (data) => data.isEmpty
+                ? const _EmptyTasks()
+                : _TaskTimeline(
+                    data: data,
+                    today: today,
+                    userId: userId ?? '',
+                    onOpen: (task) => unawaited(
+                      context.pushNamed(
+                        RouteNames.taskDetail,
+                        pathParameters: {'taskId': task.id},
+                      ),
+                    ),
+                    onTake: (task) => _take(context, ref, task, today),
+                    onComplete: (task, participation) =>
+                        _complete(context, ref, task, participation),
                   ),
-                ),
-                onTake: (task) => _take(context, ref, task, today),
-                onComplete: (task, participation) =>
-                    _complete(context, ref, task, participation),
-              ),
+          ),
+        ],
       ),
     );
   }

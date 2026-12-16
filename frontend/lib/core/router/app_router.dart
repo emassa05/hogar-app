@@ -26,6 +26,8 @@ import '../../features/profile/presentation/screens/preferences_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/suggestions/presentation/screens/suggestion_detail_screen.dart';
 import '../../features/suggestions/presentation/screens/suggestions_screen.dart';
+import '../../features/swaps/presentation/screens/swap_request_screen.dart';
+import '../../features/swaps/presentation/swap_strings.dart';
 import '../../features/tasks/presentation/screens/task_detail_screen.dart';
 import '../../features/tasks/presentation/screens/task_form_screen.dart';
 import '../../features/tasks/presentation/screens/tasks_screen.dart';
@@ -97,6 +99,7 @@ GoRouter appRouter(Ref ref) {
     RouteNames.taskUnplanned: ('/tasks/unplanned', TaskStrings.unplannedTitle),
     RouteNames.taskDetail: ('/tasks/:taskId', TaskStrings.taskDetail),
     RouteNames.taskEdit: ('/tasks/:taskId/edit', TaskStrings.editTask),
+    RouteNames.swapDetail: ('/tasks/swaps/:swapId', SwapStrings.title),
     RouteNames.load: ('/load', AppStrings.load),
     RouteNames.loadHistory: ('/load/history', AppStrings.load),
     RouteNames.household: ('/household', AppStrings.household),
@@ -212,6 +215,12 @@ GoRouter appRouter(Ref ref) {
                 builder: (householdId) => TaskDetailScreen(
                   householdId: householdId,
                   taskId: state.pathParameters['taskId']!,
+                ),
+              ),
+              RouteNames.swapDetail => ActiveHouseholdScope(
+                builder: (householdId) => SwapRequestScreen(
+                  householdId: householdId,
+                  swapId: state.pathParameters['swapId']!,
                 ),
               ),
               RouteNames.taskEdit => ActiveHouseholdScope(

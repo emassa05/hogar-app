@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../catalog/domain/catalog_entities.dart';
 import '../../../routines/presentation/routine_strings.dart';
+import '../../../swaps/presentation/swap_strings.dart';
 import '../../domain/task_entities.dart';
 import '../task_category_visuals.dart';
 import '../task_controllers.dart';
@@ -442,7 +443,7 @@ class DangerButton extends StatelessWidget {
   );
 }
 
-enum TaskMenuAction { edit, release, endRoutine, delete }
+enum TaskMenuAction { edit, proposeSwap, release, endRoutine, delete }
 
 class TaskActionsSheet extends StatelessWidget {
   const TaskActionsSheet({
@@ -486,6 +487,16 @@ class TaskActionsSheet extends StatelessWidget {
             if (canRelease)
               SheetAction(
                 icon: AppIcons.swap,
+                iconColor: AppColors.iconBrand,
+                iconBackground: AppColors.brandSubtle,
+                title: SwapStrings.propose,
+                body: SwapStrings.proposeBody,
+                onTap: () =>
+                    Navigator.of(context).pop(TaskMenuAction.proposeSwap),
+              ),
+            if (canRelease)
+              SheetAction(
+                icon: AppIcons.hand,
                 iconColor: AppColors.categorySixText,
                 iconBackground: AppColors.categorySixSubtle,
                 title: TaskStrings.release,

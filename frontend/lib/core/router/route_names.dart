@@ -24,6 +24,7 @@ abstract final class RouteNames {
   static const taskUnplanned = 'task-unplanned';
   static const taskDetail = 'task-detail';
   static const taskEdit = 'task-edit';
+  static const swapDetail = 'swap-detail';
   static const load = 'load';
   static const loadHistory = 'load-history';
   static const household = 'household';
