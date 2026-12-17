@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../tasks/domain/task_entities.dart';
 import '../../templates/data/template_dtos.dart';
 import '../domain/household_event.dart';
 part 'household_event_dtos.freezed.dart';
@@ -22,8 +23,8 @@ class HouseholdEventDto with _$HouseholdEventDto {
   @JsonSerializable(fieldRename: FieldRename.snake)
   const factory HouseholdEventDto({
     required String id,
-    @JsonKey(unknownEnumValue: HouseholdEventType.unknown)
-    required HouseholdEventType type,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown)
+    required TaskEventType type,
     required UserReferenceDto? actor,
     required DateTime occurredAt,
     required HistoryTaskDto task,
@@ -56,6 +57,6 @@ class HouseholdEventPageDto with _$HouseholdEventPageDto {
   );
 }
 
-extension HouseholdEventTypeWire on HouseholdEventType {
-  String get wireName => _$HouseholdEventTypeEnumMap[this]!;
+extension TaskEventTypeWire on TaskEventType {
+  String get wireName => _$TaskEventTypeEnumMap[this]!;
 }

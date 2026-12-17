@@ -6,6 +6,7 @@ import 'package:hogar_app/features/load/data/load_repository_impl.dart';
 import 'package:hogar_app/features/load/domain/household_event.dart';
 import 'package:hogar_app/features/load/presentation/load_strings.dart';
 import 'package:hogar_app/features/load/presentation/screens/load_history_screen.dart';
+import 'package:hogar_app/features/tasks/domain/task_entities.dart';
 import '../support/fake_http_adapter.dart';
 import '../support/n2_screen_harness.dart';
 import 'load_fixtures.dart';
@@ -88,20 +89,17 @@ void main() {
     });
     expect(page.nextCursor, 'next');
     expect(page.items.map((event) => event.type), [
-      HouseholdEventType.handedOver,
-      HouseholdEventType.commentModerated,
-      HouseholdEventType.unknown,
+      TaskEventType.handedOver,
+      TaskEventType.commentModerated,
+      TaskEventType.unknown,
     ]);
     expect(page.items[1].actor, isNull);
     expect(page.items[2].taskDeleted, isTrue);
     expect(
-      HouseholdEventType.values.map(LoadStrings.eventType).toSet(),
-      hasLength(HouseholdEventType.values.length),
+      TaskEventType.values.map(LoadStrings.eventType).toSet(),
+      hasLength(TaskEventType.values.length),
     );
-    expect(
-      LoadStrings.eventType(HouseholdEventType.handedOver),
-      'Tarea cedida',
-    );
+    expect(LoadStrings.eventType(TaskEventType.handedOver), 'Tarea cedida');
   });
 
   test('every known type belongs to exactly one kind', () {
@@ -109,7 +107,7 @@ void main() {
     expect(grouped.toSet(), hasLength(grouped.length));
     expect(
       grouped.toSet(),
-      HouseholdEventType.values.toSet()..remove(HouseholdEventType.unknown),
+      TaskEventType.values.toSet()..remove(TaskEventType.unknown),
     );
   });
 

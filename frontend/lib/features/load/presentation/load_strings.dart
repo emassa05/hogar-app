@@ -1,3 +1,4 @@
+import '../../tasks/domain/task_entities.dart';
 import '../domain/household_event.dart';
 import '../domain/load_breakdown.dart';
 import '../domain/load_distribution.dart';
@@ -189,18 +190,18 @@ abstract final class LoadStrings {
     ActivityKind.assignments => 'Asignaciones',
     ActivityKind.changes => 'Cambios',
   };
-  static String eventType(HouseholdEventType type) => switch (type) {
-    HouseholdEventType.created => 'Tarea creada',
-    HouseholdEventType.updated => 'Tarea editada',
-    HouseholdEventType.assigned => 'Tarea asignada',
-    HouseholdEventType.taken => 'Tarea tomada',
-    HouseholdEventType.released => 'Tarea liberada',
-    HouseholdEventType.completed => 'Tarea realizada',
-    HouseholdEventType.swapped => 'Tarea intercambiada',
-    HouseholdEventType.handedOver => 'Tarea cedida',
-    HouseholdEventType.deleted => 'Tarea eliminada',
-    HouseholdEventType.commentModerated => 'Comentario moderado',
-    HouseholdEventType.unknown => 'Cambio en la tarea',
+  static String eventType(TaskEventType type) => switch (type) {
+    TaskEventType.created => 'Tarea creada',
+    TaskEventType.updated => 'Tarea editada',
+    TaskEventType.assigned => 'Tarea asignada',
+    TaskEventType.taken => 'Tarea tomada',
+    TaskEventType.released => 'Tarea liberada',
+    TaskEventType.completed => 'Tarea realizada',
+    TaskEventType.swapped => 'Tarea intercambiada',
+    TaskEventType.handedOver => 'Tarea cedida',
+    TaskEventType.deleted => 'Tarea eliminada',
+    TaskEventType.commentModerated => 'Comentario moderado',
+    TaskEventType.unknown => 'Cambio en la tarea',
   };
   static const automatic = 'Automático';
   static const noActivity = 'No hay actividad en este periodo.';

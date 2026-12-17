@@ -8,7 +8,7 @@ final _privateConstructorUsedError = UnsupportedError(
 
 mixin _$HouseholdEvent {
   String get id => throw _privateConstructorUsedError;
-  HouseholdEventType get type => throw _privateConstructorUsedError;
+  TaskEventType get type => throw _privateConstructorUsedError;
   UserReference? get actor => throw _privateConstructorUsedError;
   DateTime get occurredAt => throw _privateConstructorUsedError;
   String get taskTitle => throw _privateConstructorUsedError;
@@ -27,7 +27,7 @@ abstract class $HouseholdEventCopyWith<$Res> {
   @useResult
   $Res call({
     String id,
-    HouseholdEventType type,
+    TaskEventType type,
     UserReference? actor,
     DateTime occurredAt,
     String taskTitle,
@@ -57,7 +57,7 @@ class _$HouseholdEventCopyWithImpl<$Res, $Val extends HouseholdEvent>
     return _then(
       _value.copyWith(
             id: null == id ? _value.id : id as String,
-            type: null == type ? _value.type : type as HouseholdEventType,
+            type: null == type ? _value.type : type as TaskEventType,
             actor: freezed == actor ? _value.actor : actor as UserReference?,
             occurredAt: null == occurredAt
                 ? _value.occurredAt
@@ -96,7 +96,7 @@ abstract class _$$HouseholdEventImplCopyWith<$Res>
   @useResult
   $Res call({
     String id,
-    HouseholdEventType type,
+    TaskEventType type,
     UserReference? actor,
     DateTime occurredAt,
     String taskTitle,
@@ -128,7 +128,7 @@ class __$$HouseholdEventImplCopyWithImpl<$Res>
     return _then(
       _$HouseholdEventImpl(
         id: null == id ? _value.id : id as String,
-        type: null == type ? _value.type : type as HouseholdEventType,
+        type: null == type ? _value.type : type as TaskEventType,
         actor: freezed == actor ? _value.actor : actor as UserReference?,
         occurredAt: null == occurredAt
             ? _value.occurredAt
@@ -155,7 +155,7 @@ class _$HouseholdEventImpl implements _HouseholdEvent {
   @override
   final String id;
   @override
-  final HouseholdEventType type;
+  final TaskEventType type;
   @override
   final UserReference? actor;
   @override
@@ -210,7 +210,7 @@ class _$HouseholdEventImpl implements _HouseholdEvent {
 abstract class _HouseholdEvent implements HouseholdEvent {
   const factory _HouseholdEvent({
     required final String id,
-    required final HouseholdEventType type,
+    required final TaskEventType type,
     required final UserReference? actor,
     required final DateTime occurredAt,
     required final String taskTitle,
@@ -220,7 +220,7 @@ abstract class _HouseholdEvent implements HouseholdEvent {
   @override
   String get id;
   @override
-  HouseholdEventType get type;
+  TaskEventType get type;
   @override
   UserReference? get actor;
   @override

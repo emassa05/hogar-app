@@ -174,8 +174,8 @@ HouseholdEventDto _$HouseholdEventDtoFromJson(Map<String, dynamic> json) {
 
 mixin _$HouseholdEventDto {
   String get id => throw _privateConstructorUsedError;
-  @JsonKey(unknownEnumValue: HouseholdEventType.unknown)
-  HouseholdEventType get type => throw _privateConstructorUsedError;
+  @JsonKey(unknownEnumValue: TaskEventType.unknown)
+  TaskEventType get type => throw _privateConstructorUsedError;
   UserReferenceDto? get actor => throw _privateConstructorUsedError;
   DateTime get occurredAt => throw _privateConstructorUsedError;
   HistoryTaskDto get task => throw _privateConstructorUsedError;
@@ -195,8 +195,7 @@ abstract class $HouseholdEventDtoCopyWith<$Res> {
   @useResult
   $Res call({
     String id,
-    @JsonKey(unknownEnumValue: HouseholdEventType.unknown)
-    HouseholdEventType type,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown) TaskEventType type,
     UserReferenceDto? actor,
     DateTime occurredAt,
     HistoryTaskDto task,
@@ -225,7 +224,7 @@ class _$HouseholdEventDtoCopyWithImpl<$Res, $Val extends HouseholdEventDto>
     return _then(
       _value.copyWith(
             id: null == id ? _value.id : id as String,
-            type: null == type ? _value.type : type as HouseholdEventType,
+            type: null == type ? _value.type : type as TaskEventType,
             actor: freezed == actor ? _value.actor : actor as UserReferenceDto?,
             occurredAt: null == occurredAt
                 ? _value.occurredAt
@@ -267,8 +266,7 @@ abstract class _$$HouseholdEventDtoImplCopyWith<$Res>
   @useResult
   $Res call({
     String id,
-    @JsonKey(unknownEnumValue: HouseholdEventType.unknown)
-    HouseholdEventType type,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown) TaskEventType type,
     UserReferenceDto? actor,
     DateTime occurredAt,
     HistoryTaskDto task,
@@ -300,7 +298,7 @@ class __$$HouseholdEventDtoImplCopyWithImpl<$Res>
     return _then(
       _$HouseholdEventDtoImpl(
         id: null == id ? _value.id : id as String,
-        type: null == type ? _value.type : type as HouseholdEventType,
+        type: null == type ? _value.type : type as TaskEventType,
         actor: freezed == actor ? _value.actor : actor as UserReferenceDto?,
         occurredAt: null == occurredAt
             ? _value.occurredAt
@@ -315,7 +313,7 @@ class __$$HouseholdEventDtoImplCopyWithImpl<$Res>
 class _$HouseholdEventDtoImpl extends _HouseholdEventDto {
   const _$HouseholdEventDtoImpl({
     required this.id,
-    @JsonKey(unknownEnumValue: HouseholdEventType.unknown) required this.type,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown) required this.type,
     required this.actor,
     required this.occurredAt,
     required this.task,
@@ -327,8 +325,8 @@ class _$HouseholdEventDtoImpl extends _HouseholdEventDto {
   @override
   final String id;
   @override
-  @JsonKey(unknownEnumValue: HouseholdEventType.unknown)
-  final HouseholdEventType type;
+  @JsonKey(unknownEnumValue: TaskEventType.unknown)
+  final TaskEventType type;
   @override
   final UserReferenceDto? actor;
   @override
@@ -377,8 +375,8 @@ class _$HouseholdEventDtoImpl extends _HouseholdEventDto {
 abstract class _HouseholdEventDto extends HouseholdEventDto {
   const factory _HouseholdEventDto({
     required final String id,
-    @JsonKey(unknownEnumValue: HouseholdEventType.unknown)
-    required final HouseholdEventType type,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown)
+    required final TaskEventType type,
     required final UserReferenceDto? actor,
     required final DateTime occurredAt,
     required final HistoryTaskDto task,
@@ -391,8 +389,8 @@ abstract class _HouseholdEventDto extends HouseholdEventDto {
   @override
   String get id;
   @override
-  @JsonKey(unknownEnumValue: HouseholdEventType.unknown)
-  HouseholdEventType get type;
+  @JsonKey(unknownEnumValue: TaskEventType.unknown)
+  TaskEventType get type;
   @override
   UserReferenceDto? get actor;
   @override

@@ -20,9 +20,9 @@ _$HouseholdEventDtoImpl _$$HouseholdEventDtoImplFromJson(
 ) => _$HouseholdEventDtoImpl(
   id: json['id'] as String,
   type: $enumDecode(
-    _$HouseholdEventTypeEnumMap,
+    _$TaskEventTypeEnumMap,
     json['type'],
-    unknownValue: HouseholdEventType.unknown,
+    unknownValue: TaskEventType.unknown,
   ),
   actor: json['actor'] == null
       ? null
@@ -35,24 +35,24 @@ Map<String, dynamic> _$$HouseholdEventDtoImplToJson(
   _$HouseholdEventDtoImpl instance,
 ) => <String, dynamic>{
   'id': instance.id,
-  'type': _$HouseholdEventTypeEnumMap[instance.type]!,
+  'type': _$TaskEventTypeEnumMap[instance.type]!,
   'actor': instance.actor,
   'occurred_at': instance.occurredAt.toIso8601String(),
   'task': instance.task,
 };
 
-const _$HouseholdEventTypeEnumMap = {
-  HouseholdEventType.created: 'created',
-  HouseholdEventType.updated: 'updated',
-  HouseholdEventType.assigned: 'assigned',
-  HouseholdEventType.taken: 'taken',
-  HouseholdEventType.released: 'released',
-  HouseholdEventType.completed: 'completed',
-  HouseholdEventType.swapped: 'swapped',
-  HouseholdEventType.handedOver: 'handed_over',
-  HouseholdEventType.deleted: 'deleted',
-  HouseholdEventType.commentModerated: 'comment_moderated',
-  HouseholdEventType.unknown: 'unknown',
+const _$TaskEventTypeEnumMap = {
+  TaskEventType.created: 'created',
+  TaskEventType.updated: 'updated',
+  TaskEventType.assigned: 'assigned',
+  TaskEventType.taken: 'taken',
+  TaskEventType.released: 'released',
+  TaskEventType.completed: 'completed',
+  TaskEventType.swapped: 'swapped',
+  TaskEventType.handedOver: 'handed_over',
+  TaskEventType.deleted: 'deleted',
+  TaskEventType.commentModerated: 'comment_moderated',
+  TaskEventType.unknown: 'unknown',
 };
 
 _$HouseholdEventPageDtoImpl _$$HouseholdEventPageDtoImplFromJson(

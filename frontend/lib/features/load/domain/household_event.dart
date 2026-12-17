@@ -1,47 +1,33 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../tasks/domain/task_entities.dart';
 import '../../templates/domain/template_entities.dart';
 part 'household_event.freezed.dart';
 
-@JsonEnum(fieldRename: FieldRename.snake)
-enum HouseholdEventType {
-  created,
-  updated,
-  assigned,
-  taken,
-  released,
-  completed,
-  swapped,
-  handedOver,
-  deleted,
-  commentModerated,
-  unknown,
-}
-
 enum ActivityKind {
-  completions({HouseholdEventType.completed}),
+  completions({TaskEventType.completed}),
   assignments({
-    HouseholdEventType.assigned,
-    HouseholdEventType.taken,
-    HouseholdEventType.released,
-    HouseholdEventType.swapped,
-    HouseholdEventType.handedOver,
+    TaskEventType.assigned,
+    TaskEventType.taken,
+    TaskEventType.released,
+    TaskEventType.swapped,
+    TaskEventType.handedOver,
   }),
   changes({
-    HouseholdEventType.created,
-    HouseholdEventType.updated,
-    HouseholdEventType.deleted,
-    HouseholdEventType.commentModerated,
+    TaskEventType.created,
+    TaskEventType.updated,
+    TaskEventType.deleted,
+    TaskEventType.commentModerated,
   });
 
   const ActivityKind(this.types);
-  final Set<HouseholdEventType> types;
+  final Set<TaskEventType> types;
 }
 
 @freezed
 class HouseholdEvent with _$HouseholdEvent {
   const factory HouseholdEvent({
     required String id,
-    required HouseholdEventType type,
+    required TaskEventType type,
     required UserReference? actor,
     required DateTime occurredAt,
     required String taskTitle,

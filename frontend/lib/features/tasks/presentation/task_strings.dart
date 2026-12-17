@@ -157,7 +157,7 @@ abstract final class TaskStrings {
     TaskEventType.updated => 'Editó la tarea',
     TaskEventType.assigned => 'Cambió la asignación',
     TaskEventType.taken => 'Tomó la tarea',
-    TaskEventType.released => 'Soltó la tarea',
+    TaskEventType.released => 'Liberó la tarea',
     TaskEventType.completed => 'Completó la tarea',
     TaskEventType.swapped => 'Aceptó un intercambio',
     TaskEventType.handedOver => 'Recibió la tarea cedida',
