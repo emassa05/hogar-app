@@ -6,6 +6,7 @@ from statistics import fmean
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from sqlalchemy import Row
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.clock import utc_now
@@ -23,6 +24,8 @@ from app.modules.households.dependencies import HouseholdContext
 from app.modules.households.models import Membership, Restriction, RestrictionTargetType
 from app.modules.households.profile_service import is_active
 from app.modules.households.schemas import UserReference
+from app.modules.notifications.models import NotificationType
+from app.modules.notifications.service import NotificationService
 from app.modules.swaps.models import CancellationReason
 from app.modules.swaps.repository import cancel_pending_swaps
 from app.modules.tasks.models import (
@@ -358,9 +361,10 @@ class TaskService:
         task.deleted_at = now
         task.updated_at = now
         self._record(context, task, TaskEventType.DELETED, {}, now)
-        await cancel_pending_swaps(
+        cancelled_swaps = await cancel_pending_swaps(
             self.session, CancellationReason.TASK_DELETED, now, task_ids=[task.id]
         )
+        self._notify_cancelled_swaps(context, cancelled_swaps, f"Se eliminó «{task.title}».")
         await self.session.commit()
 
     async def take(
@@ -470,12 +474,13 @@ class TaskService:
         if all(item.completed_at is not None for item in task.participations):
             task.completed_at = now
         task.updated_at = now
-        await cancel_pending_swaps(
+        cancelled_swaps = await cancel_pending_swaps(
             self.session,
             CancellationReason.TASK_COMPLETED,
             now,
             participation_ids=[participation.id],
         )
+        self._notify_cancelled_swaps(context, cancelled_swaps, f"Se completó «{task.title}».")
         self._record(
             context,
             task,
@@ -556,6 +561,24 @@ class TaskService:
                     "Assignee has an active restriction on this task.",
                     details={"user_id": str(user_id), "restriction_id": str(restriction.id)},
                 )
+
+    def _notify_cancelled_swaps(
+        self,
+        context: HouseholdContext,
+        cancelled: Iterable[Row[uuid.UUID, uuid.UUID]],
+        reason: str,
+    ) -> None:
+        for swap_request_id, requester_id in cancelled:
+            if requester_id == context.user.id:
+                continue
+            NotificationService(self.session).notify(
+                [requester_id],
+                context.household.id,
+                NotificationType.SWAP_RESOLVED,
+                "Tu solicitud se canceló",
+                reason,
+                {"swap_request_id": str(swap_request_id)},
+            )
 
     def _record(
         self,

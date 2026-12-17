@@ -1,5 +1,6 @@
+import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,6 +14,7 @@ from app.common.rate_limit import init_rate_limiter
 from app.common.request_context import REQUEST_ID_HEADER, RequestIdMiddleware
 from app.common.schemas import ErrorResponse
 from app.common.sms import build_sms_sender
+from app.modules.notifications.due_notices import run_due_notices
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -25,9 +27,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         init_rate_limiter(settings)
         app.state.settings = settings
         app.state.sms_sender = build_sms_sender(settings)
+        due_notices = (
+            asyncio.create_task(
+                run_due_notices(database.session_factory, settings.due_notices_interval_seconds)
+            )
+            if settings.due_notices_enabled
+            else None
+        )
         try:
             yield
         finally:
+            if due_notices is not None:
+                due_notices.cancel()
+                with suppress(asyncio.CancelledError):
+                    await due_notices
             await database.dispose()
 
     docs_enabled = not settings.is_production

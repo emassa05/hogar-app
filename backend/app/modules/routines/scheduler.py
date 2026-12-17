@@ -4,8 +4,11 @@ from datetime import date, datetime, time, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.clock import today_in, utc_now
-from app.modules.households.models import DayPeriod, Household, Membership
+from app.modules.households.models import DayPeriod, Household, Membership, Role
 from app.modules.households.profile_service import is_active
+from app.modules.households.repository import HouseholdRepository
+from app.modules.notifications.models import NotificationType
+from app.modules.notifications.service import NotificationService
 from app.modules.routines.models import AssignmentMode, Routine
 from app.modules.routines.recurrence import RecurrenceRule
 from app.modules.routines.repository import RoutineRepository
@@ -95,10 +98,16 @@ class RoutineScheduler:
         memberships = await self.routines.memberships(routine.household_id, routine.member_ids)
         existing = await self.routines.occurrence_dates(routine.id, first, last)
         now = utc_now()
+        without_candidate: list[Task] = []
         for day in recurrence_rule(routine).dates_between(first, last):
             if day in existing:
                 continue
-            self._add_occurrence(routine, day, self._assignee(routine, memberships, day), now)
+            assignee_id = self._assignee(routine, memberships, day)
+            task = self._add_occurrence(routine, day, assignee_id, now)
+            if assignee_id is None and routine.assignment_mode is not AssignmentMode.FREE:
+                without_candidate.append(task)
+        if without_candidate:
+            await self._notify_without_candidate(routine, without_candidate)
         routine.generated_until = last
         await self.session.flush()
 
@@ -127,7 +136,7 @@ class RoutineScheduler:
 
     def _add_occurrence(
         self, routine: Routine, day: date, assignee_id: uuid.UUID | None, now: datetime
-    ) -> None:
+    ) -> Task:
         task = Task(
             id=uuid.uuid4(),
             household_id=routine.household_id,
@@ -162,4 +171,19 @@ class RoutineScheduler:
                     "assignee_user_ids": [str(assignee_id)] if assignee_id else [],
                 },
             )
+        )
+        return task
+
+    async def _notify_without_candidate(self, routine: Routine, tasks: list[Task]) -> None:
+        members = await HouseholdRepository(self.session).active_members(routine.household_id)
+        first_day = f"{tasks[0].due_date:%d-%m-%Y}"
+        NotificationService(self.session).notify(
+            [user.id for membership, user in members if membership.role is Role.ADMIN],
+            routine.household_id,
+            NotificationType.ROUTINE_WITHOUT_CANDIDATE,
+            f"«{routine.title}» quedó sin responsable",
+            f"Nadie puede asumirla el {first_day}."
+            if len(tasks) == 1
+            else f"Nadie puede asumirla en {len(tasks)} fechas, desde el {first_day}.",
+            {"routine_id": str(routine.id), "task_id": str(tasks[0].id)},
         )

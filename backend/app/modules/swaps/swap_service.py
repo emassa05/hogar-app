@@ -15,7 +15,10 @@ from app.common.errors import (
 )
 from app.modules.households.dependencies import HouseholdContext
 from app.modules.households.profile_service import is_active
+from app.modules.households.repository import HouseholdRepository
 from app.modules.households.schemas import UserReference
+from app.modules.notifications.models import NotificationType
+from app.modules.notifications.service import NotificationService
 from app.modules.swaps.models import CancellationReason, SwapRequest, SwapStatus, SwapType
 from app.modules.swaps.repository import SwapCursor, SwapDirection, SwapRepository
 from app.modules.swaps.schemas import (
@@ -53,6 +56,8 @@ class SwapService:
         self.session = session
         self.swaps = SwapRepository(session)
         self.tasks = TaskRepository(session)
+        self.households = HouseholdRepository(session)
+        self.notifications = NotificationService(session)
 
     async def page(
         self,
@@ -119,6 +124,7 @@ class SwapService:
             created_at=utc_now(),
         )
         self.swaps.add(request)
+        await self._notify_request(context, request, offered_task, requested_task)
         await self.session.flush()
         return (await self._responses(context, [request]))[0]
 
@@ -176,6 +182,13 @@ class SwapService:
             request.recipient_id = context.user.id
 
         self._resolve(context, request, SwapStatus.ACCEPTED, now)
+        name = self._display_name(context)
+        self._notify_resolved(
+            context,
+            request,
+            f"{name} aceptó tu solicitud",
+            f"«{offered_task.title}» ahora es de {name}.",
+        )
         await self.session.flush()
         return (await self._responses(context, [request]))[0]
 
@@ -186,6 +199,13 @@ class SwapService:
         if request.recipient_id != context.user.id:
             raise ForbiddenError(message="Only the recipient can decline this request.")
         self._resolve(context, request, SwapStatus.DECLINED, utc_now())
+        offered_task = (await self.swaps.tasks([request.offered_task_id]))[request.offered_task_id]
+        self._notify_resolved(
+            context,
+            request,
+            f"{self._display_name(context)} rechazó tu solicitud",
+            f"«{offered_task.title}» sigue a tu cargo.",
+        )
         await self.session.commit()
         return (await self._responses(context, [request]))[0]
 
@@ -197,6 +217,67 @@ class SwapService:
         self._resolve(context, request, SwapStatus.CANCELLED, utc_now())
         await self.session.commit()
         return (await self._responses(context, [request]))[0]
+
+    async def _notify_request(
+        self,
+        context: HouseholdContext,
+        request: SwapRequest,
+        offered_task: Task,
+        requested_task: Task | None,
+    ) -> None:
+        name = self._display_name(context)
+        if requested_task is not None:
+            title = f"{name} te pide un intercambio"
+            body = f"Quiere cambiar «{offered_task.title}» por «{requested_task.title}»."
+        else:
+            title = f"{name} pide ayuda"
+            body = f"Quiere ceder «{offered_task.title}»."
+        recipient_ids = (
+            [request.recipient_id]
+            if request.recipient_id is not None
+            else await self._possible_recipients(context, offered_task)
+        )
+        self.notifications.notify(
+            recipient_ids,
+            context.household.id,
+            NotificationType.SWAP_REQUEST,
+            title,
+            body,
+            {"swap_request_id": str(request.id)},
+        )
+
+    async def _possible_recipients(self, context: HouseholdContext, task: Task) -> list[uuid.UUID]:
+        member_ids = [
+            user.id for _, user in await self.households.active_members(context.household.id)
+        ]
+        today = local_moment(context.household.timezone).today
+        excluded = {context.user.id} | {
+            participation.assignee_id for participation in task.participations
+        }
+        excluded |= {
+            user_id
+            for user_id, restriction in await self.tasks.restrictions_of(
+                context.household.id, member_ids
+            )
+            if is_active(restriction, today)
+            and restriction_blocks(restriction, task.category_key, task.activity_key)
+        }
+        return [user_id for user_id in member_ids if user_id not in excluded]
+
+    def _notify_resolved(
+        self, context: HouseholdContext, request: SwapRequest, title: str, body: str
+    ) -> None:
+        self.notifications.notify(
+            [request.requester_id],
+            context.household.id,
+            NotificationType.SWAP_RESOLVED,
+            title,
+            body,
+            {"swap_request_id": str(request.id)},
+        )
+
+    def _display_name(self, context: HouseholdContext) -> str:
+        return context.membership.nickname or context.user.name
 
     def _can_accept(self, context: HouseholdContext, request: SwapRequest) -> bool:
         if request.recipient_id is not None:
