@@ -27,6 +27,7 @@ def settings() -> Settings:
         jwt_secret="test-secret-with-enough-length-for-hs256-signing",
         log_level="WARNING",
         rate_limit_storage_uri="memory://",
+        due_notices_enabled=False,
     )
 
 
