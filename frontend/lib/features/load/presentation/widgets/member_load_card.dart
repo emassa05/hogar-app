@@ -9,9 +9,15 @@ import '../load_strings.dart';
 import '../member_colors.dart';
 
 class MemberLoadCard extends StatelessWidget {
-  const MemberLoadCard({required this.member, required this.share, super.key});
+  const MemberLoadCard({
+    required this.member,
+    required this.share,
+    this.onTap,
+    super.key,
+  });
   final MemberLoad member;
   final double share;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +29,7 @@ class MemberLoadCard extends StatelessWidget {
     final tag = _tag();
     return Semantics(
       container: true,
+      button: onTap != null,
       label: [
         member.member.displayName,
         ?tag?.label,
@@ -31,78 +38,84 @@ class MemberLoadCard extends StatelessWidget {
         if (capacity != null) LoadStrings.ofCapacity(capacity),
       ].join('. '),
       excludeSemantics: true,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.borderSubtle),
+          side: const BorderSide(color: AppColors.borderSubtle),
         ),
-        child: Row(
-          children: [
-            AvatarCircle(
-              avatar: member.member.avatar,
-              name: member.member.displayName,
-              size: 36,
-              borderWidth: 1.5,
-              borderColor: color,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                AvatarCircle(
+                  avatar: member.member.avatar,
+                  name: member.member.displayName,
+                  size: 36,
+                  borderWidth: 1.5,
+                  borderColor: color,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        member.member.displayName,
-                        style: AppTypography.cardTitle,
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            member.member.displayName,
+                            style: AppTypography.cardTitle,
+                          ),
+                          ?tag,
+                        ],
                       ),
-                      ?tag,
+                      const SizedBox(height: 6),
+                      Text(
+                        summary,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      _ShareBar(
+                        color: color,
+                        share: share,
+                        capacity: capacity?.toDouble(),
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    summary,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textTertiary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  _ShareBar(
-                    color: color,
-                    share: share,
-                    capacity: capacity?.toDouble(),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  LoadStrings.percent(share),
-                  style: AppTypography.metric.copyWith(
-                    fontSize: 18,
-                    height: 22 / 18,
-                  ),
                 ),
-                if (capacity != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    LoadStrings.ofCapacity(capacity),
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.textTertiary,
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      LoadStrings.percent(share),
+                      style: AppTypography.metric.copyWith(
+                        fontSize: 18,
+                        height: 22 / 18,
+                      ),
                     ),
-                  ),
-                ],
+                    if (capacity != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        LoadStrings.ofCapacity(capacity),
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

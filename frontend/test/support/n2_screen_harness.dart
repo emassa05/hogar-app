@@ -26,6 +26,7 @@ const _destinations = {
   RouteNames.swapDetail: '/tasks/swaps/:swapId',
   RouteNames.load: '/load',
   RouteNames.loadHistory: '/load/history',
+  RouteNames.loadBreakdown: '/load/members/:userId',
   RouteNames.householdSettings: '/households/settings',
   RouteNames.notifications: '/notifications',
   RouteNames.suggestions: '/load/suggestions',

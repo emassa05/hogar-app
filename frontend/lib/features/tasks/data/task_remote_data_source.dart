@@ -101,6 +101,18 @@ class TaskRemoteDataSource {
     ),
   );
 
+  Future<TaskDto> assign(
+    String householdId,
+    String taskId,
+    String participationId,
+    String? userId,
+  ) async => _task(
+    await dio.put<Object?>(
+      '${_participation(householdId, taskId, participationId)}/assignee',
+      data: {'user_id': userId},
+    ),
+  );
+
   Future<TaskDto> complete(
     String householdId,
     String taskId,

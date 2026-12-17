@@ -95,6 +95,21 @@ class TaskRepositoryImpl implements TaskRepository {
   );
 
   @override
+  Future<Result<HouseholdTask>> assign(
+    String householdId,
+    String taskId,
+    String participationId,
+    String? userId,
+  ) => capture(
+    () async => (await remote.assign(
+      householdId,
+      taskId,
+      participationId,
+      userId,
+    )).toDomain(),
+  );
+
+  @override
   Future<Result<HouseholdTask>> complete(
     String householdId,
     String taskId,

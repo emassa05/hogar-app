@@ -1,10 +1,17 @@
 import '../../../core/result/result.dart';
+import 'load_breakdown.dart';
 import 'load_distribution.dart';
 import 'load_statistics.dart';
 
 abstract interface class LoadRepository {
   Future<Result<LoadDistribution>> distribution(
     String householdId, {
+    required LoadPeriod period,
+    required DateTime date,
+  });
+  Future<Result<MemberLoadBreakdown>> memberBreakdown(
+    String householdId,
+    String userId, {
     required LoadPeriod period,
     required DateTime date,
   });

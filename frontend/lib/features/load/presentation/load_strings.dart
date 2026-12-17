@@ -1,3 +1,4 @@
+import '../domain/load_breakdown.dart';
 import '../domain/load_distribution.dart';
 
 abstract final class LoadStrings {
@@ -105,6 +106,71 @@ abstract final class LoadStrings {
         ? '${minutes ~/ 60} h'
         : '${minutes ~/ 60} h ${rest.toString().padLeft(2, '0')}';
   }
+
+  static const howItWorks = 'Cómo se calcula';
+  static const formulaTooltip = 'Qué es el índice de carga';
+  static const formula = 'minutos × (esfuerzo + carga mental) ÷ 2';
+  static const formulaTitle = 'Índice de carga';
+  static const formulaBody =
+      'Cada tarea suma sus minutos multiplicados por el promedio entre su esfuerzo físico y su carga mental, de 1 a 5. '
+      'Si la tarea es compartida, ese valor se reparte entre quienes participan.';
+  static const formulaPriority =
+      'La prioridad ordena el trabajo, pero no cambia el índice.';
+  static const formulaFrequency =
+      'Las tareas que se repiten suman una vez por cada vez que tocan en el periodo.';
+  static const ofHousehold = 'del hogar';
+  static const factorsCount = '4 factores';
+  static const durationFactor = 'Duración';
+  static const effortFactor = 'Esfuerzo físico';
+  static const mentalFactor = 'Carga mental';
+  static const frequencyFactor = 'Frecuencia';
+  static const below = 'Por debajo';
+  static const above = 'Por encima';
+  static const heaviest = 'Qué pesa más';
+  static const noPlannedTasks = 'No tiene tareas planificadas en este periodo.';
+  static const noCapacityModel =
+      'El hogar aún no acordó un reparto de capacidad. El índice se calcula igual, pero no se puede comparar con lo esperado.';
+  static String indexOf(String name, String range) =>
+      'Índice de $name · $range';
+  static String inRangeOf(int threshold) => 'En rango ±$threshold';
+  static String ofTotal(String member, String household) =>
+      '$member de $household';
+  static String average(double value) =>
+      'media ${value.toStringAsFixed(1).replaceAll('.', ',')} de 5';
+  static String occurrences(int member, int household) =>
+      '$member de $household ocurrencias';
+  static String points(double value) => '${value.round()} pts';
+  static String shareSummary(
+    String name,
+    double share,
+    int capacity,
+    double deviation,
+    bool imbalanced,
+  ) {
+    final base =
+        '$name lleva ${share.round()} % de la carga con $capacity % de capacidad esperada';
+    final points = deviation.abs().round();
+    if (!imbalanced) return '$base: está dentro del rango acordado.';
+    return deviation > 0
+        ? '$base: $points puntos por encima.'
+        : '$base: $points puntos por debajo.';
+  }
+
+  static String shareOnly(String name, double share) =>
+      '$name lleva ${share.round()} % de la carga del hogar en este periodo.';
+  static String topFactor(String factor, double percent) =>
+      'Su mayor aporte está en ${factor.toLowerCase()}: ${percent.round()} % del total del hogar.';
+  static String itemDetail(LoadBreakdownItem item) {
+    final day = '${_weekdays[item.date.weekday - 1]} ${item.date.day}';
+    final factor = item.mentalLoad >= 4 && item.mentalLoad >= item.effort
+        ? 'carga mental ${item.mentalLoad}'
+        : item.effort >= 4
+        ? 'esfuerzo ${item.effort}'
+        : duration(item.durationMinutes.round());
+    return '$day · $factor';
+  }
+
+  static const _weekdays = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
   static String tasks(int count) => count == 1 ? '1 tarea' : '$count tareas';
   static String percent(double value) => '${value.round()}%';
