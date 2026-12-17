@@ -13,16 +13,23 @@ import '../../features/auth/presentation/screens/name_screen.dart';
 import '../../features/auth/presentation/screens/password_screen.dart';
 import '../../features/auth/presentation/screens/phone_screen.dart';
 import '../../features/auth/presentation/screens/welcome_screen.dart';
+import '../../features/capacity/presentation/screens/capacity_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../../features/households/presentation/screens/household_choice_screen.dart';
 import '../../features/households/presentation/screens/household_create_screen.dart';
+import '../../features/households/presentation/screens/household_edit_screen.dart';
 import '../../features/households/presentation/screens/household_invite_screen.dart';
 import '../../features/households/presentation/screens/household_join_screen.dart';
+import '../../features/households/presentation/screens/household_settings_screen.dart';
+import '../../features/households/presentation/screens/household_switch_screen.dart';
 import '../../features/load/presentation/screens/load_history_screen.dart';
 import '../../features/load/presentation/screens/load_screen.dart';
 import '../../features/notifications/presentation/screens/notification_center_screen.dart';
+import '../../features/notifications/presentation/screens/notification_settings_screen.dart';
 import '../../features/profile/presentation/screens/availability_screen.dart';
+import '../../features/profile/presentation/screens/member_profile_screen.dart';
 import '../../features/profile/presentation/screens/preferences_screen.dart';
+import '../../features/profile/presentation/screens/profile_edit_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/suggestions/presentation/screens/suggestion_detail_screen.dart';
 import '../../features/suggestions/presentation/screens/suggestions_screen.dart';
@@ -45,6 +52,11 @@ GoRouter appRouter(Ref ref) {
   ref.listen(sessionControllerProvider, (previous, next) => refresh.update());
   ref.listen(authControllerProvider, (previous, next) => refresh.update());
   final routes = <String, (String, String)>{
+    RouteNames.notificationSettings: (
+      '/households/settings/notifications',
+      AppStrings.home,
+    ),
+    RouteNames.capacity: ('/households/:householdId/capacity', AppStrings.home),
     RouteNames.welcome: ('/', AppStrings.appName),
     RouteNames.registerPhone: ('/register/phone', AppStrings.register),
     RouteNames.registerCode: ('/register/code', AppStrings.register),
@@ -95,6 +107,24 @@ GoRouter appRouter(Ref ref) {
     RouteNames.suggestionDetail: (
       '/load/suggestions/:suggestionId',
       AppStrings.suggestions,
+    ),
+    RouteNames.householdSettings: ('/households/settings', AppStrings.home),
+    RouteNames.householdSwitch: ('/households/switch', AppStrings.home),
+    RouteNames.memberProfile: (
+      '/households/:householdId/members/:userId/profile',
+      AppStrings.profile,
+    ),
+    RouteNames.profileEdit: (
+      '/households/:householdId/profile/edit',
+      AppStrings.profile,
+    ),
+    RouteNames.householdEdit: (
+      '/households/:householdId/settings/edit',
+      AppStrings.home,
+    ),
+    RouteNames.settingsInvite: (
+      '/households/:householdId/settings/invite',
+      AppStrings.home,
     ),
   };
   final router = GoRouter(
@@ -155,6 +185,11 @@ GoRouter appRouter(Ref ref) {
             name: entry.key,
             path: entry.value.$1,
             builder: (context, state) => switch (entry.key) {
+              RouteNames.notificationSettings =>
+                const NotificationSettingsScreen(),
+              RouteNames.capacity => CapacityScreen(
+                householdId: state.pathParameters['householdId']!,
+              ),
               RouteNames.welcome => const WelcomeScreen(),
               RouteNames.registerPhone => const PhoneScreen(),
               RouteNames.registerCode => const CodeScreen(),
@@ -197,6 +232,22 @@ GoRouter appRouter(Ref ref) {
               RouteNames.suggestions => const SuggestionsScreen(),
               RouteNames.suggestionDetail => SuggestionDetailScreen(
                 suggestionId: state.pathParameters['suggestionId']!,
+              ),
+              RouteNames.householdSettings => const HouseholdSettingsScreen(),
+              RouteNames.householdSwitch => const HouseholdSwitchScreen(),
+              RouteNames.memberProfile => MemberProfileScreen(
+                householdId: state.pathParameters['householdId']!,
+                userId: state.pathParameters['userId']!,
+              ),
+              RouteNames.profileEdit => ProfileEditScreen(
+                householdId: state.pathParameters['householdId']!,
+              ),
+              RouteNames.householdEdit => HouseholdEditScreen(
+                householdId: state.pathParameters['householdId']!,
+              ),
+              RouteNames.settingsInvite => HouseholdInviteScreen(
+                householdId: state.pathParameters['householdId']!,
+                settingsMode: true,
               ),
               _ => AppScaffold(
                 header: StepHeader(title: entry.value.$2),

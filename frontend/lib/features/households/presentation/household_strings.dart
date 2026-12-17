@@ -1,4 +1,16 @@
 abstract final class HouseholdStrings {
+  static const sensitiveArea = 'Zona sensible';
+  static const leaveQuestion = '¿Abandonar este hogar?';
+  static const leaveHelp =
+      'Dejarás de pertenecer a este hogar. Tu historial se conserva. Para volver necesitarás una invitación.';
+  static const leaveConfirmed =
+      'Ya no perteneces a este hogar. Elige otro hogar o crea uno nuevo.';
+  static const leaveUncertain =
+      'No pudimos confirmar la salida. Reintenta para comprobar si todavía perteneces al hogar.';
+  static const transferBeforeLeaving =
+      'Antes de salir, da administración a otra persona desde Integrantes. Si eres el único integrante, no puedes abandonar el hogar.';
+  static const manageMembers = 'Ir a Integrantes';
+  static String leaveHousehold(String name) => 'Abandonar $name';
   static const avatarSaved =
       'El personaje ya está guardado. Falta guardar el perfil doméstico.';
   static const preferencesPartSaved =
@@ -55,6 +67,12 @@ abstract final class HouseholdStrings {
   static const cancel = 'Cancelar';
   static const confirm = 'Confirmar';
   static const profile = 'Mi perfil doméstico';
+  static const ownProfile = 'Mi perfil';
+  static const memberProfile = 'Perfil del integrante';
+  static String profileOf(String name) => 'Perfil de $name';
+  static const memberProfilePreview = 'Nombre en este hogar';
+  static const noRegisteredRestrictions = 'No hay restricciones registradas.';
+  static const character = 'Personaje';
   static const accountAvatar = 'Tu personaje te identifica en toda la app.';
   static const nickname = 'Cómo te llamamos';
   static const nicknameShort = 'Se muestra a los demás integrantes.';
@@ -135,6 +153,34 @@ abstract final class HouseholdStrings {
   static const retry = 'Reintentar';
   static const waiting = 'Cargando…';
   static const myHouseholds = 'Mis hogares';
+  static const household = 'Hogar';
+  static const inactiveHousehold =
+      'Este hogar ya no está activo. Vuelve a Hogar para continuar.';
+  static const profilePreview = 'Así te ve el hogar';
+  static const agreedCapacity = 'Capacidad acordada';
+  static const allDay = 'Todo el día';
+  static const editProfile = 'Editar perfil';
+  static const foreignProfileReadOnly = 'Solo puedes editar tu propio perfil.';
+  static const accountName = 'Nombre de tu cuenta';
+  static const accountNameHelp = 'Se usa en toda la aplicación.';
+  static const householdNickname = 'Apodo en este hogar';
+  static const accountIdentitySaved =
+      'El nombre y el personaje de tu cuenta están guardados. Falta guardar el apodo de este hogar.';
+  static const saveChanges = 'Guardar cambios';
+  static const editHousehold = 'Editar hogar';
+  static const done = 'Volver al hogar';
+  static const historyPreserved =
+      'Su historial se conserva como antiguo integrante.';
+  static const invitationRevocation =
+      'El código caduca en 7 días. Regenerarlo invalida el código anterior.';
+  static const activeHousehold = 'Hogar activo';
+  static const switchHousehold = 'Cambiar a este hogar';
+  static const noActiveHousehold =
+      'No tienes un hogar activo. Elige uno de tus hogares.';
+  static const noHouseholds = 'Todavía no perteneces a ningún hogar.';
+  static const noMembers = 'No hay integrantes para mostrar.';
+  static String householdCount(int count) =>
+      'Perteneces a $count ${count == 1 ? 'hogar' : 'hogares'}';
   static const weekdays = [
     'Lunes',
     'Martes',
