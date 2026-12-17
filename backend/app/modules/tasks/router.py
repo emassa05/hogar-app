@@ -12,6 +12,7 @@ from app.common.pagination import CursorQuery, LimitQuery, decode_cursor, encode
 from app.common.schemas import CursorPage
 from app.modules.households.dependencies import HouseholdAccess, HouseholdContext
 from app.modules.households.schemas import CatalogKey
+from app.modules.routines.scheduler import RoutineScheduler
 from app.modules.tasks.models import TaskStatus
 from app.modules.tasks.repository import TaskCursor, TaskFilters
 from app.modules.tasks.schemas import (
@@ -126,6 +127,7 @@ async def list_tasks(
     cursor: CursorQuery = None,
     limit: LimitQuery = 20,
 ) -> CursorPage[TaskResponse]:
+    await RoutineScheduler(session).catch_up(context.household)
     filters = TaskFilters(
         statuses=parse_statuses(status),
         due_from=due_from,

@@ -142,8 +142,8 @@ class TaskService:
         assignee_ids = request.assignee_user_ids
         if not context.is_admin and any(user_id != context.user.id for user_id in assignee_ids):
             context.require_admin()
-        await self._ensure_active_members(context, assignee_ids)
-        await self._ensure_not_restricted(
+        await self.ensure_active_members(context, assignee_ids)
+        await self.ensure_not_restricted(
             context, assignee_ids, request.category_key, request.activity_key
         )
 
@@ -264,7 +264,7 @@ class TaskService:
         )
         if not similar:
             return
-        references = await self._references(
+        references = await self.references(
             context,
             {
                 participation.assignee_id
@@ -320,7 +320,7 @@ class TaskService:
         )
         validate_catalog(category_key, activity_key)
         if "category_key" in changes or "activity_key" in changes:
-            await self._ensure_not_restricted(
+            await self.ensure_not_restricted(
                 context,
                 [
                     participation.assignee_id
@@ -366,7 +366,7 @@ class TaskService:
         if participation.assignee_id is not None or participation.completed_at is not None:
             raise participation_not_available()
         ensure_not_participating(task, context.user.id)
-        await self._ensure_not_restricted(
+        await self.ensure_not_restricted(
             context, [context.user.id], task.category_key, task.activity_key
         )
 
@@ -421,9 +421,9 @@ class TaskService:
         if participation.assignee_id == user_id:
             return await self._response(context, task)
         if user_id is not None:
-            await self._ensure_active_members(context, [user_id])
+            await self.ensure_active_members(context, [user_id])
             ensure_not_participating(task, user_id)
-            await self._ensure_not_restricted(
+            await self.ensure_not_restricted(
                 context, [user_id], task.category_key, task.activity_key
             )
 
@@ -492,7 +492,7 @@ class TaskService:
         if len(events) > limit:
             events = events[:limit]
             next_cursor = (events[-1].occurred_at, events[-1].id)
-        references = await self._references(
+        references = await self.references(
             context, {event.actor_id for event in events if event.actor_id is not None}
         )
         return [
@@ -514,7 +514,7 @@ class TaskService:
             raise task_not_found()
         return task
 
-    async def _ensure_active_members(
+    async def ensure_active_members(
         self, context: HouseholdContext, user_ids: Iterable[uuid.UUID]
     ) -> None:
         requested = set(user_ids)
@@ -523,7 +523,7 @@ class TaskService:
         if requested - await self.tasks.active_member_ids(context.household.id, requested):
             raise NotFoundError(ErrorCode.MEMBER_NOT_FOUND, "Member not found.")
 
-    async def _ensure_not_restricted(
+    async def ensure_not_restricted(
         self,
         context: HouseholdContext,
         user_ids: Iterable[uuid.UUID],
@@ -575,11 +575,11 @@ class TaskService:
             for participation in task.participations
             if participation.assignee_id is not None
         }
-        references = await self._references(context, user_ids)
+        references = await self.references(context, user_ids)
         now = local_moment(context.household.timezone)
         return [task_response(task, references, now) for task in tasks]
 
-    async def _references(
+    async def references(
         self, context: HouseholdContext, user_ids: Iterable[uuid.UUID]
     ) -> dict[uuid.UUID, UserReference]:
         return {

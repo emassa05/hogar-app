@@ -10,6 +10,7 @@ from app.modules.households.router import (
     profiles_router,
     templates_router,
 )
+from app.modules.routines.router import router as routines_router
 from app.modules.tasks.router import router as tasks_router
 from app.modules.tasks.router import unplanned_router
 from app.modules.users.router import router as users_router
@@ -25,3 +26,4 @@ api_router.include_router(templates_router)
 api_router.include_router(catalog_router)
 api_router.include_router(tasks_router)
 api_router.include_router(unplanned_router)
+api_router.include_router(routines_router)
