@@ -2,7 +2,7 @@ abstract final class HouseholdStrings {
   static const sensitiveArea = 'Zona sensible';
   static const leaveQuestion = '¿Abandonar este hogar?';
   static const leaveHelp =
-      'Dejarás de pertenecer a este hogar. Tu historial se conserva. Para volver necesitarás una invitación.';
+      'Dejarás de pertenecer a este hogar. Tus tareas pendientes quedarán libres para el resto y tu historial se conserva. Para volver necesitarás una invitación.';
   static const leaveConfirmed =
       'Ya no perteneces a este hogar. Elige otro hogar o crea uno nuevo.';
   static const leaveUncertain =
@@ -176,7 +176,7 @@ abstract final class HouseholdStrings {
   static const imbalanceThresholdRange = 'Escribe un número entre 1 y 100.';
   static const done = 'Volver al hogar';
   static const historyPreserved =
-      'Su historial se conserva como antiguo integrante.';
+      'Sus tareas pendientes quedarán libres y su historial se conserva como antiguo integrante.';
   static const invitationRevocation =
       'El código caduca en 7 días. Regenerarlo invalida el código anterior.';
   static const activeHousehold = 'Hogar activo';
