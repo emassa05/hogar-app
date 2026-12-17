@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends
 from app.common.rate_limit import default_rate_limit
 from app.modules.auth.router import router as auth_router
 from app.modules.catalog.router import router as catalog_router
+from app.modules.comments.router import router as comments_router
 from app.modules.health.router import router as health_router
 from app.modules.households.router import (
     households_router,
@@ -27,3 +28,4 @@ api_router.include_router(catalog_router)
 api_router.include_router(tasks_router)
 api_router.include_router(unplanned_router)
 api_router.include_router(routines_router)
+api_router.include_router(comments_router)

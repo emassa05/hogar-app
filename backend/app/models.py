@@ -7,6 +7,7 @@ from app.modules.auth.models import (
     RefreshToken,
     SmsDispatch,
 )
+from app.modules.comments.models import Comment
 from app.modules.households.models import (
     AvailabilityException,
     AvailabilitySlot,
@@ -27,6 +28,7 @@ __all__ = [
     "AuthSession",
     "AvailabilityException",
     "AvailabilitySlot",
+    "Comment",
     "Household",
     "IdempotencyRecord",
     "Invitation",
