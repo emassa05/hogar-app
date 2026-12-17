@@ -1441,8 +1441,8 @@ Panel personal del hogar activo: mi carga de la semana, mis tareas atrasadas y d
   "week": { "start": "2026-09-28", "end": "2026-10-04" },
   "my_load": {
     "capacity_percent": 30,
-    "planned": { "task_count": 6, "occurrence_count": 9, "duration_minutes": 240, "effort_points": 21, "mental_load_points": 14, "load_index": null },
-    "completed": { "task_count": 4, "occurrence_count": 5, "duration_minutes": 150, "effort_points": 12, "mental_load_points": 8, "load_index": null }
+    "planned": { "task_count": 6, "occurrence_count": 9, "duration_minutes": 240, "effort_points": 21, "mental_load_points": 14, "load_index": 466 },
+    "completed": { "task_count": 4, "occurrence_count": 5, "duration_minutes": 150, "effort_points": 12, "mental_load_points": 8, "load_index": 300 }
   },
   "overdue": [],
   "today": [],
@@ -1458,7 +1458,25 @@ Panel personal del hogar activo: mi carga de la semana, mis tareas atrasadas y d
 
 La carga planificada (tareas asignadas, con duración estimada) y la realizada (participaciones completadas, con duración real si existe) se muestran siempre por separado. La prioridad no multiplica la carga. La carga de una tarea compartida se divide por igual entre sus participaciones; si dos personas registran duración, la duración de referencia es su media.
 
-El SRS deja pendiente la fórmula del índice de carga (RF13). Hasta que el equipo la apruebe, `load_index` y los porcentajes derivados son `null`, y `formula_version` es `null`. Los factores (`duration_minutes`, `effort_points`, `mental_load_points`, `occurrence_count`) se entregan siempre, para mostrar de forma comprensible qué compone la carga.
+El índice de carga de cada participación (RF13) es:
+
+```
+load_index = minutos × (esfuerzo + carga mental) / 2 × load_share
+```
+
+La carga planificada usa la duración estimada; la realizada, la duración real de referencia o la estimada si nadie registró duración. `load_share` se aplica una sola vez. El índice de un integrante o del hogar es la suma de los índices de sus participaciones. `formula_version` es `"1"` y cambia si cambia la fórmula. Los porcentajes son `null` solo cuando no se pueden calcular: con un total de 0, o, en la desviación y el desequilibrio, sin reparto de capacidad o sin umbral.
+
+La planificada cuenta en la fecha de vencimiento; la realizada, en la fecha local del hogar en que se completó cada participación. Una tarea que vence el domingo y se completa el lunes es carga planificada de una semana y realizada de la siguiente.
+
+Los imprevistos cuentan solo como carga realizada, en `performed_on`, nunca como planificada. Por eso no influyen en `deviation_points` ni en `is_imbalanced`, que se calculan sobre la carga planificada.
+
+Criterios propuestos, pendientes de la revisión del equipo:
+
+- Las participaciones libres no entran en el total del hogar, porque la carga planificada es la de tareas asignadas. Las sugerencias usan el mismo total.
+- Una tarea eliminada conserva las participaciones completadas o ya vencidas al eliminarla.
+- Los antiguos integrantes aparecen en los periodos en que tienen carga, con `capacity_percent` null.
+
+Los factores (`duration_minutes`, `effort_points`, `mental_load_points`, `occurrence_count`) se entregan siempre, para mostrar de forma comprensible qué compone la carga.
 
 #### `GET /households/{household_id}/load`
 
@@ -1959,7 +1977,7 @@ LoadFigures {
   duration_minutes: integer
   effort_points: integer
   mental_load_points: integer
-  load_index: number | null
+  load_index: number
 }
 
 Dashboard {
@@ -1974,7 +1992,7 @@ Dashboard {
 LoadDistribution {
   period: { granularity: "week" | "month", range: DateRange }
   previous_period: { granularity: "week" | "month", range: DateRange }
-  formula_version: string | null
+  formula_version: string
   capacity_status: "configured" | "not_configured"
   imbalance_threshold_percent: integer | null
   members: MemberLoad[]
@@ -2017,12 +2035,12 @@ DateRange {
 }
 ```
 
-En `LoadFigures`, `duration_minutes` ya considera la división de las tareas compartidas, y `effort_points` y `mental_load_points` son la suma de cada factor por ocurrencia, también ponderada por `load_share`. `load_index` es null hasta que se apruebe la fórmula de RF13.
+En `LoadFigures`, `duration_minutes` ya considera la división de las tareas compartidas, y `effort_points` y `mental_load_points` son la suma de cada factor por ocurrencia, también ponderada por `load_share`. `load_index` sigue la fórmula de la sección 11.16.
 
 En `MemberLoad`:
 
 - `capacity_percent` sale del reparto vigente en ese periodo.
-- `planned_share_percent` y `completed_share_percent` son el porcentaje del total del hogar; son null sin fórmula aprobada.
+- `planned_share_percent` y `completed_share_percent` son el porcentaje del total del hogar; son null si ese total es 0.
 - `deviation_points` es `planned_share_percent − capacity_percent`.
 - `is_imbalanced` es `|deviation_points| > umbral`.
 
@@ -2131,7 +2149,7 @@ El SRS deja estos puntos abiertos. El contrato los fija así para poder implemen
 | Restricciones | Sobre categorías o actividades del catálogo, sin texto libre. Los textos de ejemplo de A6 deben ajustarse. | RF10 |
 | Campo «Algo que el hogar deba saber» de A5 | No se incluye: el SRS no aprueba texto libre de salud o restricciones. | RF02, RF10, SRS 4.9.2 |
 | Escalas de esfuerzo y carga mental | Enteros de 1 a 5. | RF03, RF13 |
-| Fórmula del índice de carga | Pendiente: `load_index` y los porcentajes derivados son null hasta aprobarla. | RF13 |
+| Fórmula del índice de carga | `minutos × (esfuerzo + carga mental) / 2 × load_share`; la prioridad no multiplica. `formula_version` `"1"`. | RF13 |
 | Periodo base de capacidad | La semana del hogar; un reparto aprobado rige desde el lunes siguiente. | RF18 |
 | Rechazo y cancelación de intercambios | Permitidos (`decline`, `cancel`). | RF11 |
 | Fotos en comentarios | JPEG, PNG o WebP; hasta 4 fotos de 5 MB; sin EXIF. | RF15 |
