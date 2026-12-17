@@ -16,6 +16,7 @@ import '../../domain/load_distribution.dart';
 import '../../domain/load_statistics.dart';
 import '../load_providers.dart';
 import '../load_strings.dart';
+import '../widgets/activity_section.dart';
 import '../widgets/history_charts.dart';
 
 class LoadHistoryScreen extends ConsumerWidget {
@@ -49,21 +50,27 @@ class LoadHistoryScreen extends ConsumerWidget {
         ],
       ),
       bottomBar: const AppTabBar(current: AppTab.load),
-      child: AsyncContent(
-        value: history,
-        onRetry: () => ref.invalidate(loadHistoryProvider),
-        builder: (value) => value == null || value.series.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32),
-                child: Text(
-                  LoadStrings.noHistory,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textTertiary,
-                  ),
-                ),
-              )
-            : _HistoryContent(statistics: value, period: period),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AsyncContent(
+            value: history,
+            onRetry: () => ref.invalidate(loadHistoryProvider),
+            builder: (value) => value == null || value.series.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 32),
+                    child: Text(
+                      LoadStrings.noHistory,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: AppColors.textTertiary,
+                      ),
+                    ),
+                  )
+                : _HistoryContent(statistics: value, period: period),
+          ),
+          const ActivitySection(),
+        ],
       ),
     );
   }
