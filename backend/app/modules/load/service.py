@@ -38,6 +38,7 @@ from app.modules.load.schemas import (
     MemberLoadBreakdownResponse,
     MemberLoadResponse,
 )
+from app.modules.tasks.models import Task
 from app.modules.tasks.task_service import TaskService
 
 
@@ -64,7 +65,7 @@ class LoadService:
         threshold = household.imbalance_threshold_percent
 
         members = []
-        for member in await self.members(context, entries):
+        for member in await self.members(context, {entry.user_id for entry in entries}):
             planned = of_member(entries, LoadKind.PLANNED, member.user_id)
             completed = of_member(entries, LoadKind.COMPLETED, member.user_id)
             planned_share = share_percent(planned, planned_total)
@@ -135,8 +136,11 @@ class LoadService:
         )
 
     async def entries(self, household: Household, span: DateSpan) -> list[LoadEntry]:
-        tasks = await self.load.tasks_in(household.id, span, household.timezone)
+        tasks = await self.tasks_in(household, span)
         return [entry for entry in load_entries(tasks, household.timezone) if entry.day in span]
+
+    async def tasks_in(self, household: Household, span: DateSpan) -> list[Task]:
+        return await self.load.tasks_in(household.id, span, household.timezone)
 
     async def capacity_during(
         self, household: Household, span: DateSpan
@@ -162,12 +166,12 @@ class LoadService:
         }
 
     async def members(
-        self, context: HouseholdContext, entries: list[LoadEntry]
+        self, context: HouseholdContext, user_ids: set[uuid.UUID]
     ) -> list[UserReference]:
         active_ids = [
             user.id for _, user in await self.households.active_members(context.household.id)
         ]
-        former_ids = {entry.user_id for entry in entries} - set(active_ids)
+        former_ids = user_ids - set(active_ids)
         references = await self.tasks.references(context, [*active_ids, *former_ids])
         former = sorted(
             (references[user_id] for user_id in former_ids),
