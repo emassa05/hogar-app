@@ -27,12 +27,18 @@ class HouseholdRemoteDataSource {
   Future<HouseholdDetailDto> update(
     String id,
     int version,
-    String name,
-  ) async => HouseholdDetailDto.fromJson(
+    String name, {
+    ({int? percent})? threshold,
+  }) async => HouseholdDetailDto.fromJson(
     ApiResponse.object(
       (await dio.patch<Object?>(
         '/households/$id',
-        data: {'version': version, 'name': name},
+        data: {
+          'version': version,
+          'name': name,
+          if (threshold != null)
+            'imbalance_threshold_percent': threshold.percent,
+        },
       )).data,
     ),
   );

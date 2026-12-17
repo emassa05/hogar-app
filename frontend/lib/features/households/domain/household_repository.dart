@@ -6,7 +6,12 @@ abstract interface class HouseholdRepository {
   Future<Result<List<HouseholdSummary>>> list();
   Future<Result<HouseholdDetail>> create(String name, String actionKey);
   Future<Result<HouseholdDetail>> detail(String id);
-  Future<Result<HouseholdDetail>> update(String id, int version, String name);
+  Future<Result<HouseholdDetail>> update(
+    String id,
+    int version,
+    String name, {
+    ({int? percent})? threshold,
+  });
   Future<Result<Invitation>> invitation(String id);
   Future<Result<Invitation>> regenerateInvitation(String id);
   Future<Result<InvitationPreview>> preview(String code);

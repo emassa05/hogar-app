@@ -16,7 +16,7 @@ final householdListProvider =
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 typedef HouseholdListRef = AutoDisposeFutureProviderRef<List<HouseholdSummary>>;
-String _$activeHouseholdHash() => r'8ac3b03e2c51cb959a666a486dbb841396faa069';
+String _$activeHouseholdHash() => r'2dff7ed12063c8659f9fdd9f0ffae3e838c42d01';
 
 @ProviderFor(activeHousehold)
 final activeHouseholdProvider =
@@ -33,7 +33,7 @@ final activeHouseholdProvider =
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 typedef ActiveHouseholdRef = AutoDisposeFutureProviderRef<HouseholdDetail?>;
 String _$householdControllerHash() =>
-    r'c5fa07a14a0ef02eddbb9d97cc12390585b73e97';
+    r'57c8583d42642284a11304566b6c0b47a8ba6aa4';
 
 @ProviderFor(HouseholdController)
 final householdControllerProvider =

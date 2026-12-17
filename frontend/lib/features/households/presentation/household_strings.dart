@@ -168,6 +168,12 @@ abstract final class HouseholdStrings {
       'El nombre y el personaje de tu cuenta están guardados. Falta guardar el apodo de este hogar.';
   static const saveChanges = 'Guardar cambios';
   static const editHousehold = 'Editar hogar';
+  static const imbalanceThreshold = 'Umbral de desequilibrio (puntos)';
+  static const imbalanceThresholdHelp =
+      'Cuando la carga de alguien se aleja más que esto de su capacidad, la app '
+      'sugiere cambios. Déjalo vacío para no recibir sugerencias.';
+  static const imbalanceThresholdHint = 'Sin sugerencias';
+  static const imbalanceThresholdRange = 'Escribe un número entre 1 y 100.';
   static const done = 'Volver al hogar';
   static const historyPreserved =
       'Su historial se conserva como antiguo integrante.';

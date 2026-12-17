@@ -83,14 +83,17 @@ void main() {
       final controller = harness.container.read(
         householdControllerProvider.notifier,
       );
-      expect(await controller.rename('household-1', 1, 'Cambio mío'), isFalse);
+      expect(
+        await controller.updateSettings('household-1', 1, 'Cambio mío'),
+        isFalse,
+      );
       final state = harness.container.read(householdControllerProvider);
       expect(state.household!.name, 'Cambio ajeno');
       expect(state.household!.version, 2);
       expect((state.error as ApiException).code, ApiErrorCode.versionConflict);
       expect(patches, 1);
       expect(
-        await controller.rename(
+        await controller.updateSettings(
           'household-1',
           state.household!.version,
           'Cambio mío',
@@ -113,7 +116,7 @@ void main() {
       expect(
         await harness.container
             .read(householdControllerProvider.notifier)
-            .rename('household-1', 1, 'Cambio'),
+            .updateSettings('household-1', 1, 'Cambio'),
         isFalse,
       );
       final state = harness.container.read(householdControllerProvider);

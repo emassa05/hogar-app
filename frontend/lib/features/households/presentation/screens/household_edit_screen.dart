@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -32,6 +33,8 @@ class HouseholdEditScreen extends ConsumerStatefulWidget {
 class _HouseholdEditScreenState extends ConsumerState<HouseholdEditScreen> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _threshold = TextEditingController();
+  int? _loadedThreshold;
   bool _ready = false;
   @override
   void initState() {
@@ -42,6 +45,7 @@ class _HouseholdEditScreenState extends ConsumerState<HouseholdEditScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _threshold.dispose();
     super.dispose();
   }
 
@@ -54,9 +58,20 @@ class _HouseholdEditScreenState extends ConsumerState<HouseholdEditScreen> {
         .read(householdControllerProvider.notifier)
         .load(widget.householdId, includeInvitation: false);
     if (loaded && mounted) {
-      _name.text = ref.read(householdControllerProvider).household!.name;
+      final household = ref.read(householdControllerProvider).household!;
+      _name.text = household.name;
+      _loadedThreshold = household.imbalanceThresholdPercent;
+      _threshold.text = _loadedThreshold?.toString() ?? '';
       setState(() => _ready = true);
     }
+  }
+
+  static String? _validateThreshold(String? value) {
+    if (value == null || value.isEmpty) return null;
+    final percent = int.tryParse(value);
+    return percent == null || percent < 1 || percent > 100
+        ? HouseholdStrings.imbalanceThresholdRange
+        : null;
   }
 
   Future<void> _save() async {
@@ -70,9 +85,17 @@ class _HouseholdEditScreenState extends ConsumerState<HouseholdEditScreen> {
         household?.myRole != MemberRole.admin) {
       return;
     }
+    final threshold = int.tryParse(_threshold.text);
     final saved = await ref
         .read(householdControllerProvider.notifier)
-        .rename(widget.householdId, household!.version, _name.text);
+        .updateSettings(
+          widget.householdId,
+          household!.version,
+          _name.text,
+          threshold: threshold == _loadedThreshold
+              ? null
+              : (percent: threshold),
+        );
     if (saved && mounted) context.goNamed(RouteNames.householdSettings);
   }
 
@@ -126,6 +149,23 @@ class _HouseholdEditScreenState extends ConsumerState<HouseholdEditScreen> {
                     helperText: HouseholdStrings.nameHelp,
                     validator: NameValidator.validate,
                     errorText: ErrorMessages.field(flow.error, 'name'),
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    label: HouseholdStrings.imbalanceThreshold,
+                    controller: _threshold,
+                    enabled: !flow.busy,
+                    compact: true,
+                    hintText: HouseholdStrings.imbalanceThresholdHint,
+                    helperText: HouseholdStrings.imbalanceThresholdHelp,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    maxLength: 3,
+                    validator: _validateThreshold,
+                    errorText: ErrorMessages.field(
+                      flow.error,
+                      'imbalance_threshold_percent',
+                    ),
                   ),
                   const SizedBox(height: 16),
                   SaveFeedback(error: flow.error, savedPart: flow.savedPart),
