@@ -23,6 +23,8 @@ from app.modules.households.dependencies import HouseholdContext
 from app.modules.households.models import Membership, Restriction, RestrictionTargetType
 from app.modules.households.profile_service import is_active
 from app.modules.households.schemas import UserReference
+from app.modules.swaps.models import CancellationReason
+from app.modules.swaps.repository import cancel_pending_swaps
 from app.modules.tasks.models import (
     Participation,
     Task,
@@ -356,6 +358,9 @@ class TaskService:
         task.deleted_at = now
         task.updated_at = now
         self._record(context, task, TaskEventType.DELETED, {}, now)
+        await cancel_pending_swaps(
+            self.session, CancellationReason.TASK_DELETED, now, task_ids=[task.id]
+        )
         await self.session.commit()
 
     async def take(
@@ -465,6 +470,12 @@ class TaskService:
         if all(item.completed_at is not None for item in task.participations):
             task.completed_at = now
         task.updated_at = now
+        await cancel_pending_swaps(
+            self.session,
+            CancellationReason.TASK_COMPLETED,
+            now,
+            participation_ids=[participation.id],
+        )
         self._record(
             context,
             task,

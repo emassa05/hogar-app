@@ -19,6 +19,7 @@ from app.modules.households.models import (
     TemplateApplication,
 )
 from app.modules.routines.models import Routine
+from app.modules.swaps.models import SwapRequest
 from app.modules.tasks.models import Participation, Task, TaskEvent
 from app.modules.users.models import User
 
@@ -41,6 +42,7 @@ __all__ = [
     "Restriction",
     "Routine",
     "SmsDispatch",
+    "SwapRequest",
     "Task",
     "TaskEvent",
     "TemplateApplication",
