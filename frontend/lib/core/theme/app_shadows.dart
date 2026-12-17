@@ -29,6 +29,10 @@ abstract final class AppShadows {
     BoxShadow(offset: Offset(0, 10), blurRadius: 24, color: Color(0x1A1E1A5E)),
     BoxShadow(offset: Offset(0, 2), blurRadius: 4, color: Color(0x0D1E1A5E)),
   ];
+  static const floatingAction = [
+    BoxShadow(offset: Offset(0, 10), blurRadius: 20, color: Color(0x242A2419)),
+    BoxShadow(offset: Offset(0, 2), blurRadius: 4, color: Color(0x142A2419)),
+  ];
   static const outlinedPill = [
     BoxShadow(offset: Offset(0, 2), blurRadius: 6, color: Color(0x0D1E1A5E)),
   ];

@@ -98,9 +98,9 @@ void main() {
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
-    router.goNamed(RouteNames.tasks);
+    router.goNamed(RouteNames.household);
     await settle(tester);
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/tasks');
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/household');
     expect(find.text('Estamos preparando tu hogar.'), findsOneWidget);
   });
 }
