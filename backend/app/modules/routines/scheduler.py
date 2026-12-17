@@ -177,7 +177,7 @@ class RoutineScheduler:
     async def _notify_without_candidate(self, routine: Routine, tasks: list[Task]) -> None:
         members = await HouseholdRepository(self.session).active_members(routine.household_id)
         first_day = f"{tasks[0].due_date:%d-%m-%Y}"
-        NotificationService(self.session).notify(
+        await NotificationService(self.session).notify(
             [user.id for membership, user in members if membership.role is Role.ADMIN],
             routine.household_id,
             NotificationType.ROUTINE_WITHOUT_CANDIDATE,

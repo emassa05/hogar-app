@@ -364,7 +364,7 @@ class TaskService:
         cancelled_swaps = await cancel_pending_swaps(
             self.session, CancellationReason.TASK_DELETED, now, task_ids=[task.id]
         )
-        self._notify_cancelled_swaps(context, cancelled_swaps, f"Se eliminó «{task.title}».")
+        await self._notify_cancelled_swaps(context, cancelled_swaps, f"Se eliminó «{task.title}».")
         await self.session.commit()
 
     async def take(
@@ -480,7 +480,7 @@ class TaskService:
             now,
             participation_ids=[participation.id],
         )
-        self._notify_cancelled_swaps(context, cancelled_swaps, f"Se completó «{task.title}».")
+        await self._notify_cancelled_swaps(context, cancelled_swaps, f"Se completó «{task.title}».")
         self._record(
             context,
             task,
@@ -562,7 +562,7 @@ class TaskService:
                     details={"user_id": str(user_id), "restriction_id": str(restriction.id)},
                 )
 
-    def _notify_cancelled_swaps(
+    async def _notify_cancelled_swaps(
         self,
         context: HouseholdContext,
         cancelled: Iterable[Row[uuid.UUID, uuid.UUID]],
@@ -571,7 +571,7 @@ class TaskService:
         for swap_request_id, requester_id in cancelled:
             if requester_id == context.user.id:
                 continue
-            NotificationService(self.session).notify(
+            await NotificationService(self.session).notify(
                 [requester_id],
                 context.household.id,
                 NotificationType.SWAP_RESOLVED,

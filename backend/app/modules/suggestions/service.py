@@ -80,7 +80,7 @@ class SuggestionService:
         if balance is not None:
             refused = await self.suggestions.refused(household_id)
             for proposal in propose(balance, valid, refused):
-                self._create(household_id, balance, proposal)
+                await self._create(household_id, balance, proposal)
         await self.session.commit()
 
     async def page(
@@ -163,7 +163,7 @@ class SuggestionService:
             )
         )
         self._resolve(suggestion, SuggestionStatus.APPROVED, context.user.id)
-        self._notify_resolved(
+        await self._notify_resolved(
             suggestion, "Sugerencia aprobada", f"«{task.title}» cambió de responsable."
         )
         await self.session.flush()
@@ -179,7 +179,7 @@ class SuggestionService:
         if not suggestion.is_pending:
             raise suggestion_not_pending(suggestion)
         self._resolve(suggestion, SuggestionStatus.DISMISSED, context.user.id)
-        self._notify_resolved(
+        await self._notify_resolved(
             suggestion,
             "Sugerencia descartada",
             f"«{await self._title(suggestion)}» sigue con la misma persona.",
@@ -234,7 +234,7 @@ class SuggestionService:
             swapping=await self.suggestions.swapping_participations(household.id),
         )
 
-    def _create(self, household_id: uuid.UUID, balance: Balance, proposal: Proposal) -> None:
+    async def _create(self, household_id: uuid.UUID, balance: Balance, proposal: Proposal) -> None:
         task = proposal.entry.task
         suggestion = Suggestion(
             id=uuid.uuid4(),
@@ -250,7 +250,7 @@ class SuggestionService:
         )
         self.suggestions.add(suggestion)
         receiver = balance.members[proposal.to_user_id].name
-        self._notify(
+        await self._notify(
             suggestion,
             suggestion.involved_ids,
             NotificationType.SUGGESTION_PENDING,
@@ -260,7 +260,7 @@ class SuggestionService:
 
     async def _ask_for_approval(self, suggestion: Suggestion) -> None:
         members = await self.households.active_members(suggestion.household_id)
-        self._notify(
+        await self._notify(
             suggestion,
             [user.id for membership, user in members if membership.role is Role.ADMIN],
             NotificationType.SUGGESTION_PENDING,
@@ -276,7 +276,7 @@ class SuggestionService:
 
     async def _mark_obsolete(self, suggestion: Suggestion) -> None:
         self._resolve(suggestion, SuggestionStatus.OBSOLETE, None)
-        self._notify_resolved(
+        await self._notify_resolved(
             suggestion,
             "Sugerencia sin efecto",
             f"La propuesta sobre «{await self._title(suggestion)}» ya no corresponde.",
@@ -293,8 +293,8 @@ class SuggestionService:
     async def _title(self, suggestion: Suggestion) -> str:
         return (await self.session.get_one(Task, suggestion.task_id)).title
 
-    def _notify_resolved(self, suggestion: Suggestion, title: str, body: str) -> None:
-        self._notify(
+    async def _notify_resolved(self, suggestion: Suggestion, title: str, body: str) -> None:
+        await self._notify(
             suggestion,
             [user_id for user_id in suggestion.involved_ids if user_id != suggestion.resolved_by],
             NotificationType.SUGGESTION_RESOLVED,
@@ -302,7 +302,7 @@ class SuggestionService:
             body,
         )
 
-    def _notify(
+    async def _notify(
         self,
         suggestion: Suggestion,
         recipient_ids: Iterable[uuid.UUID],
@@ -310,7 +310,7 @@ class SuggestionService:
         title: str,
         body: str,
     ) -> None:
-        self.notifications.notify(
+        await self.notifications.notify(
             list(recipient_ids),
             suggestion.household_id,
             notification_type,
