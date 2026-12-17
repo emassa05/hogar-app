@@ -1,9 +1,17 @@
 import re
 import uuid
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from typing import Any
 
 from httpx import AsyncClient
+from sqlalchemy import Executable, update
+
+from app.common.clock import utc_now
+from app.common.database import get_database
+from app.modules.households.capacity_models import CapacityDistribution
+from app.modules.households.models import Household, Membership
+from app.modules.tasks.models import Participation, Task
 
 DEFAULT_PASSWORD = "Equilibrio1"
 _CODE_PATTERN = re.compile(r"(\d{3}) (\d{3})")
@@ -156,3 +164,94 @@ async def create_task(
     )
     assert response.status_code == 201, response.text
     return dict(response.json())
+
+
+async def execute_statements(*statements: Executable) -> None:
+    async with get_database().session_factory() as session:
+        for statement in statements:
+            await session.execute(statement)
+        await session.commit()
+
+
+async def update_task(task: dict[str, Any], **values: object) -> None:
+    await execute_statements(update(Task).where(Task.id == uuid.UUID(task["id"])).values(**values))
+
+
+async def complete_participation_at(
+    task: dict[str, Any],
+    completed_at: datetime,
+    index: int = 0,
+    actual_minutes: int | None = None,
+    *,
+    finishes_task: bool = True,
+) -> None:
+    participation_id = uuid.UUID(task["participations"][index]["id"])
+    await execute_statements(
+        update(Participation)
+        .where(Participation.id == participation_id)
+        .values(completed_at=completed_at, actual_duration_minutes=actual_minutes)
+    )
+    if finishes_task:
+        await update_task(task, completed_at=completed_at)
+
+
+async def update_membership(
+    household: dict[str, Any], user: RegisteredUser, **values: object
+) -> None:
+    await execute_statements(
+        update(Membership)
+        .where(
+            Membership.household_id == uuid.UUID(household["id"]),
+            Membership.user_id == uuid.UUID(user.user_id),
+        )
+        .values(**values)
+    )
+
+
+async def add_capacity(
+    household: dict[str, Any],
+    effective_from: date,
+    *shares: tuple[RegisteredUser, int],
+    membership_version: int | None = None,
+) -> None:
+    household_id = uuid.UUID(household["id"])
+    references = {
+        user.user_id: {
+            "user_id": user.user_id,
+            "display_name": str(user.body["user"]["name"]),
+            "avatar": None,
+            "is_active": True,
+        }
+        for user, _ in shares
+    }
+    async with get_database().session_factory() as session:
+        stored = await session.get_one(Household, household_id)
+        session.add(
+            CapacityDistribution(
+                household_id=household_id,
+                membership_version=(
+                    stored.capacity_membership_version
+                    if membership_version is None
+                    else membership_version
+                ),
+                effective_from=effective_from,
+                approved_at=utc_now(),
+                approved_by=references[shares[0][0].user_id],
+                allocations=[
+                    {"member": references[user.user_id], "percent": percent}
+                    for user, percent in shares
+                ],
+            )
+        )
+        await session.commit()
+
+
+async def set_threshold(
+    client: AsyncClient, admin: RegisteredUser, household: dict[str, Any], threshold: int
+) -> None:
+    response = await client.patch(
+        f"/households/{household['id']}",
+        json={"version": household["version"], "imbalance_threshold_percent": threshold},
+        headers=admin.headers,
+    )
+    assert response.status_code == 200, response.text
