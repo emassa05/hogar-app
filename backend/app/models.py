@@ -18,6 +18,7 @@ from app.modules.households.models import (
     Restriction,
     TemplateApplication,
 )
+from app.modules.notifications.models import Notification
 from app.modules.routines.models import Routine
 from app.modules.swaps.models import SwapRequest
 from app.modules.tasks.models import Participation, Task, TaskEvent
@@ -35,6 +36,7 @@ __all__ = [
     "Invitation",
     "LoginThrottle",
     "Membership",
+    "Notification",
     "Participation",
     "PhoneVerification",
     "PreferredActivity",

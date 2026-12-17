@@ -25,6 +25,8 @@ from app.modules.households.schemas import (
     MemberResponse,
     UpdateHouseholdRequest,
 )
+from app.modules.notifications.models import NotificationType
+from app.modules.notifications.service import NotificationService
 from app.modules.users.models import User
 
 MAX_CODE_ATTEMPTS = 5
@@ -148,8 +150,24 @@ class HouseholdService:
             )
         )
         user.active_household_id = household.id
+        await self._notify_member_joined(household.id, user)
         await self.session.commit()
         return await self.detail(household, membership, user)
+
+    async def _notify_member_joined(self, household_id: uuid.UUID, user: User) -> None:
+        admin_ids = [
+            membership.user_id
+            for membership, _ in await self.households.active_members(household_id)
+            if membership.role == Role.ADMIN
+        ]
+        NotificationService(self.session).notify(
+            admin_ids,
+            household_id,
+            NotificationType.MEMBER_JOINED,
+            f"{user.name} se unió al hogar",
+            "Ya puede recibir tareas.",
+            {"household_id": str(household_id), "user_id": str(user.id)},
+        )
 
     async def change_role(
         self, context: HouseholdContext, target_user_id: uuid.UUID, role: Role

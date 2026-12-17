@@ -11,6 +11,7 @@ from app.modules.households.router import (
     profiles_router,
     templates_router,
 )
+from app.modules.notifications.router import router as notifications_router
 from app.modules.routines.router import router as routines_router
 from app.modules.swaps.router import router as swaps_router
 from app.modules.tasks.router import router as tasks_router
@@ -31,3 +32,4 @@ api_router.include_router(unplanned_router)
 api_router.include_router(routines_router)
 api_router.include_router(comments_router)
 api_router.include_router(swaps_router)
+api_router.include_router(notifications_router)
