@@ -1,6 +1,4 @@
-
 part of 'app_router.dart';
-
 
 String _$appRouterHash() => r'085d6c2dbd9a3e6f889a7222c43c916a13498d08';
 

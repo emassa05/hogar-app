@@ -8,6 +8,7 @@ import 'package:hogar_app/core/session/session_controller.dart';
 import 'package:hogar_app/core/theme/app_theme.dart';
 import 'package:hogar_app/core/widgets/app_tab_bar.dart';
 import 'package:hogar_app/core/widgets/tab_layout.dart';
+import 'package:hogar_app/features/households/presentation/screens/household_settings_screen.dart';
 
 import '../support/fake_http_adapter.dart';
 import '../support/n2_harness.dart';
@@ -85,9 +86,7 @@ void main() {
     expect(router.routerDelegate.currentConfiguration.uri.path, '/');
   });
 
-  testWidgets('signed in members land on a section placeholder', (
-    tester,
-  ) async {
+  testWidgets('the household tab opens the household settings', (tester) async {
     final harness = N2Harness((request) async => jsonResponse({}));
     addTearDown(harness.dispose);
     await tester.runAsync(harness.signIn);
@@ -98,9 +97,15 @@ void main() {
         child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
-    router.goNamed(RouteNames.household);
+    router.goNamed(RouteNames.home);
     await settle(tester);
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/household');
-    expect(find.text('Estamos preparando tu hogar.'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Hogar'));
+    await settle(tester);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.path,
+      '/households/settings',
+    );
+    expect(find.byType(HouseholdSettingsScreen), findsOneWidget);
+    expect(find.byType(AppTabBar), findsOneWidget);
   });
 }

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_strings.dart';
 import '../session/session_controller.dart';
-import '../theme/app_colors.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_typography.dart';
 import 'app_scaffold.dart';
@@ -84,18 +83,4 @@ class TabLayout extends ConsumerWidget {
       child: child,
     );
   }
-}
-
-class TabPlaceholder extends StatelessWidget {
-  const TabPlaceholder({required this.tab, super.key});
-  final AppTab tab;
-  @override
-  Widget build(BuildContext context) => TabLayout(
-    tab: tab,
-    title: tab.label,
-    child: Text(
-      AppStrings.foundation,
-      style: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
-    ),
-  );
 }

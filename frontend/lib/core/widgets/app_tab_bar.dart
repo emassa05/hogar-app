@@ -13,7 +13,7 @@ enum AppTab {
   home(AppStrings.home, AppIcons.home, RouteNames.home),
   tasks(AppStrings.tasks, AppIcons.tasks, RouteNames.tasks),
   load(AppStrings.load, AppIcons.balance, RouteNames.load),
-  household(AppStrings.household, AppIcons.users, RouteNames.household);
+  household(AppStrings.household, AppIcons.users, RouteNames.householdSettings);
 
   const AppTab(this.label, this.icon, this.routeName);
   final String label;

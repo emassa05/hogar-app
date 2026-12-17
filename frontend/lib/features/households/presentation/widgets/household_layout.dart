@@ -28,6 +28,7 @@ class HouseholdLayout extends StatelessWidget {
     this.onBack,
     this.busy = false,
     this.showBack = true,
+    this.bottomBar,
     super.key,
   });
   final String title;
@@ -38,6 +39,7 @@ class HouseholdLayout extends StatelessWidget {
   final VoidCallback? onBack;
   final bool busy;
   final bool showBack;
+  final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context) => PopScope(
@@ -54,6 +56,7 @@ class HouseholdLayout extends StatelessWidget {
             : onBack ?? () => householdBack(context),
       ),
       footer: footer,
+      bottomBar: bottomBar,
       child: child,
     ),
   );
