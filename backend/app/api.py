@@ -16,6 +16,7 @@ from app.modules.households.router import (
 from app.modules.load.router import router as load_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.routines.router import router as routines_router
+from app.modules.statistics.router import router as statistics_router
 from app.modules.swaps.router import router as swaps_router
 from app.modules.tasks.router import router as tasks_router
 from app.modules.tasks.router import unplanned_router
@@ -39,3 +40,4 @@ api_router.include_router(notifications_router)
 api_router.include_router(capacity_router)
 api_router.include_router(load_router)
 api_router.include_router(dashboard_router)
+api_router.include_router(statistics_router)
