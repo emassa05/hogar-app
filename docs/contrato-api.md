@@ -751,7 +751,7 @@ Cambia el rol de un integrante. Transferir la administración consiste en dar `a
 
 #### `DELETE /households/{household_id}/members/{user_id}` — Admin
 
-Retira a un integrante. No se usa sobre uno mismo (para eso está `leave`). Sus participaciones no completadas quedan libres, su historial se conserva y pasa a figurar como antiguo integrante (RF16).
+Retira a un integrante. No se usa sobre uno mismo (para eso está `leave`). Su salida se procesa como en `leave` (ver [Salida de un integrante](#salida-de-un-integrante)) y pasa a figurar como antiguo integrante (RF16).
 
 `204`
 
@@ -762,7 +762,15 @@ Retira a un integrante. No se usa sobre uno mismo (para eso está `leave`). Sus 
 
 #### `POST /households/{household_id}/leave`
 
-Abandona el hogar. Sus participaciones no completadas quedan libres y su historial se conserva.
+Abandona el hogar. Su historial se conserva.
+
+##### Salida de un integrante
+
+Al abandonar el hogar o ser retirado, en la misma operación:
+
+- Sus participaciones no completadas y todavía no vencidas, de tareas no eliminadas, quedan libres para que otro integrante las tome. Cada una registra un evento `released` con `data` `{ "participation_id", "from_user_id", "reason": "member_left" }` y como `actor` a quien hizo la operación: el propio integrante en `leave`, el administrador al retirarlo.
+- Sus participaciones vencidas siguen a su nombre como historial de carga; un administrador puede reasignarlas.
+- Sus solicitudes de intercambio pendientes, enviadas o recibidas, se cancelan con `cancellation_reason` `member_left`, y la otra persona recibe un aviso `swap_resolved`.
 
 Si era el hogar activo, el backend deja `active_household_id` en `null`. Tras confirmar la salida, la app muestra «Mis hogares» para elegir manualmente otro hogar; no selecciona uno automáticamente. Si la consulta confirma que no quedan hogares, abre el flujo existente para crear uno o unirse con un código. Un error al consultar los hogares no equivale a una lista vacía: la app informa del problema y permite reintentar sin volver a habilitar el hogar abandonado. La confirmación de salida no depende de recargar la cuenta: la app sincroniza el hogar activo a partir del resultado confirmado.
 
@@ -1392,7 +1400,7 @@ Los avisos llegan como notificación push (Firebase Cloud Messaging) y quedan en
 | `task_due` | Responsables | Al vencer sin completar. Una sola vez, sin repetición. |
 | `routine_without_candidate` | Administradores | Ocurrencia de rutina que quedó libre por falta de candidatos. |
 | `swap_request` | Quien puede aceptarla | Nueva solicitud de intercambio. |
-| `swap_resolved` | Quien la propuso | Aceptada, rechazada o cancelada. |
+| `swap_resolved` | Quien la propuso | Aceptada, rechazada o cancelada. Si se cancela porque quien la propuso salió del hogar, la recibe el destinatario. |
 | `suggestion_pending` | Involucrados y administradores | Sugerencia que espera respuesta. |
 | `suggestion_resolved` | Involucrados | Sugerencia aprobada, descartada u obsoleta. |
 | `member_joined` | Administradores | Alguien se unió con el código. |
