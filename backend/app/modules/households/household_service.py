@@ -27,6 +27,7 @@ from app.modules.households.schemas import (
 )
 from app.modules.notifications.models import NotificationType
 from app.modules.notifications.service import NotificationService
+from app.modules.tasks.member_exit import MemberExit
 from app.modules.users.models import User
 
 MAX_CODE_ATTEMPTS = 5
@@ -193,7 +194,7 @@ class HouseholdService:
         if target_user_id == context.user.id:
             raise ConflictError(message="Use the leave endpoint to exit the household.")
         target = await self._target_member(context, target_user_id)
-        await self._end_membership(target)
+        await self._end_membership(context.household, target, context.user.id)
         await self.session.commit()
 
     async def leave(self, context: HouseholdContext) -> None:
@@ -201,11 +202,26 @@ class HouseholdService:
         admin_ids = await self.households.lock_admin_ids(context.household.id)
         if context.is_admin and admin_ids == [context.user.id]:
             raise last_admin_error()
-        await self._end_membership(context.membership)
+        await self._end_membership(context.household, context.membership, context.user.id)
         await self.session.commit()
 
-    async def _end_membership(self, membership: Membership) -> None:
-        membership.left_at = utc_now()
+    async def _end_membership(
+        self, household: Household, membership: Membership, actor_id: uuid.UUID
+    ) -> None:
+        now = utc_now()
+        membership.left_at = now
+        member = await self.households.user(membership.user_id)
+        if member is None:
+            raise member_not_found()
+        await MemberExit(
+            self.session,
+            household.id,
+            member.id,
+            member.name,
+            actor_id,
+            household.timezone,
+            now,
+        ).hand_back_work()
         await self.households.advance_capacity_membership(membership.household_id)
         await self.households.clear_active_household(membership.user_id, membership.household_id)
 
