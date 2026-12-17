@@ -129,3 +129,30 @@ async def create_restriction(
     )
     assert response.status_code == 201, response.text
     return dict(response.json())
+
+
+def task_payload(**overrides: object) -> dict[str, Any]:
+    return {
+        "title": "Fregar el baño",
+        "category_key": "cleaning",
+        "activity_key": "bathroom_cleaning",
+        "due_date": "2099-10-06",
+        "due_time": "20:00",
+        "estimated_duration_minutes": 30,
+        "effort": 3,
+        "mental_load": 2,
+        "kind": "individual",
+        **overrides,
+    }
+
+
+async def create_task(
+    client: AsyncClient, user: RegisteredUser, household_id: str, **overrides: object
+) -> dict[str, Any]:
+    response = await client.post(
+        f"/households/{household_id}/tasks",
+        json=task_payload(**overrides),
+        headers=idempotency_headers(user),
+    )
+    assert response.status_code == 201, response.text
+    return dict(response.json())
