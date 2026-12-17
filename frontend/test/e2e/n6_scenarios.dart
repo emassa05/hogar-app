@@ -301,26 +301,21 @@ Future<void> exerciseN6SwitchAndLeave(E2eClient admin, E2eClient member) async {
   expect(await admin.container.read(activeHouseholdProvider.future), isNull);
 }
 
-Future<void> exerciseMissingNotificationDependency(E2eClient client) async {
-  await client.register(name: 'N6 Notification Dependency');
+Future<void> exerciseNotificationSettings(E2eClient client) async {
+  await client.register(name: 'N6 Notification Settings');
   const path = '/users/me/notification-settings';
-  requireFailure(
-    await client.notificationSettings.load(),
-    ApiErrorCode.notFound,
-    404,
-  );
-  client.probe.expectLast('GET', path, 404, authenticated: true);
+  final initial = await requireSuccess(client.notificationSettings.load());
+  client.probe.expectLast('GET', path, 200, authenticated: true);
+  expect(initial.reminderLeadMinutes, 60);
   final input = NotificationSettings(
     muted: false,
     mutedTypes: ['swap_resolved'],
     quietHours: const QuietHours('22:00', '07:00'),
-    reminderLeadMinutes: 60,
+    reminderLeadMinutes: null,
   );
-  requireFailure(
-    await client.notificationSettings.save(input),
-    ApiErrorCode.notFound,
-    404,
-  );
-  client.probe.expectLast('PUT', path, 404, authenticated: true);
-  expect((await requireSuccess(client.auth.currentUser())).id, client.user?.id);
+  final saved = await requireSuccess(client.notificationSettings.save(input));
+  client.probe.expectLast('PUT', path, 200, authenticated: true);
+  expect(saved.sameValues(input), isTrue);
+  final reloaded = await requireSuccess(client.notificationSettings.load());
+  expect(reloaded.sameValues(input), isTrue);
 }

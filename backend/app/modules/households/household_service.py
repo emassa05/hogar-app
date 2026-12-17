@@ -162,7 +162,7 @@ class HouseholdService:
             for membership, _ in await self.households.active_members(household_id)
             if membership.role == Role.ADMIN
         ]
-        NotificationService(self.session).notify(
+        await NotificationService(self.session).notify(
             admin_ids,
             household_id,
             NotificationType.MEMBER_JOINED,

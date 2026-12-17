@@ -83,11 +83,8 @@ void main() {
         await exerciseCapacity(newClient(), newClient(), newClient());
       },
     );
-    test(
-      'f5 reports missing n3 settings dependency, not persistence',
-      () async {
-        await exerciseMissingNotificationDependency(newClient());
-      },
-    );
+    test('f5 saves and reloads notification settings', () async {
+      await exerciseNotificationSettings(newClient());
+    });
   });
 }

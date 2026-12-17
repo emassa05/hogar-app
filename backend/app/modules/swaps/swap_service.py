@@ -183,7 +183,7 @@ class SwapService:
 
         self._resolve(context, request, SwapStatus.ACCEPTED, now)
         name = self._display_name(context)
-        self._notify_resolved(
+        await self._notify_resolved(
             context,
             request,
             f"{name} aceptó tu solicitud",
@@ -200,7 +200,7 @@ class SwapService:
             raise ForbiddenError(message="Only the recipient can decline this request.")
         self._resolve(context, request, SwapStatus.DECLINED, utc_now())
         offered_task = (await self.swaps.tasks([request.offered_task_id]))[request.offered_task_id]
-        self._notify_resolved(
+        await self._notify_resolved(
             context,
             request,
             f"{self._display_name(context)} rechazó tu solicitud",
@@ -237,7 +237,7 @@ class SwapService:
             if request.recipient_id is not None
             else await self._possible_recipients(context, offered_task)
         )
-        self.notifications.notify(
+        await self.notifications.notify(
             recipient_ids,
             context.household.id,
             NotificationType.SWAP_REQUEST,
@@ -264,10 +264,10 @@ class SwapService:
         }
         return [user_id for user_id in member_ids if user_id not in excluded]
 
-    def _notify_resolved(
+    async def _notify_resolved(
         self, context: HouseholdContext, request: SwapRequest, title: str, body: str
     ) -> None:
-        self.notifications.notify(
+        await self.notifications.notify(
             [request.requester_id],
             context.household.id,
             NotificationType.SWAP_RESOLVED,

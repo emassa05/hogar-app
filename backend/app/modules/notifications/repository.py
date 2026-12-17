@@ -1,10 +1,13 @@
 import uuid
+from collections.abc import Iterable
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import ColumnElement, func, select, tuple_, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.notifications.models import Notification
+from app.modules.notifications.models import Notification, NotificationSettings
 
 
 class NotificationRepository:
@@ -58,6 +61,22 @@ class NotificationRepository:
             update(Notification)
             .where(*self._filters(user_id, household_id, unread_only=True))
             .values(read_at=now)
+        )
+
+    async def settings_of(
+        self, user_ids: Iterable[uuid.UUID]
+    ) -> dict[uuid.UUID, NotificationSettings]:
+        rows = await self.session.scalars(
+            select(NotificationSettings).where(NotificationSettings.user_id.in_(user_ids)),
+            execution_options={"autoflush": False, "populate_existing": True},
+        )
+        return {settings.user_id: settings for settings in rows}
+
+    async def save_settings(self, user_id: uuid.UUID, values: dict[str, Any]) -> None:
+        await self.session.execute(
+            insert(NotificationSettings)
+            .values(user_id=user_id, **values)
+            .on_conflict_do_update(index_elements=[NotificationSettings.user_id], set_=values)
         )
 
     @staticmethod

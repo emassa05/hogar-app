@@ -14,7 +14,7 @@ async def seed_notifications(user: RegisteredUser, household_id: str, count: int
     async with get_database().session_factory() as session:
         service = NotificationService(session)
         for index in range(count):
-            service.notify(
+            await service.notify(
                 [uuid.UUID(user.user_id)],
                 uuid.UUID(household_id),
                 NotificationType.TASK_DUE,

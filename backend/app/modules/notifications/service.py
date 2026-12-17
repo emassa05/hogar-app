@@ -1,15 +1,19 @@
 import uuid
 from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.clock import utc_now
 from app.common.errors import ErrorCode, NotFoundError, ValidationFailedError
 from app.common.pagination import decode_cursor, encode_cursor
+from app.modules.households.models import Household
 from app.modules.notifications.models import Notification, NotificationType
 from app.modules.notifications.repository import NotificationRepository
 from app.modules.notifications.schemas import NotificationPageResponse, NotificationResponse
+from app.modules.notifications.settings_service import allows, default_settings
 
 
 class NotificationService:
@@ -17,7 +21,7 @@ class NotificationService:
         self.session = session
         self.notifications = NotificationRepository(session)
 
-    def notify(
+    async def notify(
         self,
         recipient_ids: list[uuid.UUID],
         household_id: uuid.UUID,
@@ -26,6 +30,13 @@ class NotificationService:
         body: str,
         data: dict[str, Any],
     ) -> None:
+        now = utc_now()
+        timezone = await self.session.scalar(
+            select(Household.timezone).where(Household.id == household_id),
+            execution_options={"autoflush": False},
+        )
+        local_now = now.astimezone(ZoneInfo(timezone)) if timezone else now
+        settings = await self.notifications.settings_of(recipient_ids)
         self.notifications.add_all(
             [
                 Notification(
@@ -35,9 +46,14 @@ class NotificationService:
                     title=title,
                     body=body,
                     data=data,
-                    created_at=utc_now(),
+                    created_at=now,
                 )
                 for recipient_id in recipient_ids
+                if allows(
+                    settings.get(recipient_id) or default_settings(recipient_id),
+                    notification_type,
+                    local_now,
+                )
             ]
         )
 

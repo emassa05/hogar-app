@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, time
 from enum import StrEnum
 from typing import Any
 
@@ -44,6 +44,19 @@ class Notification(UuidPrimaryKeyMixin, Base):
     dedup_key: Mapped[str | None] = mapped_column(String(120))
     read_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class NotificationSettings(Base):
+    __tablename__ = "notification_settings"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    muted: Mapped[bool]
+    muted_types: Mapped[list[str]] = mapped_column(JSON)
+    quiet_start: Mapped[time | None]
+    quiet_end: Mapped[time | None]
+    reminder_lead_minutes: Mapped[int | None]
 
 
 class NotificationScan(Base):

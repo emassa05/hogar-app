@@ -15,6 +15,7 @@ from app.modules.households.router import (
 )
 from app.modules.load.router import router as load_router
 from app.modules.notifications.router import router as notifications_router
+from app.modules.notifications.router import settings_router as notification_settings_router
 from app.modules.routines.router import router as routines_router
 from app.modules.statistics.router import router as statistics_router
 from app.modules.suggestions.dependencies import refresh_suggestions_after_change
@@ -41,6 +42,7 @@ api_router.include_router(routines_router, dependencies=changes_load)
 api_router.include_router(comments_router)
 api_router.include_router(swaps_router, dependencies=changes_load)
 api_router.include_router(notifications_router)
+api_router.include_router(notification_settings_router)
 api_router.include_router(capacity_router, dependencies=changes_load)
 api_router.include_router(load_router)
 api_router.include_router(dashboard_router)
