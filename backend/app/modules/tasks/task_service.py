@@ -245,7 +245,7 @@ class TaskService:
                 "actual_duration_minutes": request.actual_duration_minutes,
                 "task_completed": True,
             },
-            now,
+            now + timedelta(microseconds=1),
         )
         await self.session.flush()
         return await self._response(context, task)
