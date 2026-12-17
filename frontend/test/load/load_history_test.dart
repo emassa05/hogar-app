@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/core/result/result_value.dart';
 import 'package:hogar_app/features/load/data/load_remote_data_source.dart';
@@ -19,6 +20,9 @@ HttpResponder historyResponder({
   if (request.uri.path.endsWith('/statistics')) {
     log?.add(request.uri);
     return jsonResponse(statistics ?? statisticsJson());
+  }
+  if (request.uri.path.endsWith('/history')) {
+    return jsonResponse({'items': <Object?>[], 'next_cursor': null});
   }
   return jsonResponse(loadJson());
 };
@@ -74,12 +78,13 @@ void main() {
     expect(find.text('últimas 3'), findsOneWidget);
     expect(find.text('11'), findsOneWidget);
     expect(find.text('esta'), findsOneWidget);
-    expect(find.text('Iván'), findsOneWidget);
+    expect(find.text('Iván'), findsWidgets);
     expect(find.text('Esta semana en números'), findsOneWidget);
     expect(find.bySemanticsLabel('Imprevistas: 2'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Evolución del desequilibrio'),
       200,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('25'), findsOneWidget);
     expect(

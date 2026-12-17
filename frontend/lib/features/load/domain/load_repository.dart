@@ -1,4 +1,5 @@
 import '../../../core/result/result.dart';
+import 'household_event.dart';
 import 'load_breakdown.dart';
 import 'load_distribution.dart';
 import 'load_statistics.dart';
@@ -19,5 +20,13 @@ abstract interface class LoadRepository {
     String householdId, {
     required DateTime from,
     required DateTime to,
+  });
+  Future<Result<HouseholdEventPage>> history(
+    String householdId, {
+    required DateTime from,
+    required DateTime to,
+    String? userId,
+    ActivityKind? kind,
+    String? cursor,
   });
 }
