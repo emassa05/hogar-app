@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -76,7 +76,11 @@ async def test_register_unplanned_task_as_completed_by_me(
     events = await client.get(
         f"/households/{household['id']}/tasks/{body['id']}/events", headers=pablo.headers
     )
-    assert [event["type"] for event in events.json()["items"]] == ["created", "completed"]
+    created, completed = events.json()["items"]
+    assert (created["type"], completed["type"]) == ("created", "completed")
+    assert datetime.fromisoformat(created["occurred_at"]) < datetime.fromisoformat(
+        completed["occurred_at"]
+    )
 
 
 @pytest.mark.parametrize("days_ago", [-1, 8])
