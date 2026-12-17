@@ -3,7 +3,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import JSON, Enum, ForeignKey, Index, String, func
+from sqlalchemy import JSON, Enum, ForeignKey, Index, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.common.database import Base, UuidPrimaryKeyMixin
@@ -22,7 +22,10 @@ class NotificationType(StrEnum):
 
 class Notification(UuidPrimaryKeyMixin, Base):
     __tablename__ = "notifications"
-    __table_args__ = (Index("ix_notifications_inbox", "user_id", "created_at", "id"),)
+    __table_args__ = (
+        Index("ix_notifications_inbox", "user_id", "created_at", "id"),
+        UniqueConstraint("user_id", "dedup_key"),
+    )
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     household_id: Mapped[uuid.UUID] = mapped_column(
@@ -38,5 +41,13 @@ class Notification(UuidPrimaryKeyMixin, Base):
     title: Mapped[str] = mapped_column(String(120))
     body: Mapped[str] = mapped_column(String(500))
     data: Mapped[dict[str, Any]] = mapped_column(JSON)
+    dedup_key: Mapped[str | None] = mapped_column(String(120))
     read_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class NotificationScan(Base):
+    __tablename__ = "notification_scans"
+
+    name: Mapped[str] = mapped_column(String(40), primary_key=True)
+    scanned_until: Mapped[datetime]

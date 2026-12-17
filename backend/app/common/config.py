@@ -52,6 +52,9 @@ class Settings(BaseSettings):
     rate_limit_storage_uri: str = "memory://"
     rate_limit_default: str = "120/minute"
 
+    due_notices_enabled: bool = True
+    due_notices_interval_seconds: int = Field(default=60, ge=1)
+
     sms_provider: SmsProvider = SmsProvider.CONSOLE
     twilio_account_sid: SecretStr | None = None
     twilio_auth_token: SecretStr | None = None
