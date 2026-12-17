@@ -1452,9 +1452,10 @@ load_index = minutos × (esfuerzo + carga mental) / 2 × load_share
 
 La carga planificada usa la duración estimada; la realizada, la duración real de referencia o la estimada si nadie registró duración. `load_share` se aplica una sola vez. El índice de un integrante o del hogar es la suma de los índices de sus participaciones. `formula_version` es `"1"` y cambia si cambia la fórmula. Los porcentajes son `null` solo cuando no se pueden calcular: con un total de 0, o, en la desviación y el desequilibrio, sin reparto de capacidad o sin umbral.
 
-Criterios propuestos para asignar la carga a un periodo, pendientes de la revisión del equipo:
+La planificada cuenta en la fecha de vencimiento; la realizada, en la fecha local del hogar en que se completó cada participación. Una tarea que vence el domingo y se completa el lunes es carga planificada de una semana y realizada de la siguiente.
 
-- La planificada cuenta en la fecha de vencimiento; la realizada, en la fecha local del hogar en que se completó cada participación. Una tarea que vence el domingo y se completa el lunes es carga planificada de una semana y realizada de la siguiente.
+Criterios propuestos, pendientes de la revisión del equipo:
+
 - Los imprevistos cuentan solo como carga realizada, en `performed_on`.
 - Las participaciones libres no entran en el total del hogar, porque la carga planificada es la de tareas asignadas. Las sugerencias usan el mismo total.
 - Una tarea eliminada conserva las participaciones completadas o ya vencidas al eliminarla.
