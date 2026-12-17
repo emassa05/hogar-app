@@ -51,7 +51,10 @@ void main() {
         expect(find.byType(Slider), findsNothing);
         expect(find.byType(TextField), findsNothing);
         expect(find.byType(PrimaryButton), findsNothing);
-        expect(find.byType(FilledButton), own ? findsOneWidget : findsNothing);
+        expect(
+          find.bySubtype<FilledButton>(),
+          own ? findsOneWidget : findsNothing,
+        );
         expect(
           find.text(
             own
