@@ -625,52 +625,70 @@ class MemberChoice extends StatelessWidget {
     required this.member,
     required this.selected,
     required this.onTap,
+    this.detail,
   });
   final Member member;
   final bool selected;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final String? detail;
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    enabled: onTap != null,
     selected: selected,
-    label: member.displayName,
+    label: [member.displayName, ?detail].join('. '),
     excludeSemantics: true,
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: selected ? 13 : 14,
-          vertical: selected ? 11 : 12,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: selected ? AppColors.borderSelected : AppColors.borderSubtle,
-            width: selected ? 2 : 1,
+      child: AnimatedOpacity(
+        opacity: onTap == null ? 0.5 : 1,
+        duration: const Duration(milliseconds: 150),
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: selected ? 13 : 14,
+            vertical: selected ? 11 : 12,
           ),
-        ),
-        child: Row(
-          children: [
-            AvatarCircle(
-              avatar: member.avatar,
-              name: member.displayName,
-              size: 36,
-              borderWidth: 1.5,
-              borderColor: memberColor(member.avatar),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected
+                  ? AppColors.borderSelected
+                  : AppColors.borderSubtle,
+              width: selected ? 2 : 1,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(member.displayName, style: AppTypography.cardTitle),
-            ),
-            if (selected)
-              const AppIcon(
-                AppIcons.check,
-                size: 20,
-                color: AppColors.iconBrand,
+          ),
+          child: Row(
+            children: [
+              AvatarCircle(
+                avatar: member.avatar,
+                name: member.displayName,
+                size: 36,
+                borderWidth: 1.5,
+                borderColor: memberColor(member.avatar),
               ),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(member.displayName, style: AppTypography.cardTitle),
+                    if (detail != null) ...[
+                      const SizedBox(height: 2),
+                      Text(detail!, style: AppTypography.caption),
+                    ],
+                  ],
+                ),
+              ),
+              if (selected)
+                const AppIcon(
+                  AppIcons.check,
+                  size: 20,
+                  color: AppColors.iconBrand,
+                ),
+            ],
+          ),
         ),
       ),
     ),

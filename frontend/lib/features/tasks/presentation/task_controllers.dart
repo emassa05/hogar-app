@@ -155,6 +155,17 @@ class TaskActions extends _$TaskActions {
     taskId: task.id,
   );
 
+  Future<HouseholdTask?> assign(
+    HouseholdTask task,
+    Participation participation,
+    String? userId,
+  ) => _run(
+    () => ref
+        .read(taskRepositoryProvider)
+        .assign(householdId, task.id, participation.id, userId),
+    taskId: task.id,
+  );
+
   Future<HouseholdTask?> complete(
     HouseholdTask task,
     Participation participation,

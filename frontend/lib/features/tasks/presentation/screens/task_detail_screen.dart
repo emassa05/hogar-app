@@ -16,6 +16,7 @@ import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/step_header.dart';
 import '../../../comments/presentation/widgets/task_comments_section.dart';
+import '../../../households/domain/household_entities.dart';
 import '../../../routines/presentation/routine_actions.dart';
 import '../../../routines/presentation/widgets/end_routine_sheet.dart';
 import '../../../swaps/domain/swap_request.dart';
@@ -24,6 +25,7 @@ import '../../domain/task_entities.dart';
 import '../task_category_visuals.dart';
 import '../task_controllers.dart';
 import '../task_strings.dart';
+import '../widgets/reassign_task_sheet.dart';
 import '../widgets/task_sheets.dart';
 import '../widgets/task_widgets.dart';
 
@@ -49,14 +51,17 @@ class TaskDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     HouseholdTask task,
     Participation? mine,
+    HouseholdDetail? household,
   ) async {
     final actions = ref.read(taskActionsProvider(householdId).notifier);
+    final today = TaskDates.dateOnly(DateTime.now());
     final choice = await showTaskSheet<TaskMenuAction>(
       context,
       (_) => TaskActionsSheet(
         task: task,
-        today: TaskDates.dateOnly(DateTime.now()),
+        today: today,
         canRelease: mine != null && !mine.isCompleted,
+        canReassign: household?.myRole == MemberRole.admin && !task.isCompleted,
       ),
     );
     if (!context.mounted || choice == null) return;
@@ -67,6 +72,16 @@ class TaskDetailScreen extends ConsumerWidget {
           context.pushNamed(
             RouteNames.taskEdit,
             pathParameters: {'taskId': task.id},
+          ),
+        );
+      case TaskMenuAction.reassign:
+        if (household == null) return;
+        await showTaskSheet<HouseholdTask>(
+          context,
+          (_) => ReassignTaskSheet(
+            task: task,
+            members: household.members,
+            today: today,
           ),
         );
       case TaskMenuAction.proposeSwap:
@@ -140,6 +155,7 @@ class TaskDetailScreen extends ConsumerWidget {
     final userId = ref.watch(
       sessionControllerProvider.select((value) => value.user?.id),
     );
+    final household = ref.watch(taskHouseholdProvider(householdId)).valueOrNull;
     final today = TaskDates.dateOnly(DateTime.now());
     final task = value.valueOrNull;
     final mine = task == null || userId == null
@@ -157,7 +173,7 @@ class TaskDetailScreen extends ConsumerWidget {
                 tooltip: TaskStrings.moreActions,
                 onPressed: actions.busy
                     ? null
-                    : () => _openMenu(context, ref, task, mine),
+                    : () => _openMenu(context, ref, task, mine, household),
               ),
       ),
       child: AsyncContent<HouseholdTask>(

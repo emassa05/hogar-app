@@ -167,6 +167,12 @@ abstract interface class TaskRepository {
     String taskId,
     String participationId,
   );
+  Future<Result<HouseholdTask>> assign(
+    String householdId,
+    String taskId,
+    String participationId,
+    String? userId,
+  );
   Future<Result<HouseholdTask>> complete(
     String householdId,
     String taskId,

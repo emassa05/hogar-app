@@ -292,39 +292,7 @@ class _TakeTaskSheetState extends ConsumerState<TakeTaskSheet> {
             color: AppColors.textTertiary,
           ),
         ),
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF7F8FB),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.borderSubtle),
-          ),
-          child: Row(
-            children: [
-              CategoryBadge(
-                categoryKey: task.categoryKey,
-                size: 40,
-                radius: 20,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(task.title, style: AppTypography.cardTitle),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${TaskStrings.dueLabel(task, widget.today)} · '
-                      '${TaskStrings.duration(task.estimatedDurationMinutes)} · '
-                      '${task.categoryName}',
-                      style: AppTypography.dataSmall,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
+        TaskSummaryCard(task: task, today: widget.today),
         if (actions.error != null) ErrorBanner(error: actions.error!),
         SheetButtons(
           primary: PrimaryButton(
@@ -338,6 +306,42 @@ class _TakeTaskSheetState extends ConsumerState<TakeTaskSheet> {
       ],
     );
   }
+}
+
+class TaskSummaryCard extends StatelessWidget {
+  const TaskSummaryCard({required this.task, required this.today, super.key});
+  final HouseholdTask task;
+  final DateTime today;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0xFFF7F8FB),
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: AppColors.borderSubtle),
+    ),
+    child: Row(
+      children: [
+        CategoryBadge(categoryKey: task.categoryKey, size: 40, radius: 20),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(task.title, style: AppTypography.cardTitle),
+              const SizedBox(height: 2),
+              Text(
+                '${TaskStrings.dueLabel(task, today)} · '
+                '${TaskStrings.duration(task.estimatedDurationMinutes)} · '
+                '${task.categoryName}',
+                style: AppTypography.dataSmall,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class DeleteTaskSheet extends ConsumerWidget {
@@ -443,18 +447,20 @@ class DangerButton extends StatelessWidget {
   );
 }
 
-enum TaskMenuAction { edit, proposeSwap, release, endRoutine, delete }
+enum TaskMenuAction { edit, reassign, proposeSwap, release, endRoutine, delete }
 
 class TaskActionsSheet extends StatelessWidget {
   const TaskActionsSheet({
     required this.task,
     required this.today,
     required this.canRelease,
+    this.canReassign = false,
     super.key,
   });
   final HouseholdTask task;
   final DateTime today;
   final bool canRelease;
+  final bool canReassign;
 
   @override
   Widget build(BuildContext context) => SheetFrame(
@@ -483,6 +489,15 @@ class TaskActionsSheet extends StatelessWidget {
                 title: TaskStrings.editTask,
                 body: TaskStrings.editTaskBody,
                 onTap: () => Navigator.of(context).pop(TaskMenuAction.edit),
+              ),
+            if (canReassign)
+              SheetAction(
+                icon: AppIcons.users,
+                iconColor: AppColors.categorySixText,
+                iconBackground: AppColors.categorySixSubtle,
+                title: TaskStrings.reassign,
+                body: TaskStrings.reassignBody,
+                onTap: () => Navigator.of(context).pop(TaskMenuAction.reassign),
               ),
             if (canRelease)
               SheetAction(

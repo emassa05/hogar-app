@@ -67,6 +67,20 @@ abstract final class TaskStrings {
   static const takeTitle = '¿Seguro que quieres tomar esta tarea?';
   static const release = 'Liberar mi parte';
   static const releaseBody = 'Quedará libre para que otra persona la tome';
+  static const reassign = 'Reasignar';
+  static const reassignBody = 'Cambia quién se hace cargo';
+  static const reassignTitle = 'Reasignar tarea';
+  static const reassignHelp =
+      'Elige quién se hace cargo. El cambio queda registrado en el historial de la tarea.';
+  static const reassignPart = 'Qué parte';
+  static const reassignWho = 'Quién la hace';
+  static const reassignConfirm = 'Reasignar';
+  static const leaveFree = 'Dejar libre';
+  static const leaveFreeBody = 'Cualquier integrante podrá tomarla';
+  static const alreadyParticipates = 'Ya participa en esta tarea';
+  static const currentAssignee = 'Responsable actual';
+  static String partOf(String name) => 'Parte de $name';
+  static String freePart(int number) => 'Parte libre $number';
   static const editTask = 'Editar tarea';
   static const editTaskBody = 'Nombre, categoría, fecha y detalles';
   static const deleteTask = 'Eliminar tarea';
