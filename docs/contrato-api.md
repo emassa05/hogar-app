@@ -1454,9 +1454,10 @@ La carga planificada usa la duración estimada; la realizada, la duración real 
 
 La planificada cuenta en la fecha de vencimiento; la realizada, en la fecha local del hogar en que se completó cada participación. Una tarea que vence el domingo y se completa el lunes es carga planificada de una semana y realizada de la siguiente.
 
+Los imprevistos cuentan solo como carga realizada, en `performed_on`, nunca como planificada. Por eso no influyen en `deviation_points` ni en `is_imbalanced`, que se calculan sobre la carga planificada.
+
 Criterios propuestos, pendientes de la revisión del equipo:
 
-- Los imprevistos cuentan solo como carga realizada, en `performed_on`.
 - Las participaciones libres no entran en el total del hogar, porque la carga planificada es la de tareas asignadas. Las sugerencias usan el mismo total.
 - Una tarea eliminada conserva las participaciones completadas o ya vencidas al eliminarla.
 - Los antiguos integrantes aparecen en los periodos en que tienen carga, con `capacity_percent` null.
