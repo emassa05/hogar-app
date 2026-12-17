@@ -30,6 +30,9 @@ abstract final class SuggestionStrings {
       ? 'Nadie se desvía de su capacidad esperada, así que no hay nada que proponer.'
       : 'Nadie se desvía más de $threshold puntos de su capacidad esperada, '
             'así que no hay nada que proponer.';
+  static const noProposalsTitle = 'Por ahora no hay cambios que proponer';
+  static const stillImbalanced =
+      'El reparto sigue desequilibrado. Te avisaremos cuando haya una nueva sugerencia.';
   static String currentImbalance(int points) =>
       'Desequilibrio actual: $points ${points == 1 ? 'punto' : 'puntos'}';
   static const inactiveTitle = 'Aún no hay sugerencias';

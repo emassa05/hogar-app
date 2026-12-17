@@ -138,6 +138,41 @@ void main() {
     expect(find.text('Desequilibrio actual: 3 puntos'), findsOneWidget);
   });
 
+  testWidgets('E3 does not call an imbalanced household balanced', (
+    tester,
+  ) async {
+    await pumpN2Screen(
+      tester,
+      const SuggestionsScreen(),
+      suggestionResponder(page: suggestionPageJson([])),
+    );
+    expect(find.text('El reparto está equilibrado'), findsNothing);
+    expect(find.text('Por ahora no hay cambios que proponer'), findsOneWidget);
+    expect(find.text('Desequilibrio actual: 14 puntos'), findsOneWidget);
+  });
+
+  testWidgets('E1 shows the next suggestion after declining one', (
+    tester,
+  ) async {
+    final page = suggestionPageJson([suggestionJson()]);
+    await pumpN2Screen(
+      tester,
+      const SuggestionsScreen(),
+      suggestionResponder(
+        page: page,
+        onPost: (_) {
+          page['items'] = [
+            suggestionJson(id: 'suggestion-2', title: 'Cocinar la cena'),
+          ];
+          return suggestionJson(status: 'rejected', decision: 'declined');
+        },
+      ),
+    );
+    await tapText(tester, 'Rechazar');
+    expect(find.text('Pasar «Limpiar el baño» a Lu'), findsNothing);
+    expect(find.text('Pasar «Cocinar la cena» a Lu'), findsOneWidget);
+  });
+
   testWidgets('E3 explains why nothing is generated yet', (tester) async {
     await pumpN2Screen(
       tester,

@@ -352,11 +352,21 @@ class HouseholdController extends _$HouseholdController {
         ref.invalidate(householdListProvider);
         ref.invalidate(activeHouseholdProvider);
       });
-  Future<bool> rename(String id, int version, String name) {
+  Future<bool> updateSettings(
+    String id,
+    int version,
+    String name, {
+    ({int? percent})? threshold,
+  }) {
     if (NameValidator.validate(name) != null) return Future.value(false);
     return _run((operation) async {
       final repository = ref.read(householdRepositoryProvider);
-      final result = await repository.update(id, version, name.trim());
+      final result = await repository.update(
+        id,
+        version,
+        name.trim(),
+        threshold: threshold,
+      );
       operation.checkCurrent();
       if (result case Failure<HouseholdDetail>(
         error: ApiException(code: ApiErrorCode.versionConflict),

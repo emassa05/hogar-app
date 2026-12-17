@@ -24,8 +24,19 @@ class HouseholdRepositoryImpl implements HouseholdRepository {
   Future<Result<HouseholdDetail>> detail(String id) =>
       capture(() async => (await remote.detail(id)).toDomain());
   @override
-  Future<Result<HouseholdDetail>> update(String id, int version, String name) =>
-      capture(() async => (await remote.update(id, version, name)).toDomain());
+  Future<Result<HouseholdDetail>> update(
+    String id,
+    int version,
+    String name, {
+    ({int? percent})? threshold,
+  }) => capture(
+    () async => (await remote.update(
+      id,
+      version,
+      name,
+      threshold: threshold,
+    )).toDomain(),
+  );
   @override
   Future<Result<Invitation>> invitation(String id) =>
       capture(() async => (await remote.invitation(id)).toDomain());

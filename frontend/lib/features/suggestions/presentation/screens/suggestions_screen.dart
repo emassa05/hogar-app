@@ -118,6 +118,8 @@ class _EmptySuggestions extends ConsumerWidget {
     final load = ref.watch(currentWeekLoadProvider).valueOrNull;
     final active = board.generationStatus == GenerationStatus.active;
     final imbalance = active ? _imbalance(load) : null;
+    final imbalanced = load?.isImbalanced ?? false;
+    final balanced = active && load != null && !imbalanced;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -137,27 +139,34 @@ class _EmptySuggestions extends ConsumerWidget {
               Semantics(
                 header: true,
                 child: Text(
-                  active
+                  balanced
                       ? SuggestionStrings.balancedTitle
+                      : active
+                      ? SuggestionStrings.noProposalsTitle
                       : SuggestionStrings.inactiveTitle,
                   textAlign: TextAlign.center,
                   style: AppTypography.titleMedium,
                 ),
               ),
-              const SizedBox(height: 12),
-              Text(
-                switch (board.generationStatus) {
-                  GenerationStatus.active => SuggestionStrings.balancedBody(
-                    load?.imbalanceThresholdPercent,
-                  ),
-                  GenerationStatus.capacityNotConfigured =>
-                    SuggestionStrings.capacityMissing,
-                  GenerationStatus.thresholdNotConfigured =>
-                    SuggestionStrings.thresholdMissing,
-                },
-                textAlign: TextAlign.center,
-                style: AppTypography.bodyMedium,
-              ),
+              if (!active || load != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  switch (board.generationStatus) {
+                    GenerationStatus.active =>
+                      imbalanced
+                          ? SuggestionStrings.stillImbalanced
+                          : SuggestionStrings.balancedBody(
+                              load?.imbalanceThresholdPercent,
+                            ),
+                    GenerationStatus.capacityNotConfigured =>
+                      SuggestionStrings.capacityMissing,
+                    GenerationStatus.thresholdNotConfigured =>
+                      SuggestionStrings.thresholdMissing,
+                  },
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium,
+                ),
+              ],
               if (imbalance != null) ...[
                 const SizedBox(height: 16),
                 Container(
@@ -166,13 +175,15 @@ class _EmptySuggestions extends ConsumerWidget {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.successSubtle,
+                    color: imbalanced
+                        ? AppColors.warningSubtle
+                        : AppColors.successSubtle,
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                   child: Text(
                     SuggestionStrings.currentImbalance(imbalance),
                     style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.success,
+                      color: imbalanced ? AppColors.warning : AppColors.success,
                     ),
                   ),
                 ),

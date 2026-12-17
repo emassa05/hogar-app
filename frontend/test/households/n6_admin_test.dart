@@ -17,6 +17,7 @@ import '../support/n2_screen_harness.dart';
 class HouseholdServer {
   String name = 'Casa Los Robles';
   int version = 1;
+  int? threshold;
   String ownRole = 'admin';
   String otherRole = 'member';
   bool removed = false;
@@ -53,7 +54,11 @@ class HouseholdServer {
           name = 'Nombre ajeno';
           return apiError('VERSION_CONFLICT', 412);
         }
-        name = requestBody(request)['name'] as String;
+        final body = requestBody(request);
+        name = body['name'] as String;
+        if (body.containsKey('imbalance_threshold_percent')) {
+          threshold = body['imbalance_threshold_percent'] as int?;
+        }
         version++;
       }
       if (followUpFails && mutationConfirmed) {
@@ -61,6 +66,7 @@ class HouseholdServer {
       }
       return jsonResponse(
         householdJson(name: name, version: version, role: ownRole)
+          ..['imbalance_threshold_percent'] = threshold
           ..['members'] = [
             memberJson(role: ownRole),
             if (!removed)
@@ -157,6 +163,30 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('admins set and clear the imbalance threshold', (tester) async {
+    final server = HouseholdServer();
+    final screen = await pumpRouter(tester, server.respond);
+    Map<String, dynamic> lastPatch() => requestBody(
+      screen.harness.adapter.requests.lastWhere(
+        (request) => request.method == 'PATCH',
+      ),
+    );
+    await tapText(tester, HouseholdStrings.editHousehold);
+    await tester.enterText(field(HouseholdStrings.imbalanceThreshold), '0');
+    await tapText(tester, HouseholdStrings.saveChanges);
+    expect(find.text(HouseholdStrings.imbalanceThresholdRange), findsOneWidget);
+    expect(server.version, 1);
+    await tester.enterText(field(HouseholdStrings.imbalanceThreshold), '15');
+    await tapText(tester, HouseholdStrings.saveChanges);
+    expect(screen.location, '/households/settings');
+    expect(lastPatch()['imbalance_threshold_percent'], 15);
+    await tapText(tester, HouseholdStrings.editHousehold);
+    expect(find.text('15'), findsOneWidget);
+    await tester.enterText(field(HouseholdStrings.imbalanceThreshold), '');
+    await tapText(tester, HouseholdStrings.saveChanges);
+    expect(lastPatch(), containsPair('imbalance_threshold_percent', null));
+    expect(server.threshold, isNull);
+  });
   testWidgets(
     'admin promotes another member then removal requires confirmation and preserves history copy',
     (tester) async {
