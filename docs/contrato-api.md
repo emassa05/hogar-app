@@ -764,6 +764,8 @@ Retira a un integrante. No se usa sobre uno mismo (para eso está `leave`). Sus 
 
 Abandona el hogar. Sus participaciones no completadas quedan libres y su historial se conserva.
 
+Si era el hogar activo, el backend deja `active_household_id` en `null`. Tras confirmar la salida, la app muestra «Mis hogares» para elegir manualmente otro hogar; no selecciona uno automáticamente. Si la consulta confirma que no quedan hogares, abre el flujo existente para crear uno o unirse con un código. Un error al consultar los hogares no equivale a una lista vacía: la app informa del problema y permite reintentar sin volver a habilitar el hogar abandonado. La confirmación de salida no depende de recargar la cuenta: la app sincroniza el hogar activo a partir del resultado confirmado.
+
 `204`
 
 | Error | Cuándo |
@@ -906,6 +908,10 @@ Aprueba un reparto completo. Se aplica desde el lunes siguiente en la zona del h
 | `422 CAPACITY_SUM_INVALID` | No suma 100, no incluye exactamente a todos los integrantes activos o todos los valores son 0. |
 
 Un reparto aprobado para el próximo periodo y todavía no vigente se reemplaza si se aprueba otro.
+
+Si cambia la composición del hogar, los repartos vigentes o programados que dejan de incluir exactamente a todos los integrantes activos quedan inaplicables. No se ajustan porcentajes ni se aprueba un reparto automáticamente. El historial de aprobaciones se conserva sin modificar y un reparto inaplicable no vuelve a activarse si posteriormente se restaura la composición anterior.
+
+En `CapacityOverview`, `current` y `upcoming` son null cuando el reparto correspondiente es inaplicable; `status` es `configured` solo si existe un reparto vigente aplicable. Mientras no lo haya, `approved_capacity_percent` es null en los perfiles. Un nuevo reparto completo requiere aprobación de un administrador y comienza el lunes siguiente en la zona del hogar, incluso si la capacidad quedó sin configurar durante la semana.
 
 #### `GET /households/{household_id}/capacity/distributions`
 

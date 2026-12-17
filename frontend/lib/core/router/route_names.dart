@@ -18,6 +18,12 @@ abstract final class RouteNames {
   static const householdPreferences = 'household-preferences';
   static const householdTemplates = 'household-templates';
   static const householdJoin = 'household-join';
+  static const householdSettings = 'household-settings';
+  static const householdSwitch = 'household-switch';
+  static const memberProfile = 'member-profile';
+  static const profileEdit = 'profile-edit';
+  static const householdEdit = 'household-edit';
+  static const settingsInvite = 'settings-invite';
   static const home = 'home';
   static const tasks = 'tasks';
   static const load = 'load';
@@ -26,4 +32,6 @@ abstract final class RouteNames {
   static const notifications = 'notifications';
   static const suggestions = 'suggestions';
   static const suggestionDetail = 'suggestion-detail';
+  static const capacity = 'capacity';
+  static const notificationSettings = 'notification-settings';
 }

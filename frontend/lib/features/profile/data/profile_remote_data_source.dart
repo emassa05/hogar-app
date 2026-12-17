@@ -8,10 +8,12 @@ class ProfileRemoteDataSource {
   const ProfileRemoteDataSource(this.dio);
   final Dio dio;
   String _path(String id) => '/households/$id/members/me';
-  Future<MemberProfileDto> profile(String id) async =>
+  Future<MemberProfileDto> profile(String id, {String userId = 'me'}) async =>
       MemberProfileDto.fromJson(
         ApiResponse.object(
-          (await dio.get<Object?>('${_path(id)}/profile')).data,
+          (await dio.get<Object?>(
+            '/households/$id/members/$userId/profile',
+          )).data,
         ),
       );
   Future<MemberProfileDto> update(
@@ -26,6 +28,37 @@ class ProfileRemoteDataSource {
       )).data,
     ),
   );
+  Future<MemberProfileDto> updateNickname(String id, String? nickname) async =>
+      MemberProfileDto.fromJson(
+        ApiResponse.object(
+          (await dio.patch<Object?>(
+            '${_path(id)}/profile',
+            data: {'nickname': nickname},
+          )).data,
+        ),
+      );
+  Future<MemberProfileDto> updateCapacity(String id, int capacity) async {
+    final json = ApiResponse.object(
+      (await dio.patch<Object?>(
+        '${_path(id)}/profile',
+        data: {'proposed_capacity_percent': capacity},
+      )).data,
+    );
+    for (final field in [
+      'proposed_capacity_percent',
+      'approved_capacity_percent',
+    ]) {
+      final value = json[field];
+      if (!json.containsKey(field) ||
+          value != null && (value is! int || value < 0 || value > 100)) {
+        throw const FormatException(
+          'Expected nullable integer capacity percent',
+        );
+      }
+    }
+    return MemberProfileDto.fromJson(json);
+  }
+
   Future<AvailabilityDto> availability(String id, Availability value) async =>
       AvailabilityDto.fromJson(
         ApiResponse.object(
