@@ -17,27 +17,32 @@ from app.modules.load.router import router as load_router
 from app.modules.notifications.router import router as notifications_router
 from app.modules.routines.router import router as routines_router
 from app.modules.statistics.router import router as statistics_router
+from app.modules.suggestions.dependencies import refresh_suggestions_after_change
+from app.modules.suggestions.router import router as suggestions_router
 from app.modules.swaps.router import router as swaps_router
 from app.modules.tasks.router import router as tasks_router
 from app.modules.tasks.router import unplanned_router
 from app.modules.users.router import router as users_router
 
+changes_load = [Depends(refresh_suggestions_after_change)]
+
 api_router = APIRouter(dependencies=[Depends(default_rate_limit)])
 api_router.include_router(health_router)
 api_router.include_router(auth_router)
 api_router.include_router(users_router)
-api_router.include_router(households_router)
+api_router.include_router(households_router, dependencies=changes_load)
 api_router.include_router(invitations_router)
-api_router.include_router(profiles_router)
+api_router.include_router(profiles_router, dependencies=changes_load)
 api_router.include_router(templates_router)
 api_router.include_router(catalog_router)
-api_router.include_router(tasks_router)
+api_router.include_router(tasks_router, dependencies=changes_load)
 api_router.include_router(unplanned_router)
-api_router.include_router(routines_router)
+api_router.include_router(routines_router, dependencies=changes_load)
 api_router.include_router(comments_router)
-api_router.include_router(swaps_router)
+api_router.include_router(swaps_router, dependencies=changes_load)
 api_router.include_router(notifications_router)
-api_router.include_router(capacity_router)
+api_router.include_router(capacity_router, dependencies=changes_load)
 api_router.include_router(load_router)
 api_router.include_router(dashboard_router)
 api_router.include_router(statistics_router)
+api_router.include_router(suggestions_router, dependencies=changes_load)
