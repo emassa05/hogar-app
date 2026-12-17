@@ -87,7 +87,10 @@ abstract final class TaskStrings {
   static const deleteTaskBody = 'Se borra para todo el hogar';
   static const deleteConfirm = 'Eliminar la tarea';
   static const weight = 'Cómo pesa esta tarea';
-  static const history = 'Historial de cumplimiento';
+  static const history = 'Historial';
+  static const historyEmpty = 'Todavía no hay movimientos en esta tarea.';
+  static const historyLoadMore = 'Ver movimientos anteriores';
+  static const historyUnknownActor = 'Automático';
   static String people(int count) => '$count personas';
   static const freeSpot = 'Libre';
   static const saveChanges = 'Guardar cambios';
@@ -149,7 +152,19 @@ abstract final class TaskStrings {
   static String deleteTitle(String title) => '¿Eliminar «$title»?';
   static const deleteBody =
       'Se elimina para todo el hogar. El historial de cumplimiento se conserva.';
-  static String completedBy(String name) => 'Completada por $name';
+  static String eventLabel(TaskEventType type) => switch (type) {
+    TaskEventType.created => 'Creó la tarea',
+    TaskEventType.updated => 'Editó la tarea',
+    TaskEventType.assigned => 'Cambió la asignación',
+    TaskEventType.taken => 'Tomó la tarea',
+    TaskEventType.released => 'Soltó la tarea',
+    TaskEventType.completed => 'Completó la tarea',
+    TaskEventType.swapped => 'Aceptó un intercambio',
+    TaskEventType.handedOver => 'Recibió la tarea cedida',
+    TaskEventType.deleted => 'Eliminó la tarea',
+    TaskEventType.commentModerated => 'Ocultó un comentario',
+    TaskEventType.unknown => 'Actualizó la tarea',
+  };
   static String registeredMinutes(int minutes) =>
       '${duration(minutes)} registrados';
   static String scaleLabel(int value) => switch (value) {
@@ -222,8 +237,6 @@ abstract final class TaskStrings {
 
   static String weekdayLetter(DateTime day) => _weekdayLetters[day.weekday - 1];
   static String weekdayLong(DateTime day) => _weekdayLong[day.weekday - 1];
-  static String historyDate(DateTime day) =>
-      '${_weekdayShort[day.weekday - 1]} ${day.day}';
   static String shortDate(DateTime day) =>
       '${_weekdayShort[day.weekday - 1]} ${day.day} ${_months[day.month - 1]}';
   static String relativeDay(DateTime day, DateTime today) {
@@ -234,6 +247,12 @@ abstract final class TaskStrings {
       -1 => 'Ayer',
       _ => shortDate(day),
     };
+  }
+
+  static String moment(DateTime value, DateTime today) {
+    final hour = value.hour.toString().padLeft(2, '0');
+    final minute = value.minute.toString().padLeft(2, '0');
+    return '${relativeDay(TaskDates.dateOnly(value), today)} $hour:$minute';
   }
 
   static String dueLabel(HouseholdTask task, DateTime today) {

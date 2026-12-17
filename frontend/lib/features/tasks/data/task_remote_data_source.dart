@@ -39,6 +39,19 @@ class TaskRemoteDataSource {
   Future<TaskDto> detail(String householdId, String taskId) async =>
       _task(await dio.get<Object?>('${_tasks(householdId)}/$taskId'));
 
+  Future<TaskEventPageDto> events(
+    String householdId,
+    String taskId, {
+    String? cursor,
+  }) async => TaskEventPageDto.fromJson(
+    ApiResponse.object(
+      (await dio.get<Object?>(
+        '${_tasks(householdId)}/$taskId/events',
+        queryParameters: {if (cursor != null) 'cursor': cursor},
+      )).data,
+    ),
+  );
+
   Future<TaskDto> create(
     String householdId,
     TaskDraft draft,

@@ -82,6 +82,40 @@ Future<HouseholdTask> taskDetail(
 }
 
 @riverpod
+class TaskEventHistory extends _$TaskEventHistory {
+  @override
+  Future<TaskEventFeed> build(String householdId, String taskId) async {
+    _requireSession(ref);
+    final page =
+        (await ref.read(taskRepositoryProvider).events(householdId, taskId))
+            .valueOrThrow;
+    return TaskEventFeed(items: page.items, nextCursor: page.nextCursor);
+  }
+
+  Future<void> loadMore() async {
+    final feed = state.valueOrNull;
+    if (feed == null || feed.loadingMore || feed.nextCursor == null) return;
+    state = AsyncData(feed.copyWith(loadingMore: true, error: null));
+    final result = await ref
+        .read(taskRepositoryProvider)
+        .events(householdId, taskId, cursor: feed.nextCursor);
+    final current = state.valueOrNull;
+    if (current == null || !current.loadingMore) return;
+    state = AsyncData(switch (result) {
+      Success(:final value) => current.copyWith(
+        items: [...current.items, ...value.items],
+        nextCursor: value.nextCursor,
+        loadingMore: false,
+      ),
+      Failure(:final error) => current.copyWith(
+        loadingMore: false,
+        error: error,
+      ),
+    });
+  }
+}
+
+@riverpod
 Future<HouseholdDetail> taskHousehold(Ref ref, String householdId) async {
   _requireSession(ref);
   return (await ref.watch(householdRepositoryProvider).detail(householdId))
@@ -197,7 +231,9 @@ class TaskActions extends _$TaskActions {
     switch (result) {
       case Success<HouseholdTask>(:final value):
         if (taskId != null) {
-          ref.invalidate(taskDetailProvider(householdId, taskId));
+          ref
+            ..invalidate(taskDetailProvider(householdId, taskId))
+            ..invalidate(taskEventHistoryProvider(householdId, taskId));
         }
         state = const TaskActionState();
         return value;

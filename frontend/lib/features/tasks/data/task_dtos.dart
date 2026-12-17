@@ -127,3 +127,42 @@ class TaskPageDto with _$TaskPageDto {
     nextCursor: nextCursor,
   );
 }
+
+@freezed
+class TaskEventDto with _$TaskEventDto {
+  const TaskEventDto._();
+  @JsonSerializable(fieldRename: FieldRename.snake)
+  const factory TaskEventDto({
+    required String id,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown)
+    required TaskEventType type,
+    required TaskPersonDto? actor,
+    required DateTime occurredAt,
+    required Map<String, dynamic> data,
+  }) = _TaskEventDto;
+  factory TaskEventDto.fromJson(Map<String, dynamic> json) =>
+      _$TaskEventDtoFromJson(json);
+  TaskEvent toDomain() => TaskEvent(
+    id: id,
+    type: type,
+    actor: actor?.toDomain(),
+    occurredAt: occurredAt,
+    actualDurationMinutes: data['actual_duration_minutes'] as int?,
+  );
+}
+
+@freezed
+class TaskEventPageDto with _$TaskEventPageDto {
+  const TaskEventPageDto._();
+  @JsonSerializable(fieldRename: FieldRename.snake)
+  const factory TaskEventPageDto({
+    required List<TaskEventDto> items,
+    required String? nextCursor,
+  }) = _TaskEventPageDto;
+  factory TaskEventPageDto.fromJson(Map<String, dynamic> json) =>
+      _$TaskEventPageDtoFromJson(json);
+  TaskEventPage toDomain() => TaskEventPage(
+    items: List.unmodifiable(items.map((value) => value.toDomain())),
+    nextCursor: nextCursor,
+  );
+}
