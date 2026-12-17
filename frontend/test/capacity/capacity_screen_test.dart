@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/core/session/session_controller.dart';
 import 'package:hogar_app/core/widgets/app_buttons.dart';
@@ -333,15 +334,18 @@ void main() {
             matching: find.byType(Slider),
           );
           var hasAccessibleSlider = false;
-          tester.getSemantics(slider).visitChildren((node) {
+          bool visit(SemanticsNode node) {
             final data = node.getSemanticsData();
             if (data.value == '30 %' &&
                 data.increasedValue == '31 %' &&
                 data.decreasedValue == '29 %') {
               hasAccessibleSlider = true;
             }
+            node.visitChildren(visit);
             return true;
-          });
+          }
+
+          visit(tester.getSemantics(slider));
           expect(hasAccessibleSlider, isTrue);
           await tester.drag(
             find.byType(SingleChildScrollView).first,

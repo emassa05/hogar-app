@@ -26,9 +26,13 @@ abstract final class RouteNames {
   static const settingsInvite = 'settings-invite';
   static const home = 'home';
   static const tasks = 'tasks';
+  static const taskCreate = 'task-create';
+  static const taskUnplanned = 'task-unplanned';
+  static const taskDetail = 'task-detail';
+  static const taskEdit = 'task-edit';
+  static const swapDetail = 'swap-detail';
   static const load = 'load';
   static const loadHistory = 'load-history';
-  static const household = 'household';
   static const notifications = 'notifications';
   static const suggestions = 'suggestions';
   static const suggestionDetail = 'suggestion-detail';

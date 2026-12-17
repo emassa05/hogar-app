@@ -11,6 +11,7 @@ import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/avatar_circle.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../capacity/presentation/capacity_strings.dart';
@@ -173,6 +174,7 @@ class HouseholdSettingsScreen extends ConsumerWidget {
       title: HouseholdStrings.household,
       onBack: () => context.goNamed(RouteNames.home),
       busy: flow.busy,
+      bottomBar: const AppTabBar(current: AppTab.household),
       trailing: ownMember == null
           ? null
           : InkWell(

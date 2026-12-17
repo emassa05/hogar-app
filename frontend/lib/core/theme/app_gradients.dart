@@ -32,6 +32,12 @@ abstract final class AppGradients {
     colors: [Color(0xFFFFFFFF), Color(0xFFF6F7FC), Color(0xFFEEECFA)],
     stops: [0.11, 0.44, 0.9],
   );
+  static const brand = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF5B4FE0), Color(0xFF7C3AED)],
+    stops: [0.146, 0.854],
+  );
   static const avatarPreview = RadialGradient(
     colors: [Color(0xFFFFFFFF), Color(0xFFD2F1F7)],
   );

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'auth_scenarios.dart';
 import 'capacity_scenarios.dart';
 import 'household_scenarios.dart';
+import 'household_work_scenarios.dart';
 import 'n6_scenarios.dart';
 import 'support/api_probe.dart';
 import 'support/contract_report.dart';
@@ -53,6 +54,13 @@ void main() {
     'n2 persists households, invitations, profiles, catalog and templates',
     () async {
       await exerciseHouseholds(newClient(), newClient(), report);
+    },
+  );
+
+  test(
+    'tasks feed load, dashboard, statistics, swaps and notifications',
+    () async {
+      await exerciseHouseholdWork(newClient(), newClient());
     },
   );
 

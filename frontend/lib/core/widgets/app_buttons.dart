@@ -15,6 +15,7 @@ class PrimaryButton extends StatelessWidget {
     this.loading = false,
     this.compact = false,
     this.trailingIcon,
+    this.leadingIcon,
     super.key,
   });
   final String label;
@@ -22,6 +23,7 @@ class PrimaryButton extends StatelessWidget {
   final bool loading;
   final bool compact;
   final AppIcons? trailingIcon;
+  final AppIcons? leadingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +44,10 @@ class PrimaryButton extends StatelessWidget {
         loading: loading,
         color: foreground,
         style: compact ? AppTypography.buttonCompact : AppTypography.button,
+        leading: leadingIcon,
         trailing: trailingIcon,
-        iconSize: 20,
-        gap: 10,
+        iconSize: compact ? 18 : 20,
+        gap: compact ? 8 : 10,
       ),
     );
     return SizedBox(width: double.infinity, child: button);
@@ -59,6 +62,7 @@ class SecondaryButton extends StatelessWidget {
     this.pill = false,
     this.expand = true,
     this.leadingIcon,
+    this.danger = false,
     super.key,
   });
   final String label;
@@ -67,6 +71,7 @@ class SecondaryButton extends StatelessWidget {
   final bool pill;
   final bool expand;
   final AppIcons? leadingIcon;
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
@@ -82,15 +87,21 @@ class SecondaryButton extends StatelessWidget {
       radius: pill ? AppRadius.pill : AppRadius.medium,
       color: AppColors.surface,
       border: Border.all(
-        color: pill || !enabled ? AppColors.border : AppColors.borderStrong,
+        color: switch ((enabled, pill, danger)) {
+          (false, _, _) || (_, true, _) => AppColors.border,
+          (_, _, true) => AppColors.borderDanger,
+          _ => AppColors.borderStrong,
+        },
       ),
       shadows: pill && enabled ? AppShadows.outlinedPill : null,
       child: _ButtonContent(
         label: label,
         loading: loading,
-        color: enabled || loading
-            ? AppColors.textPrimary
-            : AppColors.textDisabled,
+        color: switch ((enabled || loading, danger)) {
+          (false, _) => AppColors.textDisabled,
+          (true, true) => AppColors.danger,
+          _ => AppColors.textPrimary,
+        },
         style: AppTypography.buttonCompact,
         leading: leadingIcon,
         iconSize: 18,

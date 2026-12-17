@@ -32,6 +32,7 @@ class AppTextField extends StatefulWidget {
     this.obscureText = false,
     this.enabled = true,
     this.compact = false,
+    this.maxLines = 1,
     this.focusNode,
     this.onSubmitted,
     this.autovalidateMode = AutovalidateMode.onUserInteraction,
@@ -59,6 +60,7 @@ class AppTextField extends StatefulWidget {
   final bool obscureText;
   final bool enabled;
   final bool compact;
+  final int maxLines;
   final FocusNode? focusNode;
   final ValueChanged<String>? onSubmitted;
   final AutovalidateMode autovalidateMode;
@@ -182,7 +184,9 @@ class _AppTextFieldState extends State<AppTextField> {
       onTap: widget.enabled ? _focus.requestFocus : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
-        constraints: BoxConstraints(minHeight: widget.compact ? 48 : 56),
+        constraints: BoxConstraints(
+          minHeight: widget.maxLines > 1 ? 86 : (widget.compact ? 48 : 56),
+        ),
         padding: EdgeInsets.symmetric(horizontal: widget.compact ? 14 : 16),
         decoration: _decoration(error),
         child: Row(
@@ -213,6 +217,8 @@ class _AppTextFieldState extends State<AppTextField> {
                         LengthLimitingTextInputFormatter(widget.maxLength),
                     ],
                     obscureText: widget.obscureText,
+                    minLines: widget.maxLines > 1 ? widget.maxLines : null,
+                    maxLines: widget.maxLines,
                     obscuringCharacter: '•',
                     enableSuggestions: !widget.obscureText,
                     autocorrect: !widget.obscureText,

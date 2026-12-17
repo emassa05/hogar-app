@@ -33,15 +33,21 @@ import '../../features/profile/presentation/screens/profile_edit_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/suggestions/presentation/screens/suggestion_detail_screen.dart';
 import '../../features/suggestions/presentation/screens/suggestions_screen.dart';
+import '../../features/swaps/presentation/screens/swap_request_screen.dart';
+import '../../features/swaps/presentation/swap_strings.dart';
+import '../../features/tasks/presentation/screens/task_detail_screen.dart';
+import '../../features/tasks/presentation/screens/task_form_screen.dart';
+import '../../features/tasks/presentation/screens/tasks_screen.dart';
+import '../../features/tasks/presentation/screens/unplanned_task_screen.dart';
+import '../../features/tasks/presentation/task_strings.dart';
+import '../../features/tasks/presentation/widgets/active_household_scope.dart';
 import '../../features/templates/presentation/screens/templates_screen.dart';
 import '../l10n/app_strings.dart';
 import '../session/session_controller.dart';
 import '../session/session_state.dart';
 import '../validation/validators.dart';
 import '../widgets/app_scaffold.dart';
-import '../widgets/app_tab_bar.dart';
 import '../widgets/step_header.dart';
-import '../widgets/tab_layout.dart';
 import 'route_names.dart';
 
 part 'app_router.g.dart';
@@ -99,9 +105,13 @@ GoRouter appRouter(Ref ref) {
     RouteNames.householdJoin: ('/households/join', AppStrings.chooseHousehold),
     RouteNames.home: ('/home', AppStrings.home),
     RouteNames.tasks: ('/tasks', AppStrings.tasks),
+    RouteNames.taskCreate: ('/tasks/new', TaskStrings.newTask),
+    RouteNames.taskUnplanned: ('/tasks/unplanned', TaskStrings.unplannedTitle),
+    RouteNames.taskDetail: ('/tasks/:taskId', TaskStrings.taskDetail),
+    RouteNames.taskEdit: ('/tasks/:taskId/edit', TaskStrings.editTask),
+    RouteNames.swapDetail: ('/tasks/swaps/:swapId', SwapStrings.title),
     RouteNames.load: ('/load', AppStrings.load),
     RouteNames.loadHistory: ('/load/history', AppStrings.load),
-    RouteNames.household: ('/household', AppStrings.household),
     RouteNames.notifications: ('/notifications', AppStrings.notifications),
     RouteNames.suggestions: ('/load/suggestions', AppStrings.suggestions),
     RouteNames.suggestionDetail: (
@@ -222,12 +232,37 @@ GoRouter appRouter(Ref ref) {
                 householdId: state.pathParameters['householdId']!,
               ),
               RouteNames.home => const DashboardScreen(),
-              RouteNames.tasks => const TabPlaceholder(tab: AppTab.tasks),
+              RouteNames.tasks => ActiveHouseholdScope(
+                builder: (householdId) => TasksScreen(householdId: householdId),
+              ),
+              RouteNames.taskCreate => ActiveHouseholdScope(
+                builder: (householdId) =>
+                    TaskFormScreen(householdId: householdId),
+              ),
+              RouteNames.taskUnplanned => ActiveHouseholdScope(
+                builder: (householdId) =>
+                    UnplannedTaskScreen(householdId: householdId),
+              ),
+              RouteNames.taskDetail => ActiveHouseholdScope(
+                builder: (householdId) => TaskDetailScreen(
+                  householdId: householdId,
+                  taskId: state.pathParameters['taskId']!,
+                ),
+              ),
+              RouteNames.swapDetail => ActiveHouseholdScope(
+                builder: (householdId) => SwapRequestScreen(
+                  householdId: householdId,
+                  swapId: state.pathParameters['swapId']!,
+                ),
+              ),
+              RouteNames.taskEdit => ActiveHouseholdScope(
+                builder: (householdId) => TaskFormScreen(
+                  householdId: householdId,
+                  taskId: state.pathParameters['taskId']!,
+                ),
+              ),
               RouteNames.load => const LoadScreen(),
               RouteNames.loadHistory => const LoadHistoryScreen(),
-              RouteNames.household => const TabPlaceholder(
-                tab: AppTab.household,
-              ),
               RouteNames.notifications => const NotificationCenterScreen(),
               RouteNames.suggestions => const SuggestionsScreen(),
               RouteNames.suggestionDetail => SuggestionDetailScreen(
