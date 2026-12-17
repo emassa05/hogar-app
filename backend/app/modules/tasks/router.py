@@ -18,6 +18,7 @@ from app.modules.tasks.schemas import (
     AssignParticipationRequest,
     CompleteParticipationRequest,
     CreateTaskRequest,
+    CreateUnplannedTaskRequest,
     TaskEventResponse,
     TaskResponse,
     UpdateTaskRequest,
@@ -25,6 +26,9 @@ from app.modules.tasks.schemas import (
 from app.modules.tasks.task_service import TaskService
 
 router = APIRouter(prefix="/households/{household_id}/tasks", tags=["Tareas"])
+unplanned_router = APIRouter(
+    prefix="/households/{household_id}/unplanned-tasks", tags=["Imprevistos"]
+)
 
 StatusQuery = Annotated[
     str | None, Query(max_length=64, description="Uno o varios separados por coma.")
@@ -253,3 +257,21 @@ async def list_task_events(
         context, task_id, parse_event_cursor(cursor), limit
     )
     return CursorPage[TaskEventResponse](items=items, next_cursor=encode_event_cursor(next_cursor))
+
+
+@unplanned_router.post("", status_code=HTTPStatus.CREATED)
+async def create_unplanned_task(
+    payload: CreateUnplannedTaskRequest,
+    idempotency_key: IdempotencyKeyHeader,
+    context: HouseholdAccess,
+    session: SessionDependency,
+) -> TaskResponse:
+    return await run_idempotent(
+        session,
+        user_id=context.user.id,
+        scope=f"households.{context.household.id}.unplanned_tasks.create",
+        key=idempotency_key,
+        request_payload=payload.model_dump(mode="json"),
+        response_model=TaskResponse,
+        operation=lambda: TaskService(session).create_unplanned(context, payload),
+    )

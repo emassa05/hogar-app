@@ -11,6 +11,7 @@ from app.modules.households.router import (
     templates_router,
 )
 from app.modules.tasks.router import router as tasks_router
+from app.modules.tasks.router import unplanned_router
 from app.modules.users.router import router as users_router
 
 api_router = APIRouter(dependencies=[Depends(default_rate_limit)])
@@ -23,3 +24,4 @@ api_router.include_router(profiles_router)
 api_router.include_router(templates_router)
 api_router.include_router(catalog_router)
 api_router.include_router(tasks_router)
+api_router.include_router(unplanned_router)

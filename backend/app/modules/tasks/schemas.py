@@ -115,6 +115,25 @@ class UpdateTaskRequest(ApiModel):
         return self.model_dump(exclude_unset=True, exclude={"version"})
 
 
+class CreateUnplannedTaskRequest(ApiModel):
+    title: TaskTitle
+    category_key: CatalogKey
+    activity_key: CatalogKey | None = None
+    performed_on: date
+    actual_duration_minutes: DurationMinutes
+    effort: Scale1To5
+    mental_load: Scale1To5
+    priority: Priority = Priority.MEDIUM
+    confirm_despite_similar: bool = False
+
+
+class SimilarTaskResponse(ApiModel):
+    task_id: uuid.UUID
+    title: str
+    date: date
+    assignees: list[UserReference]
+
+
 class AssignParticipationRequest(ApiModel):
     user_id: uuid.UUID | None
 
