@@ -126,6 +126,7 @@ class SuggestionController extends _$SuggestionController {
           ref.invalidate(householdLoadProvider);
           ref.invalidate(dashboardProvider);
         }
+        if (!value.isOpen) ref.invalidateSelf();
         return true;
       case Failure(:final error):
         state = AsyncData(current.copyWith(busyId: null, error: error));

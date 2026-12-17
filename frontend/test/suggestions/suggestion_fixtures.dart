@@ -72,19 +72,35 @@ HttpResponder suggestionResponder({
   Map<String, dynamic>? load,
   Map<String, dynamic> Function(RequestOptions request)? onPost,
   List<RequestOptions>? posts,
-}) => (request) async {
-  final path = request.uri.path;
-  if (request.method == 'POST') {
-    posts?.add(request);
-    return jsonResponse(onPost!(request));
-  }
-  if (path.endsWith('/suggestions')) return jsonResponse(page);
-  if (path.endsWith('/dashboard')) {
-    return jsonResponse(dashboardJson(role: role));
-  }
-  if (path.endsWith('/load')) return jsonResponse(load ?? loadJson());
-  return jsonResponse(notificationPageJson([]));
-};
+}) {
+  final resolved = <Object?>{};
+  return (request) async {
+    final path = request.uri.path;
+    if (request.method == 'POST') {
+      posts?.add(request);
+      final answered = onPost!(request);
+      if (!(answered['status'] as String).startsWith('pending')) {
+        resolved.add(answered['id']);
+      }
+      return jsonResponse(answered);
+    }
+    if (path.endsWith('/suggestions')) {
+      final items = page['items'] as List<Map<String, dynamic>>;
+      return jsonResponse({
+        ...page,
+        'items': [
+          for (final item in items)
+            if (!resolved.contains(item['id'])) item,
+        ],
+      });
+    }
+    if (path.endsWith('/dashboard')) {
+      return jsonResponse(dashboardJson(role: role));
+    }
+    if (path.endsWith('/load')) return jsonResponse(load ?? loadJson());
+    return jsonResponse(notificationPageJson([]));
+  };
+}
 
 Map<String, dynamic> bodyOf(RequestOptions request) => request.data is String
     ? jsonDecode(request.data as String) as Map<String, dynamic>
