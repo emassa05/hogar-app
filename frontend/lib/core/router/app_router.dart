@@ -22,6 +22,7 @@ import '../../features/households/presentation/screens/household_invite_screen.d
 import '../../features/households/presentation/screens/household_join_screen.dart';
 import '../../features/households/presentation/screens/household_settings_screen.dart';
 import '../../features/households/presentation/screens/household_switch_screen.dart';
+import '../../features/load/presentation/screens/load_breakdown_screen.dart';
 import '../../features/load/presentation/screens/load_history_screen.dart';
 import '../../features/load/presentation/screens/load_screen.dart';
 import '../../features/notifications/presentation/screens/notification_center_screen.dart';
@@ -112,6 +113,7 @@ GoRouter appRouter(Ref ref) {
     RouteNames.swapDetail: ('/tasks/swaps/:swapId', SwapStrings.title),
     RouteNames.load: ('/load', AppStrings.load),
     RouteNames.loadHistory: ('/load/history', AppStrings.load),
+    RouteNames.loadBreakdown: ('/load/members/:userId', AppStrings.load),
     RouteNames.notifications: ('/notifications', AppStrings.notifications),
     RouteNames.suggestions: ('/load/suggestions', AppStrings.suggestions),
     RouteNames.suggestionDetail: (
@@ -263,6 +265,9 @@ GoRouter appRouter(Ref ref) {
               ),
               RouteNames.load => const LoadScreen(),
               RouteNames.loadHistory => const LoadHistoryScreen(),
+              RouteNames.loadBreakdown => LoadBreakdownScreen(
+                userId: state.pathParameters['userId']!,
+              ),
               RouteNames.notifications => const NotificationCenterScreen(),
               RouteNames.suggestions => const SuggestionsScreen(),
               RouteNames.suggestionDetail => SuggestionDetailScreen(

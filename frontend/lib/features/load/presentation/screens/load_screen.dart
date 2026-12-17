@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
@@ -94,6 +95,9 @@ class _LoadContent extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final suggestions =
         ref.watch(suggestionControllerProvider).valueOrNull?.items ?? const [];
+    final myUserId = ref.watch(
+      sessionControllerProvider.select((value) => value.user?.id),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -101,12 +105,25 @@ class _LoadContent extends ConsumerWidget {
           distribution: distribution,
           footer: Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: TextLinkButton(
-                label: LoadStrings.seeHistory,
-                onPressed: () => context.pushNamed(RouteNames.loadHistory),
-              ),
+            child: Wrap(
+              spacing: 16,
+              children: [
+                TextLinkButton(
+                  label: LoadStrings.seeHistory,
+                  onPressed: () => context.pushNamed(RouteNames.loadHistory),
+                ),
+                if (myUserId != null &&
+                    distribution.members.any(
+                      (member) => member.member.userId == myUserId,
+                    ))
+                  TextLinkButton(
+                    label: LoadStrings.howItWorks,
+                    onPressed: () => context.pushNamed(
+                      RouteNames.loadBreakdown,
+                      pathParameters: {'userId': myUserId},
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -131,6 +148,10 @@ class _LoadContent extends ConsumerWidget {
             child: MemberLoadCard(
               member: member,
               share: distribution.plannedShareOf(member),
+              onTap: () => context.pushNamed(
+                RouteNames.loadBreakdown,
+                pathParameters: {'userId': member.member.userId},
+              ),
             ),
           ),
       ],

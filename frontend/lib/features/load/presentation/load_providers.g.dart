@@ -156,6 +156,123 @@ final selectedLoadProvider =
 
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 typedef SelectedLoadRef = AutoDisposeFutureProviderRef<LoadDistribution?>;
+String _$memberLoadBreakdownHash() =>
+    r'6055a6c2115f7cb91e035dedf838ceb598c61e50';
+
+@ProviderFor(memberLoadBreakdown)
+const memberLoadBreakdownProvider = MemberLoadBreakdownFamily();
+
+class MemberLoadBreakdownFamily
+    extends Family<AsyncValue<MemberLoadBreakdown?>> {
+  const MemberLoadBreakdownFamily();
+
+  MemberLoadBreakdownProvider call(String userId) {
+    return MemberLoadBreakdownProvider(userId);
+  }
+
+  @override
+  MemberLoadBreakdownProvider getProviderOverride(
+    covariant MemberLoadBreakdownProvider provider,
+  ) {
+    return call(provider.userId);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'memberLoadBreakdownProvider';
+}
+
+class MemberLoadBreakdownProvider
+    extends AutoDisposeFutureProvider<MemberLoadBreakdown?> {
+  MemberLoadBreakdownProvider(String userId)
+    : this._internal(
+        (ref) => memberLoadBreakdown(ref as MemberLoadBreakdownRef, userId),
+        from: memberLoadBreakdownProvider,
+        name: r'memberLoadBreakdownProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$memberLoadBreakdownHash,
+        dependencies: MemberLoadBreakdownFamily._dependencies,
+        allTransitiveDependencies:
+            MemberLoadBreakdownFamily._allTransitiveDependencies,
+        userId: userId,
+      );
+
+  MemberLoadBreakdownProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.userId,
+  }) : super.internal();
+
+  final String userId;
+
+  @override
+  Override overrideWith(
+    FutureOr<MemberLoadBreakdown?> Function(MemberLoadBreakdownRef provider)
+    create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: MemberLoadBreakdownProvider._internal(
+        (ref) => create(ref as MemberLoadBreakdownRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        userId: userId,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<MemberLoadBreakdown?> createElement() {
+    return _MemberLoadBreakdownProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MemberLoadBreakdownProvider && other.userId == userId;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, userId.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+mixin MemberLoadBreakdownRef
+    on AutoDisposeFutureProviderRef<MemberLoadBreakdown?> {
+  String get userId;
+}
+
+class _MemberLoadBreakdownProviderElement
+    extends AutoDisposeFutureProviderElement<MemberLoadBreakdown?>
+    with MemberLoadBreakdownRef {
+  _MemberLoadBreakdownProviderElement(super.provider);
+
+  @override
+  String get userId => (origin as MemberLoadBreakdownProvider).userId;
+}
+
 String _$currentWeekLoadHash() => r'0f99c6bbaf80b0d975bb997d6fa2618194fe82dc';
 
 @ProviderFor(currentWeekLoad)

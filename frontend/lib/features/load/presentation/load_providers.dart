@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/result/result_value.dart';
 import '../../../core/session/session_controller.dart';
 import '../data/load_repository_impl.dart';
+import '../domain/load_breakdown.dart';
 import '../domain/load_distribution.dart';
 import '../domain/load_statistics.dart';
 part 'load_providers.g.dart';
@@ -57,6 +58,24 @@ Future<LoadDistribution?> householdLoad(
 Future<LoadDistribution?> selectedLoad(Ref ref) {
   final query = ref.watch(loadSelectionProvider);
   return ref.watch(householdLoadProvider(query.period, query.date).future);
+}
+
+@riverpod
+Future<MemberLoadBreakdown?> memberLoadBreakdown(Ref ref, String userId) async {
+  final householdId = ref.watch(
+    sessionControllerProvider.select((value) => value.user?.activeHouseholdId),
+  );
+  if (householdId == null) return null;
+  final query = ref.watch(loadSelectionProvider);
+  return (await ref
+          .read(loadRepositoryProvider)
+          .memberBreakdown(
+            householdId,
+            userId,
+            period: query.period,
+            date: query.date,
+          ))
+      .valueOrThrow;
 }
 
 @riverpod

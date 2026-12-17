@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/result/result.dart';
+import '../domain/load_breakdown.dart';
 import '../domain/load_distribution.dart';
 import '../domain/load_repository.dart';
 import '../domain/load_statistics.dart';
@@ -19,6 +20,21 @@ class LoadRepositoryImpl implements LoadRepository {
   }) => capture(
     () async => (await remote.distribution(
       householdId,
+      period: period,
+      date: date,
+    )).toDomain(),
+  );
+
+  @override
+  Future<Result<MemberLoadBreakdown>> memberBreakdown(
+    String householdId,
+    String userId, {
+    required LoadPeriod period,
+    required DateTime date,
+  }) => capture(
+    () async => (await remote.memberBreakdown(
+      householdId,
+      userId,
       period: period,
       date: date,
     )).toDomain(),

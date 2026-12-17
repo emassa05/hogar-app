@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import '../../../core/network/api_response.dart';
 import '../domain/load_distribution.dart';
+import 'load_breakdown_dtos.dart';
 import 'load_distribution_dtos.dart';
 import 'load_statistics_dtos.dart';
 
@@ -22,6 +23,24 @@ class LoadRemoteDataSource {
       (await dio.get<Object?>(
         '/households/$householdId/load',
         queryParameters: {'period': period.name, 'date': localDate(date)},
+      )).data,
+    ),
+  );
+
+  Future<MemberLoadBreakdownDto> memberBreakdown(
+    String householdId,
+    String userId, {
+    required LoadPeriod period,
+    required DateTime date,
+  }) async => MemberLoadBreakdownDto.fromJson(
+    ApiResponse.object(
+      (await dio.get<Object?>(
+        '/households/$householdId/load/members/$userId',
+        queryParameters: {
+          'period': period.name,
+          'date': localDate(date),
+          'kind': 'planned',
+        },
       )).data,
     ),
   );
