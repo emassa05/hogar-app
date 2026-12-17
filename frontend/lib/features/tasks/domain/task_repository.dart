@@ -139,6 +139,11 @@ abstract interface class TaskRepository {
     int limit,
   });
   Future<Result<HouseholdTask>> detail(String householdId, String taskId);
+  Future<Result<TaskEventPage>> events(
+    String householdId,
+    String taskId, {
+    String? cursor,
+  });
   Future<Result<HouseholdTask>> create(
     String householdId,
     TaskDraft draft,

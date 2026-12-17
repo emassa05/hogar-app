@@ -10,6 +10,21 @@ enum TaskPriority { low, medium, high }
 
 enum TaskOrigin { manual, routine, template, unplanned }
 
+@JsonEnum(fieldRename: FieldRename.snake)
+enum TaskEventType {
+  created,
+  updated,
+  assigned,
+  taken,
+  released,
+  completed,
+  swapped,
+  handedOver,
+  deleted,
+  commentModerated,
+  unknown,
+}
+
 @freezed
 class TaskPerson with _$TaskPerson {
   const factory TaskPerson({
@@ -94,4 +109,23 @@ class TaskPage with _$TaskPage {
     required List<HouseholdTask> items,
     required String? nextCursor,
   }) = _TaskPage;
+}
+
+@freezed
+class TaskEvent with _$TaskEvent {
+  const factory TaskEvent({
+    required String id,
+    required TaskEventType type,
+    required TaskPerson? actor,
+    required DateTime occurredAt,
+    required int? actualDurationMinutes,
+  }) = _TaskEvent;
+}
+
+@freezed
+class TaskEventPage with _$TaskEventPage {
+  const factory TaskEventPage({
+    required List<TaskEvent> items,
+    required String? nextCursor,
+  }) = _TaskEventPage;
 }

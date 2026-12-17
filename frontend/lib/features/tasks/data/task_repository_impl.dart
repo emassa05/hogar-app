@@ -33,6 +33,16 @@ class TaskRepositoryImpl implements TaskRepository {
       );
 
   @override
+  Future<Result<TaskEventPage>> events(
+    String householdId,
+    String taskId, {
+    String? cursor,
+  }) => capture(
+    () async =>
+        (await remote.events(householdId, taskId, cursor: cursor)).toDomain(),
+  );
+
+  @override
   Future<Result<HouseholdTask>> create(
     String householdId,
     TaskDraft draft,

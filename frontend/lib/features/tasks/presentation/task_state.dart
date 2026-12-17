@@ -55,3 +55,13 @@ class TaskActionState with _$TaskActionState {
     AppException? error,
   }) = _TaskActionState;
 }
+
+@freezed
+class TaskEventFeed with _$TaskEventFeed {
+  const factory TaskEventFeed({
+    required List<TaskEvent> items,
+    required String? nextCursor,
+    @Default(false) bool loadingMore,
+    AppException? error,
+  }) = _TaskEventFeed;
+}

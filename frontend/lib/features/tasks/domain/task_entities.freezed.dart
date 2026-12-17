@@ -1121,3 +1121,345 @@ abstract class _TaskPage implements TaskPage {
   _$$TaskPageImplCopyWith<_$TaskPageImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+mixin _$TaskEvent {
+  String get id => throw _privateConstructorUsedError;
+  TaskEventType get type => throw _privateConstructorUsedError;
+  TaskPerson? get actor => throw _privateConstructorUsedError;
+  DateTime get occurredAt => throw _privateConstructorUsedError;
+  int? get actualDurationMinutes => throw _privateConstructorUsedError;
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TaskEventCopyWith<TaskEvent> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+abstract class $TaskEventCopyWith<$Res> {
+  factory $TaskEventCopyWith(TaskEvent value, $Res Function(TaskEvent) then) =
+      _$TaskEventCopyWithImpl<$Res, TaskEvent>;
+  @useResult
+  $Res call({
+    String id,
+    TaskEventType type,
+    TaskPerson? actor,
+    DateTime occurredAt,
+    int? actualDurationMinutes,
+  });
+
+  $TaskPersonCopyWith<$Res>? get actor;
+}
+
+class _$TaskEventCopyWithImpl<$Res, $Val extends TaskEvent>
+    implements $TaskEventCopyWith<$Res> {
+  _$TaskEventCopyWithImpl(this._value, this._then);
+
+  final $Val _value;
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? type = null,
+    Object? actor = freezed,
+    Object? occurredAt = null,
+    Object? actualDurationMinutes = freezed,
+  }) {
+    return _then(
+      _value.copyWith(
+            id: null == id ? _value.id : id as String,
+            type: null == type ? _value.type : type as TaskEventType,
+            actor: freezed == actor ? _value.actor : actor as TaskPerson?,
+            occurredAt: null == occurredAt
+                ? _value.occurredAt
+                : occurredAt as DateTime,
+            actualDurationMinutes: freezed == actualDurationMinutes
+                ? _value.actualDurationMinutes
+                : actualDurationMinutes as int?,
+          )
+          as $Val,
+    );
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $TaskPersonCopyWith<$Res>? get actor {
+    if (_value.actor == null) {
+      return null;
+    }
+
+    return $TaskPersonCopyWith<$Res>(_value.actor!, (value) {
+      return _then(_value.copyWith(actor: value) as $Val);
+    });
+  }
+}
+
+abstract class _$$TaskEventImplCopyWith<$Res>
+    implements $TaskEventCopyWith<$Res> {
+  factory _$$TaskEventImplCopyWith(
+    _$TaskEventImpl value,
+    $Res Function(_$TaskEventImpl) then,
+  ) = __$$TaskEventImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    String id,
+    TaskEventType type,
+    TaskPerson? actor,
+    DateTime occurredAt,
+    int? actualDurationMinutes,
+  });
+
+  @override
+  $TaskPersonCopyWith<$Res>? get actor;
+}
+
+class __$$TaskEventImplCopyWithImpl<$Res>
+    extends _$TaskEventCopyWithImpl<$Res, _$TaskEventImpl>
+    implements _$$TaskEventImplCopyWith<$Res> {
+  __$$TaskEventImplCopyWithImpl(
+    _$TaskEventImpl _value,
+    $Res Function(_$TaskEventImpl) _then,
+  ) : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? type = null,
+    Object? actor = freezed,
+    Object? occurredAt = null,
+    Object? actualDurationMinutes = freezed,
+  }) {
+    return _then(
+      _$TaskEventImpl(
+        id: null == id ? _value.id : id as String,
+        type: null == type ? _value.type : type as TaskEventType,
+        actor: freezed == actor ? _value.actor : actor as TaskPerson?,
+        occurredAt: null == occurredAt
+            ? _value.occurredAt
+            : occurredAt as DateTime,
+        actualDurationMinutes: freezed == actualDurationMinutes
+            ? _value.actualDurationMinutes
+            : actualDurationMinutes as int?,
+      ),
+    );
+  }
+}
+
+class _$TaskEventImpl implements _TaskEvent {
+  const _$TaskEventImpl({
+    required this.id,
+    required this.type,
+    required this.actor,
+    required this.occurredAt,
+    required this.actualDurationMinutes,
+  });
+
+  @override
+  final String id;
+  @override
+  final TaskEventType type;
+  @override
+  final TaskPerson? actor;
+  @override
+  final DateTime occurredAt;
+  @override
+  final int? actualDurationMinutes;
+
+  @override
+  String toString() {
+    return 'TaskEvent(id: $id, type: $type, actor: $actor, occurredAt: $occurredAt, actualDurationMinutes: $actualDurationMinutes)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TaskEventImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.type, type) || other.type == type) &&
+            (identical(other.actor, actor) || other.actor == actor) &&
+            (identical(other.occurredAt, occurredAt) ||
+                other.occurredAt == occurredAt) &&
+            (identical(other.actualDurationMinutes, actualDurationMinutes) ||
+                other.actualDurationMinutes == actualDurationMinutes));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    type,
+    actor,
+    occurredAt,
+    actualDurationMinutes,
+  );
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TaskEventImplCopyWith<_$TaskEventImpl> get copyWith =>
+      __$$TaskEventImplCopyWithImpl<_$TaskEventImpl>(this, _$identity);
+}
+
+abstract class _TaskEvent implements TaskEvent {
+  const factory _TaskEvent({
+    required final String id,
+    required final TaskEventType type,
+    required final TaskPerson? actor,
+    required final DateTime occurredAt,
+    required final int? actualDurationMinutes,
+  }) = _$TaskEventImpl;
+
+  @override
+  String get id;
+  @override
+  TaskEventType get type;
+  @override
+  TaskPerson? get actor;
+  @override
+  DateTime get occurredAt;
+  @override
+  int? get actualDurationMinutes;
+
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TaskEventImplCopyWith<_$TaskEventImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+mixin _$TaskEventPage {
+  List<TaskEvent> get items => throw _privateConstructorUsedError;
+  String? get nextCursor => throw _privateConstructorUsedError;
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TaskEventPageCopyWith<TaskEventPage> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+abstract class $TaskEventPageCopyWith<$Res> {
+  factory $TaskEventPageCopyWith(
+    TaskEventPage value,
+    $Res Function(TaskEventPage) then,
+  ) = _$TaskEventPageCopyWithImpl<$Res, TaskEventPage>;
+  @useResult
+  $Res call({List<TaskEvent> items, String? nextCursor});
+}
+
+class _$TaskEventPageCopyWithImpl<$Res, $Val extends TaskEventPage>
+    implements $TaskEventPageCopyWith<$Res> {
+  _$TaskEventPageCopyWithImpl(this._value, this._then);
+
+  final $Val _value;
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({Object? items = null, Object? nextCursor = freezed}) {
+    return _then(
+      _value.copyWith(
+            items: null == items ? _value.items : items as List<TaskEvent>,
+            nextCursor: freezed == nextCursor
+                ? _value.nextCursor
+                : nextCursor as String?,
+          )
+          as $Val,
+    );
+  }
+}
+
+abstract class _$$TaskEventPageImplCopyWith<$Res>
+    implements $TaskEventPageCopyWith<$Res> {
+  factory _$$TaskEventPageImplCopyWith(
+    _$TaskEventPageImpl value,
+    $Res Function(_$TaskEventPageImpl) then,
+  ) = __$$TaskEventPageImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({List<TaskEvent> items, String? nextCursor});
+}
+
+class __$$TaskEventPageImplCopyWithImpl<$Res>
+    extends _$TaskEventPageCopyWithImpl<$Res, _$TaskEventPageImpl>
+    implements _$$TaskEventPageImplCopyWith<$Res> {
+  __$$TaskEventPageImplCopyWithImpl(
+    _$TaskEventPageImpl _value,
+    $Res Function(_$TaskEventPageImpl) _then,
+  ) : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({Object? items = null, Object? nextCursor = freezed}) {
+    return _then(
+      _$TaskEventPageImpl(
+        items: null == items ? _value._items : items as List<TaskEvent>,
+        nextCursor: freezed == nextCursor
+            ? _value.nextCursor
+            : nextCursor as String?,
+      ),
+    );
+  }
+}
+
+class _$TaskEventPageImpl implements _TaskEventPage {
+  const _$TaskEventPageImpl({
+    required final List<TaskEvent> items,
+    required this.nextCursor,
+  }) : _items = items;
+
+  final List<TaskEvent> _items;
+  @override
+  List<TaskEvent> get items {
+    if (_items is EqualUnmodifiableListView) return _items;
+    return EqualUnmodifiableListView(_items);
+  }
+
+  @override
+  final String? nextCursor;
+
+  @override
+  String toString() {
+    return 'TaskEventPage(items: $items, nextCursor: $nextCursor)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TaskEventPageImpl &&
+            const DeepCollectionEquality().equals(other._items, _items) &&
+            (identical(other.nextCursor, nextCursor) ||
+                other.nextCursor == nextCursor));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    const DeepCollectionEquality().hash(_items),
+    nextCursor,
+  );
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TaskEventPageImplCopyWith<_$TaskEventPageImpl> get copyWith =>
+      __$$TaskEventPageImplCopyWithImpl<_$TaskEventPageImpl>(this, _$identity);
+}
+
+abstract class _TaskEventPage implements TaskEventPage {
+  const factory _TaskEventPage({
+    required final List<TaskEvent> items,
+    required final String? nextCursor,
+  }) = _$TaskEventPageImpl;
+
+  @override
+  List<TaskEvent> get items;
+  @override
+  String? get nextCursor;
+
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TaskEventPageImplCopyWith<_$TaskEventPageImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
