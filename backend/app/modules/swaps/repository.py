@@ -1,9 +1,9 @@
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import and_, literal, or_, select, tuple_, update
+from sqlalchemy import Row, and_, literal, or_, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -119,10 +119,10 @@ async def cancel_pending_swaps(
     *,
     participation_ids: Iterable[uuid.UUID] = (),
     task_ids: Iterable[uuid.UUID] = (),
-) -> None:
+) -> Sequence[Row[uuid.UUID, uuid.UUID]]:
     participations = list(participation_ids)
     tasks = list(task_ids)
-    await session.execute(
+    cancelled = await session.execute(
         update(SwapRequest)
         .where(
             SwapRequest.status == SwapStatus.PENDING,
@@ -134,4 +134,6 @@ async def cancel_pending_swaps(
             ),
         )
         .values(status=SwapStatus.CANCELLED, cancellation_reason=reason, resolved_at=now)
+        .returning(SwapRequest.id, SwapRequest.requester_id)
     )
+    return cancelled.all()
