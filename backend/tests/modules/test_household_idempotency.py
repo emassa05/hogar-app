@@ -10,6 +10,7 @@ from app.common.clock import utc_now
 from app.common.database import get_database
 from app.common.idempotency import IdempotencyRecord
 from app.modules.households.models import Household, Invitation, Membership, TemplateApplication
+from app.modules.routines.models import Routine
 from tests.factories import RegisteredUser, create_household, idempotency_headers
 
 
@@ -67,6 +68,7 @@ async def test_concurrent_template_application_with_same_key_replays(
     assert responses[0].json() == responses[1].json()
     async with get_database().session_factory() as session:
         assert await session.scalar(select(func.count()).select_from(TemplateApplication)) == 1
+        assert await session.scalar(select(func.count()).select_from(Routine)) == 6
 
 
 async def test_creation_rolls_back_if_idempotency_record_cannot_be_saved(
