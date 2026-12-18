@@ -177,6 +177,7 @@ class _HouseholdInviteScreenState extends ConsumerState<HouseholdInviteScreen> {
                   MemberTile(
                     member: member,
                     index: index,
+                    showCharacter: true,
                     onAction: admin && !member.isMe && !state.busy
                         ? (action) => unawaited(_act(member, action))
                         : null,
