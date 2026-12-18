@@ -174,6 +174,8 @@ abstract final class HouseholdStrings {
       'sugiere cambios. Déjalo vacío para no recibir sugerencias.';
   static const imbalanceThresholdHint = 'Sin sugerencias';
   static const imbalanceThresholdRange = 'Escribe un número entre 1 y 100.';
+  static String weeklyShare(int percent) =>
+      'Tu carga aquí esta semana: $percent%';
   static const settings = 'Ajustes';
   static const done = 'Volver al hogar';
   static const historyPreserved =

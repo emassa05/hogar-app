@@ -11,6 +11,7 @@ import 'package:hogar_app/core/theme/app_colors.dart';
 import 'package:hogar_app/core/theme/app_theme.dart';
 import 'package:hogar_app/core/widgets/app_buttons.dart';
 import 'package:hogar_app/core/widgets/app_card.dart';
+import 'package:hogar_app/core/widgets/app_tab_bar.dart';
 import 'package:hogar_app/core/widgets/avatar_circle.dart';
 import 'package:hogar_app/core/widgets/error_banner.dart';
 import 'package:hogar_app/core/widgets/section_label.dart';
@@ -22,6 +23,7 @@ import 'package:hogar_app/features/households/presentation/widgets/household_set
 import 'package:hogar_app/features/households/presentation/widgets/member_tile.dart';
 import 'package:hogar_app/features/notifications/presentation/notification_strings.dart';
 
+import '../load/load_fixtures.dart';
 import '../support/fake_http_adapter.dart';
 import '../support/n2_fixtures.dart';
 import '../support/n2_harness.dart';
@@ -67,6 +69,19 @@ Future<N2Screen> pumpRouter(
 }
 
 Future<ResponseBody> householdResponse(RequestOptions request) async {
+  if (request.path.endsWith('/load')) {
+    return jsonResponse(
+      loadJson(
+        members: [
+          memberLoadJson(
+            id: 'user-1',
+            name: 'Marta',
+            share: request.path.contains('household-1') ? 40 : 60,
+          ),
+        ],
+      ),
+    );
+  }
   if (request.path == '/households') {
     return jsonResponse([
       summaryJson(),
@@ -120,6 +135,13 @@ void main() {
       expect(find.text('Casa Los Robles'), findsOneWidget);
       await tapText(tester, HouseholdStrings.myHouseholds);
       expect(screen.location, '/households/switch');
+      expect(
+        tester.widget<AppTabBar>(find.byType(AppTabBar)).current,
+        AppTab.household,
+      );
+      expect(find.byType(AvatarCircle), findsNWidgets(2));
+      expect(find.text(HouseholdStrings.weeklyShare(40)), findsOneWidget);
+      expect(find.text(HouseholdStrings.weeklyShare(60)), findsOneWidget);
       expect(find.text('Perteneces a 2 hogares'), findsOneWidget);
       expect(find.text(HouseholdStrings.profileLocal), findsOneWidget);
       final activeCard = find.ancestor(
@@ -349,6 +371,7 @@ void main() {
       expect(find.byType(ErrorBanner), findsOneWidget);
       await tapText(tester, HouseholdStrings.retry);
       expect(find.text(HouseholdStrings.noHouseholds), findsOneWidget);
+      expect(find.byType(AvatarCircle), findsNothing);
       expect(find.text('Perteneces a 0 hogares'), findsOneWidget);
       expect(screen.location, '/households/switch');
     },

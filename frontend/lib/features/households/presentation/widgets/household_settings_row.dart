@@ -11,6 +11,7 @@ class HouseholdSettingsRow extends StatelessWidget {
     required this.icon,
     this.description,
     this.supportingText,
+    this.details,
     this.onPressed,
     super.key,
   });
@@ -18,6 +19,7 @@ class HouseholdSettingsRow extends StatelessWidget {
   final AppIcons icon;
   final String? description;
   final String? supportingText;
+  final Widget? details;
   final VoidCallback? onPressed;
 
   @override
@@ -49,6 +51,7 @@ class HouseholdSettingsRow extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(description!, style: AppTypography.bodySmall),
                       ],
+                      ?details,
                       if (supportingText != null) ...[
                         const SizedBox(height: 4),
                         Text(supportingText!, style: AppTypography.caption),
