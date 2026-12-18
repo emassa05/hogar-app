@@ -247,7 +247,9 @@ void main() {
         ),
         isTrue,
       );
-      await tapText(tester, HouseholdStrings.done);
+      expect(find.text('Volver al hogar'), findsNothing);
+      await tester.tap(find.byTooltip('Volver'));
+      await settle(tester);
       expect(screen.location, '/households/settings');
       expect(
         screen.harness.adapter.requests.any(

@@ -177,11 +177,10 @@ abstract final class HouseholdStrings {
   static String weeklyShare(int percent) =>
       'Tu carga aquí esta semana: $percent%';
   static const settings = 'Ajustes';
-  static const done = 'Volver al hogar';
   static const historyPreserved =
       'Sus tareas pendientes quedarán libres y su historial se conserva como antiguo integrante.';
   static const invitationRevocation =
-      'El código caduca en 7 días. Regenerarlo invalida el código anterior.';
+      'Al regenerar el código, el anterior deja de funcionar.';
   static const activeHousehold = 'Hogar activo';
   static const switchHousehold = 'Cambiar a este hogar';
   static const noActiveHousehold =
