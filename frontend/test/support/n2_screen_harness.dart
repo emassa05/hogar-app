@@ -27,6 +27,7 @@ const _destinations = {
   RouteNames.load: '/load',
   RouteNames.loadHistory: '/load/history',
   RouteNames.loadBreakdown: '/load/members/:userId',
+  RouteNames.memberProfile: '/households/:householdId/members/:userId/profile',
   RouteNames.householdSettings: '/households/settings',
   RouteNames.notificationSettings: '/households/settings/notifications',
   RouteNames.notifications: '/notifications',

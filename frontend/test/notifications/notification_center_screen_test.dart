@@ -2,11 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/core/router/route_names.dart';
+import 'package:hogar_app/core/widgets/error_banner.dart';
 import 'package:hogar_app/core/widgets/filter_pill.dart';
 import 'package:hogar_app/features/notifications/presentation/screens/notification_center_screen.dart';
 import 'package:hogar_app/features/notifications/presentation/widgets/notification_bell.dart';
 import '../support/fake_http_adapter.dart';
 import '../support/n2_screen_harness.dart';
+import '../support/task_fixtures.dart';
 import 'notification_fixtures.dart';
 
 Future<void> tapFilter(WidgetTester tester, String label) async {
@@ -68,6 +70,80 @@ void main() {
     expect(find.text('Nueva sugerencia de reparto'), findsNothing);
   });
 
+  for (final (title, route) in [
+    ('Iván te propone un intercambio', RouteNames.swapDetail),
+    ('Nueva sugerencia de reparto', RouteNames.suggestionDetail),
+  ]) {
+    testWidgets('B5 opens $route', (tester) async {
+      await pumpN2Screen(tester, const NotificationCenterScreen(), respond);
+      await tapText(tester, title);
+      expect(find.text(route), findsOneWidget);
+    });
+  }
+
+  for (final (label, action, status) in [
+    ('Aceptar', 'accept', 'accepted'),
+    ('Rechazar', 'decline', 'declined'),
+  ]) {
+    testWidgets('B5 can $action a proposal and mark it read', (tester) async {
+      final screen = await pumpN2Screen(
+        tester,
+        const NotificationCenterScreen(),
+        (request) async {
+          if (request.uri.path.endsWith('/swap-requests/swap-1/$action')) {
+            return jsonResponse({
+              'id': 'swap-1',
+              'status': status,
+              'type': 'handover',
+              'requester': personJson(id: 'user-2', name: 'Iván'),
+              'recipient': personJson(),
+              'offered': {
+                'task_id': 'task-1',
+                'participation_id': 'part-1',
+                'title': 'Compra semanal',
+                'due_date': todayIso(),
+              },
+              'created_at': now.toIso8601String(),
+            });
+          }
+          return respond(request);
+        },
+      );
+      await tapText(tester, label);
+      expect(find.text('Aceptar'), findsNothing);
+      expect(find.text('Rechazar'), findsNothing);
+      expect(
+        screen.harness.adapter.requests
+            .lastWhere((request) => request.method == 'POST')
+            .uri
+            .path,
+        endsWith('/notifications/swap/read'),
+      );
+    });
+  }
+
+  testWidgets('B5 keeps the proposal actionable after a failed response', (
+    tester,
+  ) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const NotificationCenterScreen(),
+      (request) async => request.method == 'POST'
+          ? apiError('SERVICE_UNAVAILABLE', 503)
+          : jsonResponse(feed),
+    );
+    await tapText(tester, 'Aceptar');
+    expect(find.byType(ErrorBanner), findsOneWidget);
+    expect(find.text('Rechazar'), findsOneWidget);
+    expect(
+      screen.harness.adapter.requests
+          .lastWhere((request) => request.method == 'POST')
+          .uri
+          .path,
+      endsWith('/swap-requests/swap-1/accept'),
+    );
+  });
+
   testWidgets('B5 marks a notice as read when opened', (tester) async {
     final screen = await pumpN2Screen(
       tester,
@@ -81,7 +157,11 @@ void main() {
     ];
     expect(posts(), [endsWith('/notifications/due/read')]);
 
+    expect(find.text(RouteNames.taskDetail), findsOneWidget);
+    screen.router.pop();
+    await settle(tester);
     await tapText(tester, 'Pablo se unió al hogar');
+    expect(find.text(RouteNames.memberProfile), findsOneWidget);
     expect(posts(), hasLength(1));
   });
 
@@ -121,7 +201,7 @@ void main() {
   testWidgets('B5 keeps the notice unread when the server rejects it', (
     tester,
   ) async {
-    await pumpN2Screen(
+    final screen = await pumpN2Screen(
       tester,
       const NotificationCenterScreen(),
       (request) async => request.method == 'POST'
@@ -129,6 +209,8 @@ void main() {
           : jsonResponse(feed),
     );
     await tapText(tester, 'Tarea atrasada');
+    screen.router.pop();
+    await settle(tester);
     expect(find.byType(NotificationCenterScreen), findsOneWidget);
     expect(find.textContaining('Sin leer'), findsNothing);
     expect(
