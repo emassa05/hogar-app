@@ -1,4 +1,16 @@
 abstract final class SwapStrings {
+  static String points(double value) {
+    final amount = value
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.?0+$'), '')
+        .replaceAll('.', ',');
+    return '$amount puntos';
+  }
+
+  static String impact(String first, String second) =>
+      'Esta semana · $first · $second';
+  static String change(String name, double before, double after) =>
+      '$name ${before.round()} % → ${after.round()} %';
   static const propose = 'Proponer intercambio';
   static const proposeBody = 'Cambia esta tarea por una de otra persona';
   static const youGive = 'Tú entregas';
