@@ -6,9 +6,11 @@ import 'package:hogar_app/core/router/app_router.dart';
 import 'package:hogar_app/core/router/route_names.dart';
 import 'package:hogar_app/core/session/session_controller.dart';
 import 'package:hogar_app/core/theme/app_theme.dart';
+import 'package:hogar_app/core/theme/app_typography.dart';
 import 'package:hogar_app/core/widgets/app_tab_bar.dart';
 import 'package:hogar_app/core/widgets/tab_layout.dart';
 import 'package:hogar_app/features/households/presentation/screens/household_settings_screen.dart';
+import 'package:hogar_app/features/profile/presentation/screens/member_profile_screen.dart';
 
 import '../support/fake_http_adapter.dart';
 import '../support/n2_harness.dart';
@@ -107,5 +109,61 @@ void main() {
     );
     expect(find.byType(HouseholdSettingsScreen), findsOneWidget);
     expect(find.byType(AppTabBar), findsOneWidget);
+  });
+
+  testWidgets('the header photo opens the profile and back returns', (
+    tester,
+  ) async {
+    final harness = N2Harness((request) async => jsonResponse({}));
+    addTearDown(harness.dispose);
+    await tester.runAsync(harness.signIn);
+    final router = harness.container.read(appRouterProvider);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: harness.container,
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    router.goNamed(RouteNames.load);
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Mi perfil'));
+    await settle(tester);
+    final profile = tester.widget<MemberProfileScreen>(
+      find.byType(MemberProfileScreen),
+    );
+    expect(profile.householdId, 'household-1');
+    expect(profile.userId, 'me');
+
+    await tester.tap(find.bySemanticsLabel('Volver'));
+    await settle(tester);
+    expect(find.byType(MemberProfileScreen), findsNothing);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/load');
+  });
+
+  testWidgets('the household tab uses the same title as the other tabs', (
+    tester,
+  ) async {
+    final harness = N2Harness((request) async => jsonResponse({}));
+    addTearDown(harness.dispose);
+    await tester.runAsync(harness.signIn);
+    final router = harness.container.read(appRouterProvider);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: harness.container,
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    router.goNamed(RouteNames.householdSettings);
+    await settle(tester);
+    final title = find.descendant(
+      of: find.byType(TabLayout),
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.data == 'Hogar' &&
+            widget.style == AppTypography.screenTitle,
+      ),
+    );
+    expect(title, findsOneWidget);
   });
 }
