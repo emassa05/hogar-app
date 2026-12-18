@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/result/result_value.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -16,8 +15,7 @@ import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/avatar_circle.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/info_banner.dart';
-import '../../../load/data/load_repository_impl.dart';
-import '../../../load/domain/load_distribution.dart';
+import '../../../load/presentation/load_providers.dart';
 import '../household_controller.dart';
 import '../household_strings.dart';
 import '../widgets/household_layout.dart';
@@ -164,24 +162,13 @@ class HouseholdSwitchScreen extends ConsumerWidget {
   }
 }
 
-final _weeklyLoadProvider = FutureProvider.autoDispose
-    .family<LoadDistribution, String>((ref, id) async {
-      ref.watch(
-        sessionControllerProvider.select((session) => session.user?.id),
-      );
-      return (await ref
-              .watch(loadRepositoryProvider)
-              .distribution(id, period: LoadPeriod.week, date: DateTime.now()))
-          .valueOrThrow;
-    });
-
 class _HouseholdLoad extends ConsumerWidget {
   const _HouseholdLoad({required this.id});
   final String id;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final load = ref.watch(_weeklyLoadProvider(id)).asData?.value;
+    final load = ref.watch(weeklyLoadProvider(id)).asData?.value;
     if (load == null) return const SizedBox.shrink();
     final userId = ref.watch(
       sessionControllerProvider.select((session) => session.user?.id),
