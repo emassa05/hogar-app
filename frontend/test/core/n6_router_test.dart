@@ -413,13 +413,14 @@ void main() {
       await settle(tester);
       expect(tester.takeException(), isNull);
       final back = find.byTooltip('Volver');
-      expect(back, findsOneWidget);
-      await tester.tap(back);
-      await settle(tester);
-      expect(
-        screen.location,
-        path.endsWith('switch') ? '/households/settings' : '/home',
-      );
+      if (path.endsWith('switch')) {
+        expect(back, findsOneWidget);
+        await tester.tap(back);
+        await settle(tester);
+        expect(screen.location, '/households/settings');
+      } else {
+        expect(back, findsNothing);
+      }
       expect(tester.takeException(), isNull);
     });
   }

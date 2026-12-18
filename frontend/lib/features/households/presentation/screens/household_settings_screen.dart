@@ -172,7 +172,7 @@ class HouseholdSettingsScreen extends ConsumerWidget {
         : ownMembers.first;
     return HouseholdLayout(
       title: HouseholdStrings.household,
-      onBack: () => context.goNamed(RouteNames.home),
+      showBack: false,
       busy: flow.busy,
       bottomBar: const AppTabBar(current: AppTab.household),
       trailing: ownMember == null
