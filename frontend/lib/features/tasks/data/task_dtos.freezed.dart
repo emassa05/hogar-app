@@ -1201,3 +1201,395 @@ abstract class _TaskPageDto extends TaskPageDto {
   _$$TaskPageDtoImplCopyWith<_$TaskPageDtoImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+TaskEventDto _$TaskEventDtoFromJson(Map<String, dynamic> json) {
+  return _TaskEventDto.fromJson(json);
+}
+
+mixin _$TaskEventDto {
+  String get id => throw _privateConstructorUsedError;
+  @JsonKey(unknownEnumValue: TaskEventType.unknown)
+  TaskEventType get type => throw _privateConstructorUsedError;
+  TaskPersonDto? get actor => throw _privateConstructorUsedError;
+  DateTime get occurredAt => throw _privateConstructorUsedError;
+  Map<String, dynamic> get data => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TaskEventDtoCopyWith<TaskEventDto> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+abstract class $TaskEventDtoCopyWith<$Res> {
+  factory $TaskEventDtoCopyWith(
+    TaskEventDto value,
+    $Res Function(TaskEventDto) then,
+  ) = _$TaskEventDtoCopyWithImpl<$Res, TaskEventDto>;
+  @useResult
+  $Res call({
+    String id,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown) TaskEventType type,
+    TaskPersonDto? actor,
+    DateTime occurredAt,
+    Map<String, dynamic> data,
+  });
+
+  $TaskPersonDtoCopyWith<$Res>? get actor;
+}
+
+class _$TaskEventDtoCopyWithImpl<$Res, $Val extends TaskEventDto>
+    implements $TaskEventDtoCopyWith<$Res> {
+  _$TaskEventDtoCopyWithImpl(this._value, this._then);
+
+  final $Val _value;
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? type = null,
+    Object? actor = freezed,
+    Object? occurredAt = null,
+    Object? data = null,
+  }) {
+    return _then(
+      _value.copyWith(
+            id: null == id ? _value.id : id as String,
+            type: null == type ? _value.type : type as TaskEventType,
+            actor: freezed == actor ? _value.actor : actor as TaskPersonDto?,
+            occurredAt: null == occurredAt
+                ? _value.occurredAt
+                : occurredAt as DateTime,
+            data: null == data ? _value.data : data as Map<String, dynamic>,
+          )
+          as $Val,
+    );
+  }
+
+  @override
+  @pragma('vm:prefer-inline')
+  $TaskPersonDtoCopyWith<$Res>? get actor {
+    if (_value.actor == null) {
+      return null;
+    }
+
+    return $TaskPersonDtoCopyWith<$Res>(_value.actor!, (value) {
+      return _then(_value.copyWith(actor: value) as $Val);
+    });
+  }
+}
+
+abstract class _$$TaskEventDtoImplCopyWith<$Res>
+    implements $TaskEventDtoCopyWith<$Res> {
+  factory _$$TaskEventDtoImplCopyWith(
+    _$TaskEventDtoImpl value,
+    $Res Function(_$TaskEventDtoImpl) then,
+  ) = __$$TaskEventDtoImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    String id,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown) TaskEventType type,
+    TaskPersonDto? actor,
+    DateTime occurredAt,
+    Map<String, dynamic> data,
+  });
+
+  @override
+  $TaskPersonDtoCopyWith<$Res>? get actor;
+}
+
+class __$$TaskEventDtoImplCopyWithImpl<$Res>
+    extends _$TaskEventDtoCopyWithImpl<$Res, _$TaskEventDtoImpl>
+    implements _$$TaskEventDtoImplCopyWith<$Res> {
+  __$$TaskEventDtoImplCopyWithImpl(
+    _$TaskEventDtoImpl _value,
+    $Res Function(_$TaskEventDtoImpl) _then,
+  ) : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? id = null,
+    Object? type = null,
+    Object? actor = freezed,
+    Object? occurredAt = null,
+    Object? data = null,
+  }) {
+    return _then(
+      _$TaskEventDtoImpl(
+        id: null == id ? _value.id : id as String,
+        type: null == type ? _value.type : type as TaskEventType,
+        actor: freezed == actor ? _value.actor : actor as TaskPersonDto?,
+        occurredAt: null == occurredAt
+            ? _value.occurredAt
+            : occurredAt as DateTime,
+        data: null == data ? _value._data : data as Map<String, dynamic>,
+      ),
+    );
+  }
+}
+
+@JsonSerializable(fieldRename: FieldRename.snake)
+class _$TaskEventDtoImpl extends _TaskEventDto {
+  const _$TaskEventDtoImpl({
+    required this.id,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown) required this.type,
+    required this.actor,
+    required this.occurredAt,
+    required final Map<String, dynamic> data,
+  }) : _data = data,
+       super._();
+
+  factory _$TaskEventDtoImpl.fromJson(Map<String, dynamic> json) =>
+      _$$TaskEventDtoImplFromJson(json);
+
+  @override
+  final String id;
+  @override
+  @JsonKey(unknownEnumValue: TaskEventType.unknown)
+  final TaskEventType type;
+  @override
+  final TaskPersonDto? actor;
+  @override
+  final DateTime occurredAt;
+  final Map<String, dynamic> _data;
+  @override
+  Map<String, dynamic> get data {
+    if (_data is EqualUnmodifiableMapView) return _data;
+    return EqualUnmodifiableMapView(_data);
+  }
+
+  @override
+  String toString() {
+    return 'TaskEventDto(id: $id, type: $type, actor: $actor, occurredAt: $occurredAt, data: $data)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TaskEventDtoImpl &&
+            (identical(other.id, id) || other.id == id) &&
+            (identical(other.type, type) || other.type == type) &&
+            (identical(other.actor, actor) || other.actor == actor) &&
+            (identical(other.occurredAt, occurredAt) ||
+                other.occurredAt == occurredAt) &&
+            const DeepCollectionEquality().equals(other._data, _data));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    type,
+    actor,
+    occurredAt,
+    const DeepCollectionEquality().hash(_data),
+  );
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TaskEventDtoImplCopyWith<_$TaskEventDtoImpl> get copyWith =>
+      __$$TaskEventDtoImplCopyWithImpl<_$TaskEventDtoImpl>(this, _$identity);
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$TaskEventDtoImplToJson(this);
+  }
+}
+
+abstract class _TaskEventDto extends TaskEventDto {
+  const factory _TaskEventDto({
+    required final String id,
+    @JsonKey(unknownEnumValue: TaskEventType.unknown)
+    required final TaskEventType type,
+    required final TaskPersonDto? actor,
+    required final DateTime occurredAt,
+    required final Map<String, dynamic> data,
+  }) = _$TaskEventDtoImpl;
+  const _TaskEventDto._() : super._();
+
+  factory _TaskEventDto.fromJson(Map<String, dynamic> json) =
+      _$TaskEventDtoImpl.fromJson;
+
+  @override
+  String get id;
+  @override
+  @JsonKey(unknownEnumValue: TaskEventType.unknown)
+  TaskEventType get type;
+  @override
+  TaskPersonDto? get actor;
+  @override
+  DateTime get occurredAt;
+  @override
+  Map<String, dynamic> get data;
+
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TaskEventDtoImplCopyWith<_$TaskEventDtoImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+TaskEventPageDto _$TaskEventPageDtoFromJson(Map<String, dynamic> json) {
+  return _TaskEventPageDto.fromJson(json);
+}
+
+mixin _$TaskEventPageDto {
+  List<TaskEventDto> get items => throw _privateConstructorUsedError;
+  String? get nextCursor => throw _privateConstructorUsedError;
+
+  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TaskEventPageDtoCopyWith<TaskEventPageDto> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+abstract class $TaskEventPageDtoCopyWith<$Res> {
+  factory $TaskEventPageDtoCopyWith(
+    TaskEventPageDto value,
+    $Res Function(TaskEventPageDto) then,
+  ) = _$TaskEventPageDtoCopyWithImpl<$Res, TaskEventPageDto>;
+  @useResult
+  $Res call({List<TaskEventDto> items, String? nextCursor});
+}
+
+class _$TaskEventPageDtoCopyWithImpl<$Res, $Val extends TaskEventPageDto>
+    implements $TaskEventPageDtoCopyWith<$Res> {
+  _$TaskEventPageDtoCopyWithImpl(this._value, this._then);
+
+  final $Val _value;
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({Object? items = null, Object? nextCursor = freezed}) {
+    return _then(
+      _value.copyWith(
+            items: null == items ? _value.items : items as List<TaskEventDto>,
+            nextCursor: freezed == nextCursor
+                ? _value.nextCursor
+                : nextCursor as String?,
+          )
+          as $Val,
+    );
+  }
+}
+
+abstract class _$$TaskEventPageDtoImplCopyWith<$Res>
+    implements $TaskEventPageDtoCopyWith<$Res> {
+  factory _$$TaskEventPageDtoImplCopyWith(
+    _$TaskEventPageDtoImpl value,
+    $Res Function(_$TaskEventPageDtoImpl) then,
+  ) = __$$TaskEventPageDtoImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({List<TaskEventDto> items, String? nextCursor});
+}
+
+class __$$TaskEventPageDtoImplCopyWithImpl<$Res>
+    extends _$TaskEventPageDtoCopyWithImpl<$Res, _$TaskEventPageDtoImpl>
+    implements _$$TaskEventPageDtoImplCopyWith<$Res> {
+  __$$TaskEventPageDtoImplCopyWithImpl(
+    _$TaskEventPageDtoImpl _value,
+    $Res Function(_$TaskEventPageDtoImpl) _then,
+  ) : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({Object? items = null, Object? nextCursor = freezed}) {
+    return _then(
+      _$TaskEventPageDtoImpl(
+        items: null == items ? _value._items : items as List<TaskEventDto>,
+        nextCursor: freezed == nextCursor
+            ? _value.nextCursor
+            : nextCursor as String?,
+      ),
+    );
+  }
+}
+
+@JsonSerializable(fieldRename: FieldRename.snake)
+class _$TaskEventPageDtoImpl extends _TaskEventPageDto {
+  const _$TaskEventPageDtoImpl({
+    required final List<TaskEventDto> items,
+    required this.nextCursor,
+  }) : _items = items,
+       super._();
+
+  factory _$TaskEventPageDtoImpl.fromJson(Map<String, dynamic> json) =>
+      _$$TaskEventPageDtoImplFromJson(json);
+
+  final List<TaskEventDto> _items;
+  @override
+  List<TaskEventDto> get items {
+    if (_items is EqualUnmodifiableListView) return _items;
+    return EqualUnmodifiableListView(_items);
+  }
+
+  @override
+  final String? nextCursor;
+
+  @override
+  String toString() {
+    return 'TaskEventPageDto(items: $items, nextCursor: $nextCursor)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TaskEventPageDtoImpl &&
+            const DeepCollectionEquality().equals(other._items, _items) &&
+            (identical(other.nextCursor, nextCursor) ||
+                other.nextCursor == nextCursor));
+  }
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    const DeepCollectionEquality().hash(_items),
+    nextCursor,
+  );
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TaskEventPageDtoImplCopyWith<_$TaskEventPageDtoImpl> get copyWith =>
+      __$$TaskEventPageDtoImplCopyWithImpl<_$TaskEventPageDtoImpl>(
+        this,
+        _$identity,
+      );
+
+  @override
+  Map<String, dynamic> toJson() {
+    return _$$TaskEventPageDtoImplToJson(this);
+  }
+}
+
+abstract class _TaskEventPageDto extends TaskEventPageDto {
+  const factory _TaskEventPageDto({
+    required final List<TaskEventDto> items,
+    required final String? nextCursor,
+  }) = _$TaskEventPageDtoImpl;
+  const _TaskEventPageDto._() : super._();
+
+  factory _TaskEventPageDto.fromJson(Map<String, dynamic> json) =
+      _$TaskEventPageDtoImpl.fromJson;
+
+  @override
+  List<TaskEventDto> get items;
+  @override
+  String? get nextCursor;
+
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TaskEventPageDtoImplCopyWith<_$TaskEventPageDtoImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}

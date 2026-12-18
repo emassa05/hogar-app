@@ -1,3 +1,5 @@
+import '../../tasks/domain/task_entities.dart';
+import '../domain/household_event.dart';
 import '../domain/load_breakdown.dart';
 import '../domain/load_distribution.dart';
 
@@ -178,5 +180,37 @@ abstract final class LoadStrings {
   static String deviation(double points) {
     final rounded = points.round();
     return rounded > 0 ? '+$rounded pts' : '−${rounded.abs()} pts';
+  }
+
+  static const activity = 'Actividad';
+  static const allMembers = 'Todos';
+  static const allKinds = 'Todo';
+  static String kind(ActivityKind kind) => switch (kind) {
+    ActivityKind.completions => 'Realizadas',
+    ActivityKind.assignments => 'Asignaciones',
+    ActivityKind.changes => 'Cambios',
+  };
+  static String eventType(TaskEventType type) => switch (type) {
+    TaskEventType.created => 'Tarea creada',
+    TaskEventType.updated => 'Tarea editada',
+    TaskEventType.assigned => 'Tarea asignada',
+    TaskEventType.taken => 'Tarea tomada',
+    TaskEventType.released => 'Tarea liberada',
+    TaskEventType.completed => 'Tarea realizada',
+    TaskEventType.swapped => 'Tarea intercambiada',
+    TaskEventType.handedOver => 'Tarea cedida',
+    TaskEventType.deleted => 'Tarea eliminada',
+    TaskEventType.commentModerated => 'Comentario moderado',
+    TaskEventType.unknown => 'Cambio en la tarea',
+  };
+  static const automatic = 'Automático';
+  static const noActivity = 'No hay actividad en este periodo.';
+  static const noActivityFiltered = 'No hay actividad con estos filtros.';
+  static const olderActivity = 'Ver actividad anterior';
+  static String moment(DateTime value) {
+    final local = value.toLocal();
+    String two(int number) => number.toString().padLeft(2, '0');
+    return '${local.day} ${_months[local.month - 1].substring(0, 3)} · '
+        '${two(local.hour)}:${two(local.minute)}';
   }
 }

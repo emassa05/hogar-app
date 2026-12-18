@@ -13,7 +13,6 @@ import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_scaffold.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
-import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/step_header.dart';
 import '../../../comments/presentation/widgets/task_comments_section.dart';
 import '../../../households/domain/household_entities.dart';
@@ -26,6 +25,7 @@ import '../task_category_visuals.dart';
 import '../task_controllers.dart';
 import '../task_strings.dart';
 import '../widgets/reassign_task_sheet.dart';
+import '../widgets/task_event_history_section.dart';
 import '../widgets/task_sheets.dart';
 import '../widgets/task_widgets.dart';
 
@@ -180,9 +180,6 @@ class TaskDetailScreen extends ConsumerWidget {
         value: value,
         onRetry: () => ref.invalidate(taskDetailProvider(householdId, taskId)),
         builder: (task) {
-          final history = task.participations
-              .where((participation) => participation.isCompleted)
-              .toList();
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -244,15 +241,8 @@ class TaskDetailScreen extends ConsumerWidget {
                 taskId: taskId,
                 userId: userId,
               ),
-              if (history.isNotEmpty) ...[
-                const SizedBox(height: 20),
-                const SectionLabel(label: TaskStrings.history),
-                const SizedBox(height: 16),
-                for (final (index, participation) in history.indexed) ...[
-                  if (index > 0) const SizedBox(height: 10),
-                  _HistoryTile(participation: participation),
-                ],
-              ],
+              const SizedBox(height: 20),
+              TaskEventHistorySection(householdId: householdId, taskId: taskId),
             ],
           );
         },
@@ -466,60 +456,6 @@ class _WeightCardState extends State<_WeightCard> {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _HistoryTile extends StatelessWidget {
-  const _HistoryTile({required this.participation});
-  final Participation participation;
-  @override
-  Widget build(BuildContext context) {
-    final completedAt = participation.completedAt?.toLocal();
-    final minutes = participation.actualDurationMinutes;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.borderSubtle),
-      ),
-      child: Row(
-        children: [
-          const AppIcon(AppIcons.check, size: 16, color: AppColors.iconSuccess),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  participation.assignee == null
-                      ? TaskStrings.completed
-                      : TaskStrings.completedBy(
-                          participation.assignee!.displayName,
-                        ),
-                  style: AppTypography.bodySmall.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                if (completedAt != null || minutes != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    [
-                      if (completedAt != null)
-                        TaskStrings.historyDate(completedAt),
-                      if (minutes != null)
-                        TaskStrings.registeredMinutes(minutes),
-                    ].join(' · '),
-                    style: AppTypography.dataSmall,
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

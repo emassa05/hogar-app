@@ -497,7 +497,152 @@ class _TaskListFiltersControllerProviderElement
       (origin as TaskListFiltersControllerProvider).householdId;
 }
 
-String _$taskActionsHash() => r'f31d9fb5a50b858e5b32b62857c1687567a09373';
+String _$taskEventHistoryHash() => r'db65827ece33d640043a2363c02b415c82978d2a';
+
+abstract class _$TaskEventHistory
+    extends BuildlessAutoDisposeAsyncNotifier<TaskEventFeed> {
+  late final String householdId;
+  late final String taskId;
+
+  FutureOr<TaskEventFeed> build(String householdId, String taskId);
+}
+
+@ProviderFor(TaskEventHistory)
+const taskEventHistoryProvider = TaskEventHistoryFamily();
+
+class TaskEventHistoryFamily extends Family<AsyncValue<TaskEventFeed>> {
+  const TaskEventHistoryFamily();
+
+  TaskEventHistoryProvider call(String householdId, String taskId) {
+    return TaskEventHistoryProvider(householdId, taskId);
+  }
+
+  @override
+  TaskEventHistoryProvider getProviderOverride(
+    covariant TaskEventHistoryProvider provider,
+  ) {
+    return call(provider.householdId, provider.taskId);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'taskEventHistoryProvider';
+}
+
+class TaskEventHistoryProvider
+    extends
+        AutoDisposeAsyncNotifierProviderImpl<TaskEventHistory, TaskEventFeed> {
+  TaskEventHistoryProvider(String householdId, String taskId)
+    : this._internal(
+        () => TaskEventHistory()
+          ..householdId = householdId
+          ..taskId = taskId,
+        from: taskEventHistoryProvider,
+        name: r'taskEventHistoryProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$taskEventHistoryHash,
+        dependencies: TaskEventHistoryFamily._dependencies,
+        allTransitiveDependencies:
+            TaskEventHistoryFamily._allTransitiveDependencies,
+        householdId: householdId,
+        taskId: taskId,
+      );
+
+  TaskEventHistoryProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.householdId,
+    required this.taskId,
+  }) : super.internal();
+
+  final String householdId;
+  final String taskId;
+
+  @override
+  FutureOr<TaskEventFeed> runNotifierBuild(
+    covariant TaskEventHistory notifier,
+  ) {
+    return notifier.build(householdId, taskId);
+  }
+
+  @override
+  Override overrideWith(TaskEventHistory Function() create) {
+    return ProviderOverride(
+      origin: this,
+      override: TaskEventHistoryProvider._internal(
+        () => create()
+          ..householdId = householdId
+          ..taskId = taskId,
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        householdId: householdId,
+        taskId: taskId,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeAsyncNotifierProviderElement<TaskEventHistory, TaskEventFeed>
+  createElement() {
+    return _TaskEventHistoryProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TaskEventHistoryProvider &&
+        other.householdId == householdId &&
+        other.taskId == taskId;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, householdId.hashCode);
+    hash = _SystemHash.combine(hash, taskId.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+mixin TaskEventHistoryRef
+    on AutoDisposeAsyncNotifierProviderRef<TaskEventFeed> {
+  String get householdId;
+
+  String get taskId;
+}
+
+class _TaskEventHistoryProviderElement
+    extends
+        AutoDisposeAsyncNotifierProviderElement<TaskEventHistory, TaskEventFeed>
+    with TaskEventHistoryRef {
+  _TaskEventHistoryProviderElement(super.provider);
+
+  @override
+  String get householdId => (origin as TaskEventHistoryProvider).householdId;
+  @override
+  String get taskId => (origin as TaskEventHistoryProvider).taskId;
+}
+
+String _$taskActionsHash() => r'96be2bb3ed98d4d15b8bb277061c5123ceb2e2fe';
 
 abstract class _$TaskActions
     extends BuildlessAutoDisposeNotifier<TaskActionState> {

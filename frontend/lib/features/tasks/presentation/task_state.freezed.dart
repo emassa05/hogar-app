@@ -484,3 +484,186 @@ abstract class _TaskActionState implements TaskActionState {
   _$$TaskActionStateImplCopyWith<_$TaskActionStateImpl> get copyWith =>
       throw _privateConstructorUsedError;
 }
+
+mixin _$TaskEventFeed {
+  List<TaskEvent> get items => throw _privateConstructorUsedError;
+  String? get nextCursor => throw _privateConstructorUsedError;
+  bool get loadingMore => throw _privateConstructorUsedError;
+  AppException? get error => throw _privateConstructorUsedError;
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  $TaskEventFeedCopyWith<TaskEventFeed> get copyWith =>
+      throw _privateConstructorUsedError;
+}
+
+abstract class $TaskEventFeedCopyWith<$Res> {
+  factory $TaskEventFeedCopyWith(
+    TaskEventFeed value,
+    $Res Function(TaskEventFeed) then,
+  ) = _$TaskEventFeedCopyWithImpl<$Res, TaskEventFeed>;
+  @useResult
+  $Res call({
+    List<TaskEvent> items,
+    String? nextCursor,
+    bool loadingMore,
+    AppException? error,
+  });
+}
+
+class _$TaskEventFeedCopyWithImpl<$Res, $Val extends TaskEventFeed>
+    implements $TaskEventFeedCopyWith<$Res> {
+  _$TaskEventFeedCopyWithImpl(this._value, this._then);
+
+  final $Val _value;
+  final $Res Function($Val) _then;
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? items = null,
+    Object? nextCursor = freezed,
+    Object? loadingMore = null,
+    Object? error = freezed,
+  }) {
+    return _then(
+      _value.copyWith(
+            items: null == items ? _value.items : items as List<TaskEvent>,
+            nextCursor: freezed == nextCursor
+                ? _value.nextCursor
+                : nextCursor as String?,
+            loadingMore: null == loadingMore
+                ? _value.loadingMore
+                : loadingMore as bool,
+            error: freezed == error ? _value.error : error as AppException?,
+          )
+          as $Val,
+    );
+  }
+}
+
+abstract class _$$TaskEventFeedImplCopyWith<$Res>
+    implements $TaskEventFeedCopyWith<$Res> {
+  factory _$$TaskEventFeedImplCopyWith(
+    _$TaskEventFeedImpl value,
+    $Res Function(_$TaskEventFeedImpl) then,
+  ) = __$$TaskEventFeedImplCopyWithImpl<$Res>;
+  @override
+  @useResult
+  $Res call({
+    List<TaskEvent> items,
+    String? nextCursor,
+    bool loadingMore,
+    AppException? error,
+  });
+}
+
+class __$$TaskEventFeedImplCopyWithImpl<$Res>
+    extends _$TaskEventFeedCopyWithImpl<$Res, _$TaskEventFeedImpl>
+    implements _$$TaskEventFeedImplCopyWith<$Res> {
+  __$$TaskEventFeedImplCopyWithImpl(
+    _$TaskEventFeedImpl _value,
+    $Res Function(_$TaskEventFeedImpl) _then,
+  ) : super(_value, _then);
+
+  @pragma('vm:prefer-inline')
+  @override
+  $Res call({
+    Object? items = null,
+    Object? nextCursor = freezed,
+    Object? loadingMore = null,
+    Object? error = freezed,
+  }) {
+    return _then(
+      _$TaskEventFeedImpl(
+        items: null == items ? _value._items : items as List<TaskEvent>,
+        nextCursor: freezed == nextCursor
+            ? _value.nextCursor
+            : nextCursor as String?,
+        loadingMore: null == loadingMore
+            ? _value.loadingMore
+            : loadingMore as bool,
+        error: freezed == error ? _value.error : error as AppException?,
+      ),
+    );
+  }
+}
+
+class _$TaskEventFeedImpl implements _TaskEventFeed {
+  const _$TaskEventFeedImpl({
+    required final List<TaskEvent> items,
+    required this.nextCursor,
+    this.loadingMore = false,
+    this.error,
+  }) : _items = items;
+
+  final List<TaskEvent> _items;
+  @override
+  List<TaskEvent> get items {
+    if (_items is EqualUnmodifiableListView) return _items;
+    return EqualUnmodifiableListView(_items);
+  }
+
+  @override
+  final String? nextCursor;
+  @override
+  @JsonKey()
+  final bool loadingMore;
+  @override
+  final AppException? error;
+
+  @override
+  String toString() {
+    return 'TaskEventFeed(items: $items, nextCursor: $nextCursor, loadingMore: $loadingMore, error: $error)';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        (other.runtimeType == runtimeType &&
+            other is _$TaskEventFeedImpl &&
+            const DeepCollectionEquality().equals(other._items, _items) &&
+            (identical(other.nextCursor, nextCursor) ||
+                other.nextCursor == nextCursor) &&
+            (identical(other.loadingMore, loadingMore) ||
+                other.loadingMore == loadingMore) &&
+            (identical(other.error, error) || other.error == error));
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    runtimeType,
+    const DeepCollectionEquality().hash(_items),
+    nextCursor,
+    loadingMore,
+    error,
+  );
+
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @override
+  @pragma('vm:prefer-inline')
+  _$$TaskEventFeedImplCopyWith<_$TaskEventFeedImpl> get copyWith =>
+      __$$TaskEventFeedImplCopyWithImpl<_$TaskEventFeedImpl>(this, _$identity);
+}
+
+abstract class _TaskEventFeed implements TaskEventFeed {
+  const factory _TaskEventFeed({
+    required final List<TaskEvent> items,
+    required final String? nextCursor,
+    final bool loadingMore,
+    final AppException? error,
+  }) = _$TaskEventFeedImpl;
+
+  @override
+  List<TaskEvent> get items;
+  @override
+  String? get nextCursor;
+  @override
+  bool get loadingMore;
+  @override
+  AppException? get error;
+
+  @override
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  _$$TaskEventFeedImplCopyWith<_$TaskEventFeedImpl> get copyWith =>
+      throw _privateConstructorUsedError;
+}
