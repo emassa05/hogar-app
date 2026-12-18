@@ -2,6 +2,16 @@ import '../domain/task_entities.dart';
 import 'task_state.dart';
 
 abstract final class TaskStrings {
+  static String? timeRange(String? time) {
+    if (time == null) return null;
+    return switch (int.tryParse(time.split(':').first) ?? -1) {
+      >= 7 && < 13 => '7–13 h',
+      >= 13 && < 20 => '13–20 h',
+      >= 20 && < 23 => '20–23 h',
+      _ => time,
+    };
+  }
+
   static const tasks = 'Tareas';
   static const all = 'Todas';
   static const mine = 'Mías';

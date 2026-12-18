@@ -45,6 +45,13 @@ List<RequestOptions> _writes(N2Screen screen) => screen.harness.adapter.requests
     .toList();
 
 void main() {
+  test('task slots use hour ranges and omit missing times', () {
+    expect(TaskStrings.timeRange('07:00'), '7–13 h');
+    expect(TaskStrings.timeRange('13:00'), '13–20 h');
+    expect(TaskStrings.timeRange('20:00'), '20–23 h');
+    expect(TaskStrings.timeRange('23:30'), '23:30');
+    expect(TaskStrings.timeRange(null), isNull);
+  });
   testWidgets('C1 groups overdue and upcoming tasks and filters by tab', (
     tester,
   ) async {
@@ -67,6 +74,7 @@ void main() {
     expect(find.text(TaskStrings.overdue), findsOneWidget);
     expect(find.text(TaskStrings.overdueTag), findsOneWidget);
     expect(find.text('Sacar el reciclaje'), findsOneWidget);
+    expect(find.text('13–20 h'), findsNWidgets(2));
     expect(find.text('Hoy'), findsOneWidget);
     expect(find.text('Poner la lavadora'), findsOneWidget);
 
