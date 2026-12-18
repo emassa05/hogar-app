@@ -148,13 +148,12 @@ class _DashboardContent extends ConsumerWidget {
         task: task,
         tone: tone,
         today: today,
-        onTap: () => context.pushNamed(
-          RouteNames.taskDetail,
-          pathParameters: {'taskId': task.id},
-        ),
-        onTake: tone == TaskCardTone.available
+        onTap: tone == TaskCardTone.available
             ? () => _take(context, ref, task, today)
-            : null,
+            : () => context.pushNamed(
+                RouteNames.taskDetail,
+                pathParameters: {'taskId': task.id},
+              ),
       ),
     );
     Widget header(String label, {int? count, String? trailing}) => Padding(
