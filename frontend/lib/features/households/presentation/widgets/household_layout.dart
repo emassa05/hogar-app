@@ -25,6 +25,7 @@ class HouseholdLayout extends StatelessWidget {
     required this.child,
     this.footer,
     this.step,
+    this.leading,
     this.trailing,
     this.onBack,
     this.busy = false,
@@ -36,6 +37,7 @@ class HouseholdLayout extends StatelessWidget {
   final Widget child;
   final Widget? footer;
   final int? step;
+  final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onBack;
   final bool busy;
@@ -51,6 +53,7 @@ class HouseholdLayout extends StatelessWidget {
         title: title,
         step: step,
         total: step == null ? null : 3,
+        leading: busy ? null : leading,
         trailing: trailing,
         onBack: !showBack || busy
             ? null

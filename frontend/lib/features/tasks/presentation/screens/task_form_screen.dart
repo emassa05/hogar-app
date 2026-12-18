@@ -387,7 +387,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       step: _editing || _planningRoutine ? null : _step,
       busy: actions.busy,
       showBack: _editing,
-      trailing: _editing || actions.busy
+      leading: _editing
           ? null
           : HeaderIconButton(
               icon: AppIcons.close,
