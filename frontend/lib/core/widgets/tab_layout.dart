@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../features/households/presentation/current_member_display_name.dart';
 import '../l10n/app_strings.dart';
+import '../motion/pressable_scale.dart';
+import '../router/route_names.dart';
 import '../session/session_controller.dart';
+import '../session/session_user.dart';
 import '../theme/app_shadows.dart';
 import '../theme/app_typography.dart';
 import 'app_scaffold.dart';
@@ -62,14 +66,9 @@ class TabLayout extends ConsumerWidget {
                 ],
                 if (user != null) ...[
                   const SizedBox(width: 10),
-                  AvatarCircle(
-                    avatar: user.avatar,
-                    borderChoice: user.borderColor,
+                  _ProfileButton(
+                    user: user,
                     name: ref.watch(currentMemberDisplayNameProvider),
-                    size: 44,
-                    borderWidth: 2,
-                    shadows: AppShadows.headerAvatar,
-                    semanticLabel: AppStrings.myProfile,
                   ),
                 ],
               ],
@@ -83,6 +82,43 @@ class TabLayout extends ConsumerWidget {
       ),
       bottomBar: AppTabBar(current: tab, alerts: alerts),
       child: child,
+    );
+  }
+}
+
+class _ProfileButton extends StatelessWidget {
+  const _ProfileButton({required this.user, required this.name});
+  final SessionUser user;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final householdId = user.activeHouseholdId;
+    final onTap = householdId == null
+        ? null
+        : () => context.pushNamed(
+            RouteNames.memberProfile,
+            pathParameters: {'householdId': householdId, 'userId': 'me'},
+          );
+    return Semantics(
+      button: onTap != null,
+      label: AppStrings.myProfile,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: PressableScale(
+        enabled: onTap != null,
+        child: GestureDetector(
+          onTap: onTap,
+          child: AvatarCircle(
+            avatar: user.avatar,
+            borderChoice: user.borderColor,
+            name: name,
+            size: 44,
+            borderWidth: 2,
+            shadows: AppShadows.headerAvatar,
+          ),
+        ),
+      ),
     );
   }
 }
