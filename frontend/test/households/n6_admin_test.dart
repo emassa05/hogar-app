@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/core/session/session_controller.dart';
+import 'package:hogar_app/core/widgets/app_tab_bar.dart';
 import 'package:hogar_app/core/widgets/error_banner.dart';
 import 'package:hogar_app/features/capacity/presentation/capacity_strings.dart';
 import 'package:hogar_app/features/households/presentation/household_strings.dart';
@@ -237,6 +238,10 @@ void main() {
       final screen = await pumpRouter(tester, server.respond);
       await tapText(tester, HouseholdStrings.invite);
       expect(screen.location, '/households/household-1/settings/invite');
+      expect(
+        tester.widget<AppTabBar>(find.byType(AppTabBar)).current,
+        AppTab.household,
+      );
       expect(find.text(HouseholdStrings.invitationRevocation), findsOneWidget);
       expect(find.text(HouseholdStrings.continueLabel), findsNothing);
       await tapText(tester, HouseholdStrings.regenerate);

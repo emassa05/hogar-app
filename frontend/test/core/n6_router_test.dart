@@ -391,6 +391,7 @@ void main() {
       );
       await tapText(tester, entry.key);
       expect(screen.location, entry.value);
+      expect(find.byType(AppTabBar), findsNothing);
       screen.router.pop();
       await settle(tester);
       expect(screen.location, '/households/switch');

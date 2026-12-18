@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hogar_app/core/widgets/app_tab_bar.dart';
 import 'package:hogar_app/features/load/presentation/load_strings.dart';
 import 'package:hogar_app/features/load/presentation/screens/load_breakdown_screen.dart';
 import 'package:hogar_app/features/load/presentation/screens/load_screen.dart';
@@ -82,6 +83,10 @@ void main() {
       respond(log: log),
     );
 
+    expect(
+      tester.widget<AppTabBar>(find.byType(AppTabBar)).current,
+      AppTab.load,
+    );
     expect(log.single.path, endsWith('/load/members/ivan'));
     expect(log.single.queryParameters['kind'], 'planned');
     expect(find.text(LoadStrings.howItWorks), findsNWidgets(2));
