@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/core/session/session_controller.dart';
+import 'package:hogar_app/core/widgets/app_sheet.dart';
 import 'package:hogar_app/core/widgets/error_banner.dart';
 import 'package:hogar_app/features/households/presentation/household_controller.dart';
 import 'package:hogar_app/features/households/presentation/household_strings.dart';
@@ -72,7 +72,7 @@ class LeaveServer {
 
 Future<void> confirmLeave(WidgetTester tester) async {
   await tapText(tester, HouseholdStrings.leaveHousehold('Casa Los Robles'));
-  expect(find.byType(AlertDialog), findsOneWidget);
+  expect(find.byType(ConfirmationSheet), findsOneWidget);
   await tapText(tester, HouseholdStrings.leaveHousehold('Casa Los Robles'));
   await settle(tester);
 }
@@ -336,7 +336,7 @@ void main() {
         server.networkFails = false;
         server.lostResponse = false;
         await tapText(tester, HouseholdStrings.retry);
-        expect(find.byType(AlertDialog), findsOneWidget);
+        expect(find.byType(ConfirmationSheet), findsOneWidget);
         await tapText(
           tester,
           HouseholdStrings.leaveHousehold('Casa Los Robles'),

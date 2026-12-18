@@ -11,6 +11,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/step_header.dart';
@@ -55,7 +56,7 @@ class TaskDetailScreen extends ConsumerWidget {
   ) async {
     final actions = ref.read(taskActionsProvider(householdId).notifier);
     final today = TaskDates.dateOnly(DateTime.now());
-    final choice = await showTaskSheet<TaskMenuAction>(
+    final choice = await showAppSheet<TaskMenuAction>(
       context,
       (_) => TaskActionsSheet(
         task: task,
@@ -77,7 +78,7 @@ class TaskDetailScreen extends ConsumerWidget {
         );
       case TaskMenuAction.reassign:
         if (household == null) return;
-        await showTaskSheet<HouseholdTask>(
+        await showAppSheet<HouseholdTask>(
           context,
           (_) => ReassignTaskSheet(
             task: task,
@@ -88,7 +89,7 @@ class TaskDetailScreen extends ConsumerWidget {
       case TaskMenuAction.proposeSwap:
         final userId = ref.read(sessionControllerProvider).user?.id;
         if (mine == null || userId == null) return;
-        final proposed = await showTaskSheet<SwapRequest>(
+        final proposed = await showAppSheet<SwapRequest>(
           context,
           (_) => ProposeSwapSheet(
             householdId: householdId,
@@ -109,13 +110,13 @@ class TaskDetailScreen extends ConsumerWidget {
         await actions.release(task, mine!);
       case TaskMenuAction.endRoutine:
         ref.read(routineActionsProvider(householdId).notifier).clearError();
-        final ended = await showTaskSheet<bool>(
+        final ended = await showAppSheet<bool>(
           context,
           (_) => EndRoutineSheet(task: task),
         );
         if (ended == true && context.mounted) _back(context);
       case TaskMenuAction.delete:
-        final deleted = await showTaskSheet<bool>(
+        final deleted = await showAppSheet<bool>(
           context,
           (_) => DeleteTaskSheet(task: task),
         );
@@ -130,7 +131,7 @@ class TaskDetailScreen extends ConsumerWidget {
     Participation participation,
   ) async {
     ref.read(taskActionsProvider(householdId).notifier).clearError();
-    await showTaskSheet<HouseholdTask>(
+    await showAppSheet<HouseholdTask>(
       context,
       (_) => CompleteTaskSheet(task: task, participation: participation),
     );
@@ -143,7 +144,7 @@ class TaskDetailScreen extends ConsumerWidget {
     DateTime today,
   ) async {
     ref.read(taskActionsProvider(householdId).notifier).clearError();
-    await showTaskSheet<HouseholdTask>(
+    await showAppSheet<HouseholdTask>(
       context,
       (_) => TakeTaskSheet(task: task, today: today),
     );

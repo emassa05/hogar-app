@@ -11,6 +11,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/floating_add_button.dart';
@@ -27,7 +28,6 @@ import '../task_state.dart';
 import '../task_strings.dart';
 import '../widgets/task_list_widgets.dart';
 import '../widgets/task_sheets.dart';
-import '../widgets/task_widgets.dart';
 
 class TasksScreen extends ConsumerWidget {
   const TasksScreen({required this.householdId, super.key});
@@ -40,7 +40,7 @@ class TasksScreen extends ConsumerWidget {
   ) async {
     final categories = await ref.read(taskCategoriesProvider.future);
     if (!context.mounted) return;
-    final choice = await showTaskSheet<TaskFilterChoice>(
+    final choice = await showAppSheet<TaskFilterChoice>(
       context,
       (_) => TaskFiltersSheet(filters: filters, categories: categories),
     );
@@ -61,7 +61,7 @@ class TasksScreen extends ConsumerWidget {
     DateTime today,
   ) async {
     ref.read(taskActionsProvider(householdId).notifier).clearError();
-    await showTaskSheet<HouseholdTask>(
+    await showAppSheet<HouseholdTask>(
       context,
       (_) => TakeTaskSheet(task: task, today: today),
     );
@@ -74,7 +74,7 @@ class TasksScreen extends ConsumerWidget {
     Participation participation,
   ) async {
     ref.read(taskActionsProvider(householdId).notifier).clearError();
-    await showTaskSheet<HouseholdTask>(
+    await showAppSheet<HouseholdTask>(
       context,
       (_) => CompleteTaskSheet(task: task, participation: participation),
     );

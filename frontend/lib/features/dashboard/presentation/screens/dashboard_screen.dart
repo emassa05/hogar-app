@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
@@ -20,7 +21,6 @@ import '../../../notifications/presentation/widgets/notification_bell.dart';
 import '../../../tasks/domain/task_entities.dart' show HouseholdTask;
 import '../../../tasks/presentation/task_controllers.dart';
 import '../../../tasks/presentation/widgets/task_sheets.dart';
-import '../../../tasks/presentation/widgets/task_widgets.dart';
 import '../../domain/dashboard_entities.dart';
 import '../dashboard_providers.dart';
 import '../dashboard_strings.dart';
@@ -80,7 +80,7 @@ class _DashboardContent extends ConsumerWidget {
     final householdId = dashboard.household.id;
     final detail = taskDetailProvider(householdId, task.id);
     ref.read(taskActionsProvider(householdId).notifier).clearError();
-    final taken = await showTaskSheet<HouseholdTask>(
+    final taken = await showAppSheet<HouseholdTask>(
       context,
       (_) => Consumer(
         builder: (context, ref, _) => AsyncContent(

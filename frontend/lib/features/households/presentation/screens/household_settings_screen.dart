@@ -11,6 +11,7 @@ import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../capacity/presentation/capacity_strings.dart';
@@ -42,29 +43,15 @@ class HouseholdSettingsScreen extends ConsumerWidget {
         identityChanged = true;
       }
     });
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text(HouseholdStrings.leaveQuestion),
-        content: Text('${household.name}\n${HouseholdStrings.leaveHelp}'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text(HouseholdStrings.cancel),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(HouseholdStrings.leaveHousehold(household.name)),
-          ),
-        ],
-      ),
+    final confirmed = await confirmWithSheet(
+      context,
+      title: HouseholdStrings.leaveQuestion,
+      body: HouseholdStrings.leaveHelp,
+      confirmLabel: HouseholdStrings.leaveHousehold(household.name),
+      danger: true,
     );
     subscription.close();
-    if (confirmed != true ||
+    if (!confirmed ||
         identityChanged ||
         !context.mounted ||
         ref.read(sessionControllerProvider).user?.id != userId ||
@@ -95,26 +82,8 @@ class HouseholdSettingsScreen extends ConsumerWidget {
     final actorId = ref.read(sessionControllerProvider).user?.id;
     final actorEpoch = ref.read(sessionControllerProvider.notifier).epoch;
     if (action == MemberAction.remove) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text(HouseholdStrings.removeQuestion),
-          content: Text(
-            '${member.displayName}\n${HouseholdStrings.historyPreserved}',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text(HouseholdStrings.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text(HouseholdStrings.confirm),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true || !context.mounted) return;
+      final confirmed = await confirmRemoval(context, member);
+      if (!confirmed || !context.mounted) return;
     }
     if (ref.read(sessionControllerProvider).user?.activeHouseholdId != id ||
         ref.read(sessionControllerProvider).user?.id != actorId ||

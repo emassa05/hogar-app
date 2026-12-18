@@ -7,13 +7,13 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../households/domain/household_entities.dart';
 import '../../../tasks/presentation/task_controllers.dart';
 import '../../../tasks/presentation/task_strings.dart';
-import '../../../tasks/presentation/widgets/task_sheets.dart';
 import '../../../tasks/presentation/widgets/task_widgets.dart';
 import '../../domain/task_comment.dart';
 import '../comment_controller.dart';
@@ -79,7 +79,7 @@ class _TaskCommentsSectionState extends ConsumerState<TaskCommentsSection> {
 
   Future<void> _openActions(TaskComment comment, bool isAdmin) async {
     final mine = comment.author.userId == widget.userId;
-    final choice = await showTaskSheet<CommentAction>(
+    final choice = await showAppSheet<CommentAction>(
       context,
       (_) => CommentActionsSheet(canChange: mine, canModerate: isAdmin),
     );
@@ -87,7 +87,7 @@ class _TaskCommentsSectionState extends ConsumerState<TaskCommentsSection> {
     final controller = ref.read(_provider.notifier);
     switch (choice) {
       case CommentAction.edit:
-        final text = await showTaskSheet<String>(
+        final text = await showAppSheet<String>(
           context,
           (_) => CommentTextSheet(
             title: CommentStrings.edit,
@@ -101,7 +101,7 @@ class _TaskCommentsSectionState extends ConsumerState<TaskCommentsSection> {
       case CommentAction.delete:
         await _report(controller.remove(comment.id));
       case CommentAction.moderate:
-        final reason = await showTaskSheet<String>(
+        final reason = await showAppSheet<String>(
           context,
           (_) => const CommentTextSheet(
             title: CommentStrings.moderate,

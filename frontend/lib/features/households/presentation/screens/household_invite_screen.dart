@@ -91,24 +91,7 @@ class _HouseholdInviteScreenState extends ConsumerState<HouseholdInviteScreen> {
           MemberRole.member,
         );
       case MemberAction.remove:
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text(HouseholdStrings.removeQuestion),
-            content: Text(member.displayName),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text(HouseholdStrings.cancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text(HouseholdStrings.confirm),
-              ),
-            ],
-          ),
-        );
-        if (confirmed ?? false) {
+        if (await confirmRemoval(context, member)) {
           await controller.removeMember(widget.householdId, member.userId);
         }
     }

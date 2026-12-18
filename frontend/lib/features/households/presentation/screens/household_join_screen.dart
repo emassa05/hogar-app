@@ -16,6 +16,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/validation/validators.dart';
 import '../../../../core/widgets/app_buttons.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/deadline_builder.dart';
 import '../../../../core/widgets/info_banner.dart';
@@ -77,26 +78,16 @@ class _HouseholdJoinScreenState extends ConsumerState<HouseholdJoinScreen> {
     if (!await _controller.accept() || !mounted) return;
     unawaited(AppHaptics.success());
     final id = ref.read(householdControllerProvider).household!.id;
-    final configure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(HouseholdStrings.setupPrompt),
-        content: const Text(HouseholdStrings.setupBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text(HouseholdStrings.setupLater),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(HouseholdStrings.setupProfile),
-          ),
-        ],
-      ),
+    final configure = await confirmWithSheet(
+      context,
+      title: HouseholdStrings.setupPrompt,
+      body: HouseholdStrings.setupBody,
+      confirmLabel: HouseholdStrings.setupProfile,
+      cancelLabel: HouseholdStrings.setupLater,
     );
     if (!mounted) return;
     context.goNamed(RouteNames.home);
-    if (configure == true) {
+    if (configure) {
       unawaited(
         context.pushNamed(
           RouteNames.householdProfile,

@@ -6,13 +6,13 @@ import '../../../../core/network/request_options.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../tasks/domain/task_entities.dart';
 import '../../../tasks/presentation/task_strings.dart';
-import '../../../tasks/presentation/widgets/task_widgets.dart';
 import '../swap_controllers.dart';
 import '../swap_strings.dart';
 import 'swap_widgets.dart';
@@ -78,7 +78,7 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
   }
 
   Future<void> _choose(List<SwapCandidate> candidates) async {
-    final chosen = await showTaskSheet<SwapCandidate>(
+    final chosen = await showAppSheet<SwapCandidate>(
       context,
       (_) => SwapCandidateSheet(candidates: candidates),
     );

@@ -188,7 +188,7 @@ void main() {
       expect(server.removed, isFalse);
       await openMemberOptions(tester);
       await tapText(tester, HouseholdStrings.removeMember);
-      await tapText(tester, HouseholdStrings.confirm);
+      await tapText(tester, HouseholdStrings.removeMember);
       expect(server.removed, isTrue);
       expect(find.text('Pablo'), findsNothing);
       expect(
@@ -206,7 +206,7 @@ void main() {
     await pumpRouter(tester, server.respond);
     await openMemberOptions(tester);
     await tapText(tester, HouseholdStrings.removeMember);
-    await tapText(tester, HouseholdStrings.confirm);
+    await tapText(tester, HouseholdStrings.removeMember);
     expect(find.text('Pablo'), findsNothing);
     expect(find.text(HouseholdStrings.memberRemoved), findsOneWidget);
     expect(find.byType(ErrorBanner), findsOneWidget);
@@ -281,7 +281,7 @@ void main() {
                 .copyWith(id: 'user-new'),
           );
       await settle(tester);
-      await tapText(tester, HouseholdStrings.confirm);
+      await tapText(tester, HouseholdStrings.removeMember);
       expect(server.removed, isFalse);
       expect(
         screen.harness.adapter.requests.any(

@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../catalog/domain/catalog_entities.dart';
 import '../../../routines/presentation/routine_strings.dart';
@@ -381,72 +382,6 @@ class DeleteTaskSheet extends ConsumerWidget {
       ],
     );
   }
-}
-
-class SheetButtons extends StatelessWidget {
-  const SheetButtons({required this.primary, required this.busy, super.key});
-  final Widget primary;
-  final bool busy;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        primary,
-        const SizedBox(height: 8),
-        SecondaryButton(
-          label: AppStrings.cancel,
-          onPressed: busy ? null : () => Navigator.of(context).pop(),
-        ),
-      ],
-    ),
-  );
-}
-
-class DangerButton extends StatelessWidget {
-  const DangerButton({
-    required this.label,
-    required this.loading,
-    required this.onPressed,
-    super.key,
-  });
-  final String label;
-  final bool loading;
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    child: Material(
-      color: AppColors.iconDanger,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: loading ? null : onPressed,
-        borderRadius: BorderRadius.circular(14),
-        child: SizedBox(
-          height: 48,
-          child: Center(
-            child: loading
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.inverse,
-                    ),
-                  )
-                : Text(
-                    label,
-                    style: AppTypography.labelLarge.copyWith(
-                      color: AppColors.inverse,
-                    ),
-                  ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 enum TaskMenuAction { edit, reassign, proposeSwap, release, endRoutine, delete }

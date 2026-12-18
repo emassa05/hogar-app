@@ -12,6 +12,7 @@ import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
@@ -178,23 +179,15 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
 
   Future<void> _close({bool unplanned = false}) async {
     if (_dirty) {
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text(TaskStrings.discardTitle),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text(TaskStrings.keepEditing),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text(TaskStrings.discard),
-            ),
-          ],
-        ),
+      final discard = await confirmWithSheet(
+        context,
+        title: TaskStrings.discardTitle,
+        body: TaskStrings.discardBody,
+        confirmLabel: TaskStrings.discard,
+        cancelLabel: TaskStrings.keepEditing,
+        danger: true,
       );
-      if (!mounted || discard != true) return;
+      if (!mounted || !discard) return;
     }
     if (unplanned) {
       context.pushReplacementNamed(RouteNames.taskUnplanned);
@@ -208,7 +201,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   Future<void> _pickCategory() async {
     final categories = await ref.read(taskCategoriesProvider.future);
     if (!mounted) return;
-    final chosen = await showTaskSheet<TaskCategory>(
+    final chosen = await showAppSheet<TaskCategory>(
       context,
       (_) => CategorySheet(categories: categories, selected: _category?.key),
     );
@@ -526,7 +519,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   }
 
   Future<void> _pickDuration() async {
-    final minutes = await showTaskSheet<int>(
+    final minutes = await showAppSheet<int>(
       context,
       (_) => DurationSheet(initial: _duration),
     );

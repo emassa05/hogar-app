@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/session/session_controller.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../data/auth_repository_impl.dart';
 import '../auth_strings.dart';
 
@@ -19,23 +19,13 @@ class _LogoutButtonState extends ConsumerState<LogoutButton> {
   Future<void> _logout() async {
     final session = ref.read(sessionControllerProvider.notifier);
     final epoch = session.epoch;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text(AuthStrings.confirmLogout),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(AppStrings.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text(AuthStrings.logout),
-          ),
-        ],
-      ),
+    final confirmed = await confirmWithSheet(
+      context,
+      title: AuthStrings.confirmLogout,
+      body: AuthStrings.logoutBody,
+      confirmLabel: AuthStrings.logout,
     );
-    if (!mounted || confirmed != true || session.epoch != epoch) return;
+    if (!mounted || !confirmed || session.epoch != epoch) return;
     setState(() => _busy = true);
     try {
       final token = session.tokens?.refreshToken;

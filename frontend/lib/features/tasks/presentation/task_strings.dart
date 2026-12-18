@@ -55,6 +55,7 @@ abstract final class TaskStrings {
   static const closeTask = 'Cerrar tarea';
   static const discardTitle = '¿Descartar la tarea?';
   static const discard = 'Descartar';
+  static const discardBody = 'Se perderá lo que escribiste en esta tarea.';
   static const keepEditing = 'Seguir editando';
   static const margin = 'Con margen';
   static const overloaded = 'Sobrecargado';
