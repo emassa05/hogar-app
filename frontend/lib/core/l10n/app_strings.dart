@@ -8,7 +8,7 @@ abstract final class AppStrings {
   static const continueAction = 'Continuar';
   static const loading = 'Cargando';
   static const requiredField = 'Completa este campo.';
-  static const invalidPhone = 'Escribe un número de teléfono válido.';
+  static const invalidPhone = 'Ese número no es un teléfono chileno válido.';
   static const passwordLength = 'Usa entre 8 y 128 caracteres.';
   static const passwordUppercase = 'Añade una letra mayúscula.';
   static const passwordDigitOrSymbol = 'Añade un número o un símbolo.';
@@ -19,6 +19,7 @@ abstract final class AppStrings {
   static const hidePassword = 'Ocultar contraseña';
   static const countryChile = 'Chile, código de país +56';
   static const otp = 'Código de verificación de seis dígitos';
+  static const passwordStrength = 'Seguridad de la contraseña';
   static const safePassword = 'Contraseña segura';
   static const passwordMinimum = 'Al menos 8 caracteres';
   static const passwordCapital = 'Una letra mayúscula';

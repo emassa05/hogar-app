@@ -10,6 +10,8 @@ void main() {
       expect(PhoneValidator.isValid('+56987654321'), isTrue);
       for (final value in [
         '',
+        '+56 9 1234 5678',
+        '912345678',
         '+012345678',
         '+1234567',
         '+1234567890123456',

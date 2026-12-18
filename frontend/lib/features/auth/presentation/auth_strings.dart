@@ -1,4 +1,6 @@
 abstract final class AuthStrings {
+  static const logout = 'Cerrar sesión';
+  static const confirmLogout = '¿Quieres cerrar sesión en este dispositivo?';
   static const welcomeStart = 'La casa,\na partes ';
   static const welcomeAccent = 'justas.';
   static const welcomeBody =

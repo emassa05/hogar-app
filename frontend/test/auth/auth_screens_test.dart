@@ -21,6 +21,47 @@ Future<void> tapLabel(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('recovery reuses proof when returning from the password screen', (
+    tester,
+  ) async {
+    var confirmations = 0;
+    final dio = Dio()
+      ..httpClientAdapter = FakeHttpAdapter((request) async {
+        if (request.path.endsWith('/confirm')) {
+          confirmations++;
+          return jsonResponse({
+            'verification_token': 'proof',
+            'expires_at': DateTime.now()
+                .add(const Duration(minutes: 15))
+                .toIso8601String(),
+          });
+        }
+        return jsonResponse(verificationJson(), 202);
+      });
+    addTearDown(dio.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+          authRepositoryProvider.overrideWithValue(
+            AuthRepositoryImpl(AuthRemoteDataSource(dio)),
+          ),
+        ],
+        child: const HogarApp(),
+      ),
+    );
+    await tapLabel(tester, AuthStrings.existingAccount);
+    await tapLabel(tester, AuthStrings.forgotPassword);
+    await tester.enterText(find.byType(EditableText).first, '987654321');
+    await tapLabel(tester, AuthStrings.sendCode);
+    await tester.enterText(find.byType(EditableText).first, '482715');
+    await tapLabel(tester, 'Continuar');
+    expect(find.text(AuthStrings.saveAndEnter), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tapLabel(tester, 'Continuar');
+    expect(find.text(AuthStrings.saveAndEnter), findsOneWidget);
+    expect(confirmations, 1);
+  });
   testWidgets(
     'registration navigates from welcome to verified account and cannot go back to auth',
     (tester) async {
@@ -28,8 +69,16 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      final storage = MemoryTokenStorage();
+      var revoked = false;
       final dio = Dio()
         ..httpClientAdapter = FakeHttpAdapter((request) async {
+          if (request.path == '/auth/logout') {
+            revoked =
+                (request.data as Map<String, dynamic>)['refresh_token'] ==
+                'refresh';
+            return apiError('INTERNAL_ERROR', 500, {});
+          }
           if (request.path == '/auth/phone-verifications') {
             return jsonResponse(verificationJson(), 202);
           }
@@ -47,7 +96,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+            tokenStorageProvider.overrideWithValue(storage),
             authRepositoryProvider.overrideWithValue(
               AuthRepositoryImpl(AuthRemoteDataSource(dio)),
             ),
@@ -57,11 +106,24 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tapLabel(tester, AuthStrings.createAccount);
+      await tester.enterText(
+        find.byType(EditableText).first,
+        '+56 9 1234 5678',
+      );
+      await tapLabel(tester, AuthStrings.sendCode);
+      expect(
+        find.text('Ese número no es un teléfono chileno válido.'),
+        findsOneWidget,
+      );
       await tester.enterText(find.byType(EditableText).first, '987654321');
       await tapLabel(tester, AuthStrings.sendCode);
       await tester.enterText(find.byType(EditableText).first, '482715');
       await tapLabel(tester, AuthStrings.verify);
+      expect(find.text('Seguridad de la contraseña'), findsOneWidget);
+      expect(find.text('Contraseña segura'), findsNothing);
       await tester.enterText(find.byType(EditableText).first, 'Segura12');
+      await tester.pump();
+      expect(find.text('Contraseña segura'), findsOneWidget);
       await tapLabel(tester, 'Continuar');
       await tester.enterText(find.byType(EditableText).first, 'Marta');
       await tapLabel(tester, 'Continuar');
@@ -75,6 +137,14 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(AuthStrings.sendCode), findsNothing);
+      await tapLabel(tester, AuthStrings.logout);
+      await tapLabel(tester, 'Cancelar');
+      expect(storage.tokens, isNotNull);
+      await tapLabel(tester, AuthStrings.logout);
+      await tapLabel(tester, AuthStrings.logout);
+      expect(revoked, isTrue);
+      expect(storage.tokens, isNull);
+      expect(find.text(AuthStrings.createAccount), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

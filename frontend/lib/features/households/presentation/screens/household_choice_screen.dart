@@ -10,6 +10,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../auth/presentation/widgets/logout_button.dart';
 import '../household_controller.dart';
 import '../household_strings.dart';
 import '../widgets/household_layout.dart';
@@ -26,6 +27,7 @@ class HouseholdChoiceScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => HouseholdLayout(
     title: HouseholdStrings.start,
     showBack: context.canPop(),
+    footer: const LogoutButton(),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/avatar_circle.dart';
+import '../../../auth/presentation/widgets/logout_button.dart';
 import '../../../households/domain/household_entities.dart';
 import '../../../households/presentation/household_strings.dart';
 import '../../../households/presentation/widgets/household_layout.dart';
@@ -92,6 +93,7 @@ class MemberProfileScreen extends ConsumerWidget {
                             pathParameters: {'householdId': householdId},
                           ),
                         ),
+                        const LogoutButton(),
                       ],
                     )
                   else

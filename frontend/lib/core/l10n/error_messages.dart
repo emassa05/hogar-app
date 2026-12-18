@@ -2,6 +2,8 @@ import '../errors/api_error_code.dart';
 import '../errors/app_exception.dart';
 import '../errors/field_validation_error.dart';
 
+import 'app_strings.dart';
+
 abstract final class ErrorMessages {
   static String forException(AppException error) => switch (error) {
     NetworkException(:final kind) =>
@@ -105,6 +107,7 @@ abstract final class ErrorMessages {
   };
 
   static String forField(FieldValidationError error) => switch (error.code) {
+    'invalid_format' when error.fieldName == 'phone' => AppStrings.invalidPhone,
     'required' => 'Completa este campo.',
     'too_short' || 'password_too_short' => 'El texto es demasiado corto.',
     'too_long' => 'El texto supera el máximo permitido.',
