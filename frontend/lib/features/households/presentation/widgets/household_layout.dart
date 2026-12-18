@@ -6,6 +6,7 @@ import '../../../../core/l10n/app_strings.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/step_header.dart';
@@ -56,7 +57,19 @@ class HouseholdLayout extends StatelessWidget {
             : onBack ?? () => householdBack(context),
       ),
       footer: footer,
-      bottomBar: bottomBar,
+      bottomBar:
+          bottomBar ??
+          switch (ModalRoute.settingsOf(context)?.name) {
+            RouteNames.capacity ||
+            RouteNames.notificationSettings ||
+            RouteNames.memberProfile ||
+            RouteNames.profileEdit ||
+            RouteNames.householdEdit ||
+            RouteNames.settingsInvite => const AppTabBar(
+              current: AppTab.household,
+            ),
+            _ => null,
+          },
       child: child,
     ),
   );

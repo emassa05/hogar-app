@@ -143,20 +143,18 @@ class _HouseholdInviteScreenState extends ConsumerState<HouseholdInviteScreen> {
               onPressed: () => unawaited(_share(household, invitation)),
             )
           : null,
-      footer: PrimaryButton(
-        label: widget.settingsMode
-            ? HouseholdStrings.done
-            : HouseholdStrings.continueLabel,
-        compact: true,
-        onPressed: household == null || state.busy
-            ? null
-            : widget.settingsMode
-            ? () => context.goNamed(RouteNames.householdSettings)
-            : () => context.pushNamed(
-                RouteNames.householdProfile,
-                pathParameters: {'householdId': widget.householdId},
-              ),
-      ),
+      footer: widget.settingsMode
+          ? null
+          : PrimaryButton(
+              label: HouseholdStrings.continueLabel,
+              compact: true,
+              onPressed: household == null || state.busy
+                  ? null
+                  : () => context.pushNamed(
+                      RouteNames.householdProfile,
+                      pathParameters: {'householdId': widget.householdId},
+                    ),
+            ),
       child: widget.settingsMode && activeId != widget.householdId
           ? const Text(HouseholdStrings.inactiveHousehold)
           : household == null

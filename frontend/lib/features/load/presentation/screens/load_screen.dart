@@ -112,6 +112,10 @@ class _LoadContent extends ConsumerWidget {
                   label: LoadStrings.seeHistory,
                   onPressed: () => context.pushNamed(RouteNames.loadHistory),
                 ),
+                TextLinkButton(
+                  label: SuggestionStrings.title,
+                  onPressed: () => context.pushNamed(RouteNames.suggestions),
+                ),
                 if (myUserId != null &&
                     distribution.members.any(
                       (member) => member.member.userId == myUserId,

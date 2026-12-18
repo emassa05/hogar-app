@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/avatar_circle.dart';
 import '../../../../core/widgets/section_label.dart';
@@ -39,6 +40,7 @@ class LoadBreakdownScreen extends ConsumerWidget {
     final breakdown = ref.watch(memberLoadBreakdownProvider(userId));
     return AppScaffold(
       variant: ScaffoldVariant.household,
+      bottomBar: const AppTabBar(current: AppTab.load),
       header: StepHeader(
         title: LoadStrings.howItWorks,
         onBack: () => _back(context),

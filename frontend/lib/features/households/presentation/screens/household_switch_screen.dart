@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/result/result_value.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -11,8 +12,12 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_tab_bar.dart';
+import '../../../../core/widgets/avatar_circle.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../load/data/load_repository_impl.dart';
+import '../../../load/domain/load_distribution.dart';
 import '../household_controller.dart';
 import '../household_strings.dart';
 import '../widgets/household_layout.dart';
@@ -66,6 +71,7 @@ class HouseholdSwitchScreen extends ConsumerWidget {
     return HouseholdLayout(
       title: HouseholdStrings.myHouseholds,
       busy: flow.busy,
+      bottomBar: const AppTabBar(current: AppTab.household),
       onBack: () => context.goNamed(RouteNames.householdSettings),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -117,6 +123,7 @@ class HouseholdSwitchScreen extends ConsumerWidget {
                         description: HouseholdStrings.memberCount(
                           household.memberCount,
                         ),
+                        details: _HouseholdLoad(id: household.id),
                         supportingText: household.id == activeId
                             ? HouseholdStrings.activeHousehold
                             : HouseholdStrings.switchHousehold,
@@ -153,6 +160,61 @@ class HouseholdSwitchScreen extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+final _weeklyLoadProvider = FutureProvider.autoDispose
+    .family<LoadDistribution, String>((ref, id) async {
+      ref.watch(
+        sessionControllerProvider.select((session) => session.user?.id),
+      );
+      return (await ref
+              .watch(loadRepositoryProvider)
+              .distribution(id, period: LoadPeriod.week, date: DateTime.now()))
+          .valueOrThrow;
+    });
+
+class _HouseholdLoad extends ConsumerWidget {
+  const _HouseholdLoad({required this.id});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final load = ref.watch(_weeklyLoadProvider(id)).asData?.value;
+    if (load == null) return const SizedBox.shrink();
+    final userId = ref.watch(
+      sessionControllerProvider.select((session) => session.user?.id),
+    );
+    final members = load.members.where((item) => item.member.isActive);
+    final share = members
+        .where((item) => item.member.userId == userId)
+        .firstOrNull
+        ?.plannedSharePercent;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 4,
+          runSpacing: 4,
+          children: [
+            for (final item in members)
+              Tooltip(
+                message: item.member.displayName,
+                child: AvatarCircle(
+                  avatar: item.member.avatar,
+                  name: item.member.displayName,
+                  size: 32,
+                ),
+              ),
+          ],
+        ),
+        if (share != null)
+          Text(
+            HouseholdStrings.weeklyShare(share.round()),
+            style: AppTypography.bodySmall,
+          ),
+      ],
     );
   }
 }
