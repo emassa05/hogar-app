@@ -62,6 +62,10 @@ abstract final class TaskStrings {
       'Hay tareas parecidas cerca de esa fecha. Si es otra distinta, regístrala igualmente.';
   static const registerAnyway = 'Registrar igualmente';
   static const nobodyAssigned = 'Sin responsable';
+  static const closeTask = 'Cerrar tarea';
+  static const discardTitle = '¿Descartar la tarea?';
+  static const discard = 'Descartar';
+  static const keepEditing = 'Seguir editando';
   static const createTask = 'Crear tarea';
   static const openTask = 'Abrir tarea';
   static const taskDetail = 'Detalle de tarea';

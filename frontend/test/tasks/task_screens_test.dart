@@ -182,6 +182,34 @@ void main() {
     expect(delete.path, '$_tasksPath/task-1');
   });
 
+  testWidgets('closing a blank task skips confirmation', (tester) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const TaskFormScreen(householdId: 'household-1'),
+      _responder(),
+    );
+    await tester.tap(find.bySemanticsLabel(TaskStrings.closeTask));
+    await settle(tester);
+    expect(screen.location, '/tasks');
+  });
+  testWidgets('system back and close protect unsaved input', (tester) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const TaskFormScreen(householdId: 'household-1'),
+      _responder(),
+    );
+    await tester.enterText(find.byType(EditableText).last, 'Detalle');
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(TaskStrings.discardTitle), findsOneWidget);
+    await tapText(tester, TaskStrings.keepEditing);
+    expect(find.text('Detalle'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(TaskStrings.closeTask));
+    await settle(tester);
+    await tapText(tester, TaskStrings.discard);
+    expect(screen.location, '/tasks');
+  });
   testWidgets('C4 to C6 create a task assigned to me', (tester) async {
     final screen = await pumpN2Screen(
       tester,

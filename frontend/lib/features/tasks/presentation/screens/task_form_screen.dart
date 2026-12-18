@@ -16,6 +16,7 @@ import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/info_banner.dart';
+import '../../../../core/widgets/step_header.dart';
 import '../../../catalog/domain/catalog_entities.dart';
 import '../../../catalog/presentation/catalog_providers.dart';
 import '../../../households/domain/household_entities.dart';
@@ -77,8 +78,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           key: widget.task!.categoryKey,
           name: widget.task!.categoryName,
         );
-  late DateTime _dueDate =
-      widget.task?.dueDate ?? TaskDates.dateOnly(DateTime.now());
+  final _today = TaskDates.dateOnly(DateTime.now());
+  late DateTime _dueDate = widget.task?.dueDate ?? _today;
   late String? _dueTime = widget.task?.dueTime;
   late int _duration = widget.task?.estimatedDurationMinutes ?? 35;
   late int _effort = widget.task?.effort ?? 3;
@@ -158,11 +159,48 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     setState(() => _step++);
   }
 
-  void _previous() {
-    if (_step == 1) {
-      householdBack(context);
+  bool get _dirty =>
+      !_editing &&
+      (_title.text.isNotEmpty ||
+          _description.text.isNotEmpty ||
+          _category != null ||
+          _dueDate != _today ||
+          _dueTime != null ||
+          _routine ||
+          _duration != 35 ||
+          _effort != 3 ||
+          _mentalLoad != 3 ||
+          _priority != TaskPriority.medium ||
+          _people.isNotEmpty ||
+          _mode != AssignmentMode.assigned ||
+          _plan != null);
+
+  Future<void> _close({bool unplanned = false}) async {
+    if (_dirty) {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text(TaskStrings.discardTitle),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text(TaskStrings.keepEditing),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text(TaskStrings.discard),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || discard != true) return;
+    }
+    if (unplanned) {
+      context.pushReplacementNamed(RouteNames.taskUnplanned);
+    } else if (context.canPop()) {
+      context.pop();
     } else {
-      setState(() => _step--);
+      context.goNamed(RouteNames.tasks);
     }
   }
 
@@ -306,10 +344,12 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           )
         : FooterActions(
             children: [
-              if (_step > 1 && !_planningRoutine)
+              if (_step > 1)
                 SecondaryButton(
                   label: TaskStrings.back,
-                  onPressed: actions.busy ? null : _previous,
+                  onPressed: actions.busy
+                      ? null
+                      : () => setState(() => _step--),
                 ),
               if (_planningRoutine)
                 PrimaryButton(
@@ -337,7 +377,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                 ),
             ],
           );
-    return HouseholdLayout(
+    final layout = HouseholdLayout(
       title: _editing
           ? TaskStrings.editTask
           : _planningRoutine
@@ -345,7 +385,14 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           : TaskStrings.newTask,
       step: _editing || _planningRoutine ? null : _step,
       busy: actions.busy,
-      onBack: _editing ? null : _previous,
+      showBack: _editing,
+      trailing: _editing || actions.busy
+          ? null
+          : HeaderIconButton(
+              icon: AppIcons.close,
+              tooltip: TaskStrings.closeTask,
+              onPressed: () => _close(),
+            ),
       footer: footer,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -380,6 +427,14 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           ],
         ],
       ),
+    );
+    if (_editing) return layout;
+    return PopScope(
+      canPop: !_dirty && !actions.busy,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && !actions.busy) unawaited(_close());
+      },
+      child: layout,
     );
   }
 
@@ -422,6 +477,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         AppTextField(
           label: TaskStrings.description,
           controller: _description,
+          onChanged: (_) => setState(() {}),
           hintText: TaskStrings.descriptionHint,
           maxLength: 500,
           compact: true,
@@ -462,9 +518,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
             }),
           ),
           const SizedBox(height: 16),
-          _UnplannedEntryCard(
-            onTap: () => context.pushReplacementNamed(RouteNames.taskUnplanned),
-          ),
+          _UnplannedEntryCard(onTap: () => _close(unplanned: true)),
         ],
       ],
     );
