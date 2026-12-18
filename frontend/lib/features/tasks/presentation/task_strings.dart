@@ -2,6 +2,16 @@ import '../domain/task_entities.dart';
 import 'task_state.dart';
 
 abstract final class TaskStrings {
+  static String? timeRange(String? time) {
+    if (time == null) return null;
+    return switch (int.tryParse(time.split(':').first) ?? -1) {
+      >= 7 && < 13 => '7–13 h',
+      >= 13 && < 20 => '13–20 h',
+      >= 20 && < 23 => '20–23 h',
+      _ => time,
+    };
+  }
+
   static const tasks = 'Tareas';
   static const all = 'Todas';
   static const mine = 'Mías';
@@ -31,6 +41,7 @@ abstract final class TaskStrings {
   static const period = 'Periodo';
   static const thisWeek = 'Esta semana';
   static const thisMonth = 'Este mes';
+  static const resetFilters = 'Limpiar filtros';
   static const emptyTitle = 'No hay tareas aquí';
   static const emptyBody =
       'Prueba con otro día o cambia los filtros. También puedes crear una tarea nueva.';
@@ -51,6 +62,20 @@ abstract final class TaskStrings {
       'Hay tareas parecidas cerca de esa fecha. Si es otra distinta, regístrala igualmente.';
   static const registerAnyway = 'Registrar igualmente';
   static const nobodyAssigned = 'Sin responsable';
+  static const closeTask = 'Cerrar tarea';
+  static const discardTitle = '¿Descartar la tarea?';
+  static const discard = 'Descartar';
+  static const keepEditing = 'Seguir editando';
+  static const margin = 'Con margen';
+  static const overloaded = 'Sobrecargado';
+  static const atCapacity = 'Al límite';
+  static String weeklyLoad(double share, int? capacity) {
+    final percent = share
+        .toStringAsFixed(share == share.round() ? 0 : 1)
+        .replaceAll('.', ',');
+    return capacity == null ? '$percent %' : '$percent % de $capacity %';
+  }
+
   static const createTask = 'Crear tarea';
   static const openTask = 'Abrir tarea';
   static const taskDetail = 'Detalle de tarea';

@@ -12,6 +12,7 @@ import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../households/presentation/widgets/household_layout.dart';
 import '../../../tasks/domain/task_entities.dart';
+import '../../../tasks/presentation/task_controllers.dart';
 import '../../../tasks/presentation/task_strings.dart';
 import '../../../tasks/presentation/widgets/task_widgets.dart';
 import '../../domain/swap_request.dart';
@@ -83,6 +84,13 @@ class _SwapRequestScreenState extends ConsumerState<SwapRequestScreen> {
       sessionControllerProvider.select((session) => session.user?.id),
     );
     final request = value.valueOrNull;
+    HouseholdTask? taskFor(SwapSide? side) => side == null
+        ? null
+        : ref
+              .watch(taskDetailProvider(widget.householdId, side.taskId))
+              .valueOrNull;
+    final offered = taskFor(request?.offered);
+    final requestedTask = taskFor(request?.requested);
     return HouseholdLayout(
       title: SwapStrings.title,
       busy: actions.busy,
@@ -103,12 +111,30 @@ class _SwapRequestScreenState extends ConsumerState<SwapRequestScreen> {
             const SizedBox(height: 20),
             const SectionLabel(label: SwapStrings.theSwap),
             const SizedBox(height: 16),
-            _SideCard(side: request.offered, person: request.requester),
+            _SideCard(
+              task: offered,
+              side: request.offered,
+              person: request.requester,
+            ),
             if (request.requested case final requested?) ...[
               const SizedBox(height: 8),
               const SwapDivider(),
               const SizedBox(height: 8),
-              _SideCard(side: requested, person: request.recipient),
+              _SideCard(
+                task: requestedTask,
+                side: requested,
+                person: request.recipient,
+              ),
+              if (request.isPending &&
+                  offered != null &&
+                  requestedTask != null &&
+                  request.recipient != null)
+                SwapImpact(
+                  offered: offered,
+                  requested: requestedTask,
+                  requester: request.requester,
+                  recipient: request.recipient!,
+                ),
             ],
             if (request.message case final message?) ...[
               const SizedBox(height: 20),
@@ -124,7 +150,12 @@ class _SwapRequestScreenState extends ConsumerState<SwapRequestScreen> {
 }
 
 class _SideCard extends StatelessWidget {
-  const _SideCard({required this.side, required this.person});
+  final HouseholdTask? task;
+  const _SideCard({
+    required this.task,
+    required this.side,
+    required this.person,
+  });
   final SwapSide side;
   final TaskPerson? person;
   @override
@@ -133,7 +164,10 @@ class _SideCard extends StatelessWidget {
         ? SwapStrings.anyone
         : SwapStrings.gives(person!.displayName),
     title: side.title,
-    detail: TaskStrings.shortDate(side.dueDate),
+    detail: [
+      TaskStrings.shortDate(side.dueDate),
+      if (task != null) SwapStrings.points(participationPoints(task!)),
+    ].join(' · '),
     person: person,
   );
 }

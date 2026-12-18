@@ -1,4 +1,16 @@
 abstract final class SwapStrings {
+  static String points(double value) {
+    final amount = value
+        .toStringAsFixed(2)
+        .replaceFirst(RegExp(r'\.?0+$'), '')
+        .replaceAll('.', ',');
+    return '$amount puntos';
+  }
+
+  static String impact(String first, String second) =>
+      'Esta semana · $first · $second';
+  static String change(String name, double before, double after) =>
+      '$name ${before.round()} % → ${after.round()} %';
   static const propose = 'Proponer intercambio';
   static const proposeBody = 'Cambia esta tarea por una de otra persona';
   static const youGive = 'Tú entregas';
@@ -15,7 +27,9 @@ abstract final class SwapStrings {
   static const message = 'Mensaje (opcional)';
   static const messageHint = 'Por ejemplo, el sábado tengo médico';
   static const send = 'Enviar propuesta';
-  static const taskRequired = 'Elige la tarea que quieres a cambio.';
+  static const checking = 'Buscando tareas pendientes…';
+  static const unavailable =
+      'No se pudieron consultar las tareas. Vuelve a abrir el menú.';
   static const title = 'Intercambio';
   static const anyone = 'Cualquier integrante';
   static String waitingFor(String name) => 'Esperando a $name';

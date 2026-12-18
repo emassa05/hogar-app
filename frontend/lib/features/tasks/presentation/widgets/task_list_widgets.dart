@@ -184,7 +184,7 @@ class TaskTimelineRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final relative = TaskDates.daysBetween(today, task.dueDate) == 0
+    final relative = !task.dueDate.isBefore(today)
         ? null
         : TaskStrings.relativeDay(task.dueDate, today).toLowerCase();
     return IntrinsicHeight(
@@ -192,19 +192,20 @@ class TaskTimelineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 54,
+            width: 62,
             child: Padding(
               padding: const EdgeInsets.only(top: 16, right: 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
-                    task.dueTime ?? '—',
-                    style: AppTypography.dataBody.copyWith(
-                      height: 16 / 13,
-                      color: tone.accent,
+                  if (TaskStrings.timeRange(task.dueTime) case final range?)
+                    Text(
+                      range,
+                      style: AppTypography.dataBody.copyWith(
+                        height: 16 / 13,
+                        color: tone.accent,
+                      ),
                     ),
-                  ),
                   if (relative != null) ...[
                     const SizedBox(height: 1),
                     Text(

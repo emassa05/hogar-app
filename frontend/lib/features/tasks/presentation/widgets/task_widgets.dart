@@ -9,6 +9,7 @@ import '../../../households/domain/household_entities.dart';
 import '../../../load/presentation/member_colors.dart';
 import '../../domain/task_entities.dart';
 import '../task_category_visuals.dart';
+import '../task_strings.dart';
 
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({
@@ -273,7 +274,7 @@ class SheetAction extends StatelessWidget {
   final Color iconBackground;
   final String title;
   final String? body;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool danger;
   final Widget? trailing;
   final Color? background;
@@ -282,10 +283,13 @@ class SheetAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    enabled: onTap != null,
     label: [title, ?body].join('. '),
     excludeSemantics: true,
     child: Material(
-      color: background ?? Colors.transparent,
+      color: onTap == null
+          ? AppColors.sunken
+          : background ?? Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -626,17 +630,28 @@ class MemberChoice extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.detail,
+    this.load,
   });
   final Member member;
   final bool selected;
   final VoidCallback? onTap;
   final String? detail;
+  final ({double share, int? capacity})? load;
+  String? get status {
+    final capacity = load?.capacity;
+    if (capacity == null) return null;
+    if (load!.share == capacity) return TaskStrings.atCapacity;
+    return load!.share > capacity ? TaskStrings.overloaded : TaskStrings.margin;
+  }
+
+  String? get loadLabel =>
+      load == null ? null : TaskStrings.weeklyLoad(load!.share, load!.capacity);
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     enabled: onTap != null,
     selected: selected,
-    label: [member.displayName, ?detail].join('. '),
+    label: [member.displayName, ?detail, ?loadLabel, ?status].join('. '),
     excludeSemantics: true,
     child: InkWell(
       onTap: onTap,
@@ -674,6 +689,32 @@ class MemberChoice extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(member.displayName, style: AppTypography.cardTitle),
+                    if (load case final weekly?) ...[
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(loadLabel!, style: AppTypography.bodySmall),
+                          if (status case final label?) ValueTag(label),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      LinearProgressIndicator(
+                        value:
+                            (weekly.share /
+                                    (weekly.capacity == 0
+                                        ? 1
+                                        : weekly.capacity ?? 100))
+                                .clamp(0.0, 1.0),
+                        color: status == TaskStrings.overloaded
+                            ? AppColors.danger
+                            : AppColors.brand,
+                        backgroundColor: AppColors.sunken,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ],
                     if (detail != null) ...[
                       const SizedBox(height: 2),
                       Text(detail!, style: AppTypography.caption),
