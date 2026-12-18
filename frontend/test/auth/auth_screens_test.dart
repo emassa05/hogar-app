@@ -21,6 +21,47 @@ Future<void> tapLabel(WidgetTester tester, String label) async {
 }
 
 void main() {
+  testWidgets('recovery reuses proof when returning from the password screen', (
+    tester,
+  ) async {
+    var confirmations = 0;
+    final dio = Dio()
+      ..httpClientAdapter = FakeHttpAdapter((request) async {
+        if (request.path.endsWith('/confirm')) {
+          confirmations++;
+          return jsonResponse({
+            'verification_token': 'proof',
+            'expires_at': DateTime.now()
+                .add(const Duration(minutes: 15))
+                .toIso8601String(),
+          });
+        }
+        return jsonResponse(verificationJson(), 202);
+      });
+    addTearDown(dio.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+          authRepositoryProvider.overrideWithValue(
+            AuthRepositoryImpl(AuthRemoteDataSource(dio)),
+          ),
+        ],
+        child: const HogarApp(),
+      ),
+    );
+    await tapLabel(tester, AuthStrings.existingAccount);
+    await tapLabel(tester, AuthStrings.forgotPassword);
+    await tester.enterText(find.byType(EditableText).first, '987654321');
+    await tapLabel(tester, AuthStrings.sendCode);
+    await tester.enterText(find.byType(EditableText).first, '482715');
+    await tapLabel(tester, 'Continuar');
+    expect(find.text(AuthStrings.saveAndEnter), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tapLabel(tester, 'Continuar');
+    expect(find.text(AuthStrings.saveAndEnter), findsOneWidget);
+    expect(confirmations, 1);
+  });
   testWidgets(
     'registration navigates from welcome to verified account and cannot go back to auth',
     (tester) async {

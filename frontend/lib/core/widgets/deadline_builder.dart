@@ -15,8 +15,22 @@ class _DeadlineBuilderState extends State<DeadlineBuilder> {
   @override
   void initState() {
     super.initState();
+    _startTimer();
+  }
+
+  @override
+  void didUpdateWidget(DeadlineBuilder oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.deadline != oldWidget.deadline) _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    if (_seconds == 0) return;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && _seconds > 0) setState(() {});
+      if (!mounted) return;
+      setState(() {});
+      if (_seconds == 0) _timer?.cancel();
     });
   }
 
