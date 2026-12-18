@@ -1,6 +1,19 @@
+from datetime import timedelta
+from typing import Any
+
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import func, select
 
+from app.common.clock import today_in
+from app.common.database import get_database
+from app.modules.catalog.data import ACTIVITIES_BY_KEY, TEMPLATES, HouseholdTemplate
+from app.modules.households.dependencies import HouseholdContext
+from app.modules.routines.models import Routine
+from app.modules.routines.routine_service import RoutineService
+from app.modules.routines.scheduler import HORIZON_DAYS
+from app.modules.routines.schemas import CreateRoutineRequest, RoutineResponse
+from app.modules.tasks.models import Task
 from tests.factories import RegisteredUser, create_household, idempotency_headers, join_household
 
 
@@ -238,3 +251,115 @@ async def test_template_application_retains_author_after_departure(
     assert response.status_code == 200
     assert response.json()["applied_by"]["user_id"] == marta.user_id
     assert response.json()["applied_by"]["is_active"] is False
+
+
+async def apply_templates(
+    client: AsyncClient, user: RegisteredUser, household: dict[str, Any], *keys: str
+) -> None:
+    response = await client.post(
+        f"/households/{household['id']}/template-application",
+        json={"template_keys": list(keys)},
+        headers=idempotency_headers(user),
+    )
+    assert response.status_code == 201, response.text
+
+
+async def household_routines(
+    client: AsyncClient, user: RegisteredUser, household: dict[str, Any]
+) -> list[dict[str, Any]]:
+    response = await client.get(
+        f"/households/{household['id']}/routines", params={"limit": 100}, headers=user.headers
+    )
+    assert response.status_code == 200, response.text
+    return list(response.json()["items"])
+
+
+@pytest.mark.parametrize("template", TEMPLATES, ids=lambda template: template.key)
+async def test_each_template_creates_its_free_routines(
+    client: AsyncClient, marta: RegisteredUser, template: HouseholdTemplate
+) -> None:
+    household = await create_household(client, marta)
+
+    await apply_templates(client, marta, household, template.key)
+
+    routines = await household_routines(client, marta, household)
+    assert len(routines) == len(template.tasks)
+    for routine, task in zip(routines, template.tasks, strict=True):
+        activity = ACTIVITIES_BY_KEY[task.activity_key]
+        assert routine["title"] == activity.name
+        assert routine["activity_key"] == activity.key
+        assert routine["category_key"] == activity.category_key
+        assert routine["estimated_duration_minutes"] == activity.estimated_duration_minutes
+        assert routine["effort"] == activity.effort
+        assert routine["mental_load"] == activity.mental_load
+        assert routine["assignment"] == {"mode": "free", "member_ids": []}
+        assert routine["recurrence"] == {
+            "frequency": task.recurrence.frequency,
+            "weekdays": list(task.recurrence.weekdays) or None,
+            "day_of_month": task.recurrence.day_of_month,
+            "interval_days": task.recurrence.interval_days,
+        }
+
+
+async def test_template_tasks_are_listed_without_assignee(
+    client: AsyncClient, marta: RegisteredUser
+) -> None:
+    household = await create_household(client, marta)
+    await apply_templates(client, marta, household, "pets")
+    [walk] = [
+        routine
+        for routine in await household_routines(client, marta, household)
+        if routine["activity_key"] == "dog_walk"
+    ]
+
+    response = await client.get(
+        f"/households/{household['id']}/tasks",
+        params={"routine_id": walk["id"], "limit": 100},
+        headers=marta.headers,
+    )
+
+    tasks = response.json()["items"]
+    today = today_in(household["timezone"])
+    assert [task["due_date"] for task in tasks] == [
+        (today + timedelta(days=offset)).isoformat() for offset in range(HORIZON_DAYS)
+    ]
+    assert all(task["participations"][0]["assignee"] is None for task in tasks)
+
+
+async def test_starting_empty_creates_no_routines(
+    client: AsyncClient, marta: RegisteredUser
+) -> None:
+    household = await create_household(client, marta)
+
+    await apply_templates(client, marta, household)
+
+    assert await household_routines(client, marta, household) == []
+
+
+async def test_failed_routine_rolls_back_the_whole_application(
+    client: AsyncClient, marta: RegisteredUser, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    household = await create_household(client, marta)
+    original = RoutineService.create
+
+    async def fail_on_last_task(
+        service: RoutineService, context: HouseholdContext, request: CreateRoutineRequest
+    ) -> RoutineResponse:
+        if request.activity_key == "vet_appointments":
+            raise RuntimeError("Routine storage unavailable")
+        return await original(service, context, request)
+
+    monkeypatch.setattr(RoutineService, "create", fail_on_last_task)
+
+    response = await client.post(
+        f"/households/{household['id']}/template-application",
+        json={"template_keys": ["pets"]},
+        headers=idempotency_headers(marta),
+    )
+
+    assert response.status_code == 500
+    async with get_database().session_factory() as session:
+        assert await session.scalar(select(func.count()).select_from(Routine)) == 0
+        assert await session.scalar(select(func.count()).select_from(Task)) == 0
+    detail = await client.get(f"/households/{household['id']}", headers=marta.headers)
+    assert detail.json()["templates_applied"] is False

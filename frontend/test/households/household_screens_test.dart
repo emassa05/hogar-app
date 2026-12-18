@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/core/router/route_names.dart';
+import 'package:hogar_app/core/session/session_user.dart';
+import 'package:hogar_app/core/widgets/avatar_circle.dart';
 import 'package:hogar_app/features/households/presentation/household_strings.dart';
 import 'package:hogar_app/features/households/presentation/screens/household_choice_screen.dart';
 import 'package:hogar_app/features/households/presentation/screens/household_create_screen.dart';
@@ -115,6 +117,29 @@ void main() {
     await tester.pumpAndSettle();
     await tapText(tester, HouseholdStrings.continueLabel);
     expect(find.text(RouteNames.householdProfile), findsOneWidget);
+  });
+
+  testWidgets('A4 shows the character each member chose', (tester) async {
+    await pumpN2Screen(
+      tester,
+      const HouseholdInviteScreen(householdId: 'household-1'),
+      (request) async => request.path.endsWith('/invitation')
+          ? jsonResponse(invitationJson())
+          : jsonResponse({
+              ..._household(),
+              'members': [
+                {...memberJson(), 'avatar': 'green'},
+                {
+                  ...memberJson(id: 'user-2', role: 'member', isMe: false),
+                  'avatar': null,
+                },
+              ],
+            }),
+    );
+    final avatars = tester.widgetList<AvatarCircle>(find.byType(AvatarCircle));
+    expect(avatars.map((avatar) => avatar.avatar), [AvatarChoice.green]);
+    expect(find.text('M'), findsNothing);
+    expect(find.text('P'), findsOneWidget);
   });
 
   testWidgets('A4 shows a retry when the household cannot load', (
