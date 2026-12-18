@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/result/result_value.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -17,6 +19,7 @@ import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/step_header.dart';
 import '../../../load/domain/load_distribution.dart';
 import '../../../load/presentation/load_providers.dart';
+import '../../data/suggestion_repository_impl.dart';
 import '../../domain/suggestion_entities.dart';
 import '../suggestion_controller.dart';
 import '../suggestion_strings.dart';
@@ -43,9 +46,16 @@ class SuggestionsScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(suggestionControllerProvider),
         builder: (value) => value == null
             ? const SizedBox.shrink()
-            : value.items.isEmpty
-            ? _EmptySuggestions(board: value)
-            : _SuggestionList(board: value),
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (value.items.isEmpty)
+                    _EmptySuggestions(board: value)
+                  else
+                    _SuggestionList(board: value),
+                  const _PreviousSuggestions(),
+                ],
+              ),
       ),
     );
   }
@@ -191,6 +201,54 @@ class _EmptySuggestions extends ConsumerWidget {
             ],
           ),
         ),
+      ],
+    );
+  }
+}
+
+final _previousSuggestionsProvider = FutureProvider.autoDispose((ref) async {
+  final user = ref.watch(
+    sessionControllerProvider.select((session) => session.user),
+  );
+  final id = user?.activeHouseholdId;
+  if (id == null) return const <Suggestion>[];
+  ref.watch(
+    suggestionControllerProvider.select((state) => state.valueOrNull?.items),
+  );
+  final page =
+      (await ref
+              .watch(suggestionRepositoryProvider)
+              .list(
+                id,
+                statuses: const [
+                  SuggestionStatus.approved,
+                  SuggestionStatus.rejected,
+                  SuggestionStatus.dismissed,
+                  SuggestionStatus.obsolete,
+                ],
+              ))
+          .valueOrThrow;
+  return page.items.where((item) => !item.isOpen).toList();
+});
+
+class _PreviousSuggestions extends ConsumerWidget {
+  const _PreviousSuggestions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items = ref.watch(_previousSuggestionsProvider).asData?.value;
+    if (items == null || items.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 24),
+        const SectionLabel(label: SuggestionStrings.previous),
+        for (final item in items)
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(item.summary),
+            subtitle: Text(SuggestionStrings.outcomes[item.status]!),
+          ),
       ],
     );
   }

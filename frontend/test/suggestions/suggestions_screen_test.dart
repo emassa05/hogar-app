@@ -221,6 +221,35 @@ void main() {
     expect(find.text('Esta sugerencia ya no está disponible.'), findsOneWidget);
   });
 
+  testWidgets('load links to suggestions without pending changes', (
+    tester,
+  ) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const LoadScreen(),
+      suggestionResponder(page: suggestionPageJson([])),
+    );
+    await tapText(tester, 'Sugerencias');
+    expect(screen.location, '/load/suggestions');
+  });
+
+  testWidgets('resolved suggestions appear separately from pending actions', (
+    tester,
+  ) async {
+    final respond = suggestionResponder(page: suggestionPageJson([]));
+    await pumpN2Screen(tester, const SuggestionsScreen(), (request) async {
+      if (request.queryParameters['status'] ==
+          'approved,rejected,dismissed,obsolete') {
+        return jsonResponse(
+          suggestionPageJson([suggestionJson(status: 'approved')]),
+        );
+      }
+      return respond(request);
+    });
+    expect(find.text('Sugerencias anteriores'), findsOneWidget);
+    expect(find.text('Aprobada'), findsOneWidget);
+  });
+
   testWidgets('D1 opens the suggestions from the banner', (tester) async {
     final screen = await pumpN2Screen(
       tester,
