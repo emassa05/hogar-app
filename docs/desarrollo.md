@@ -9,7 +9,7 @@ Cómo preparar el entorno, ejecutar el proyecto y contribuir a `hogar-app`. Las 
 | [Docker](https://docs.docker.com/get-docker/) con Docker Compose | Reciente | PostgreSQL y Redis locales |
 | [uv](https://docs.astral.sh/uv/) | Reciente | Dependencias y entorno de Python |
 | Python | 3.13 | Backend (uv puede instalarlo con `uv python install 3.13`) |
-| [Flutter](https://docs.flutter.dev/get-started/install) | 3.32.x (estable) | Aplicación móvil |
+| [Flutter](https://docs.flutter.dev/get-started/install) | 3.44.0 o posterior (estable; CI usa 3.44.9) | Aplicación móvil |
 | Android SDK | API 33 o superior | Emulador o dispositivo para ejecutar la app |
 | JDK | 17 | Compilación de Android |
 
