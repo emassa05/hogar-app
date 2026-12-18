@@ -44,11 +44,13 @@ abstract final class NotificationStrings {
   static const uncertain =
       'No se pudo confirmar el guardado. Al reintentar, consultaremos los ajustes del servidor antes de volver a guardar.';
   static const muted = 'Silenciar todos los avisos';
-  static const lead = 'Anticipación en minutos';
-  static const leadHelp =
-      'De 5 a 10080 minutos. Deja el campo vacío para no recibir recordatorios previos.';
-  static const leadError =
-      'Introduce un número entero entre 5 y 10080, o deja el campo vacío.';
+  static const lead = 'Anticipación del recordatorio';
+  static const leadOptions = {
+    10: '10 min',
+    30: '30 min',
+    60: '1 h',
+    1440: '1 día',
+  };
   static const sharing = 'Reparto';
   static const quiet = 'Horario de descanso';
   static const quietHelp =

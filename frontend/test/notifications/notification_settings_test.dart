@@ -10,6 +10,7 @@ import 'package:hogar_app/core/session/token_pair.dart';
 import 'package:hogar_app/core/widgets/app_buttons.dart';
 import 'package:hogar_app/core/widgets/app_text_field.dart';
 import 'package:hogar_app/core/widgets/error_banner.dart';
+import 'package:hogar_app/core/widgets/selectable_chip.dart';
 import 'package:hogar_app/features/notifications/data/notification_settings_repository.dart';
 import 'package:hogar_app/features/notifications/domain/notification_settings.dart';
 import 'package:hogar_app/features/notifications/presentation/notification_settings_controller.dart';
@@ -266,12 +267,18 @@ void main() {
       expect(find.byType(SwitchListTile), findsNWidgets(9));
       expect(
         tester
-            .widget<AppTextField>(
-              find.widgetWithText(AppTextField, NotificationStrings.lead),
-            )
-            .controller!
-            .text,
-        '',
+            .widgetList<SelectableChip>(find.byType(SelectableChip))
+            .map((chip) => chip.label),
+        ['10 min', '30 min', '1 h', '1 día'],
+      );
+      await tapText(tester, '10 min');
+      await tapText(tester, '10 min');
+      expect(
+        tester
+            .widgetList<SelectableChip>(find.byType(SelectableChip))
+            .where((chip) => chip.selected)
+            .map((chip) => chip.label),
+        isEmpty,
       );
       expect(
         tester
@@ -304,7 +311,7 @@ void main() {
             : jsonResponse(requestBody(request));
       }, path: pagePath);
       await toggle(tester, 'task_due');
-      await enter(tester, NotificationStrings.lead, '10080');
+      await tapText(tester, '1 día');
       await enter(tester, NotificationStrings.start, '23:45');
       await enter(tester, NotificationStrings.end, '06:15');
       await tapText(tester, NotificationStrings.save);
@@ -318,12 +325,10 @@ void main() {
       );
       expect(
         tester
-            .widget<AppTextField>(
-              find.widgetWithText(AppTextField, NotificationStrings.lead),
-            )
-            .controller!
-            .text,
-        '10080',
+            .widgetList<SelectableChip>(find.byType(SelectableChip))
+            .where((chip) => chip.selected)
+            .map((chip) => chip.label),
+        ['1 día'],
       );
       fail = false;
       await tapText(tester, NotificationStrings.save);
@@ -336,22 +341,25 @@ void main() {
   );
 
   testWidgets(
-    'invalid lead or quiet hours block PUT, disabling quiet sends null',
+    'invalid quiet hours block PUT and legacy minutes survive saving',
     (tester) async {
       final screen = await pumpRouter(
         tester,
         (request) async => jsonResponse(
-          request.method == 'GET' ? settingsJson() : requestBody(request),
+          request.method == 'GET'
+              ? settingsJson(lead: 45)
+              : requestBody(request),
         ),
         path: pagePath,
       );
-      await enter(tester, NotificationStrings.lead, '4');
+      expect(
+        find.widgetWithText(AppTextField, NotificationStrings.lead),
+        findsNothing,
+      );
       await enter(tester, NotificationStrings.start, '24:00');
       await tapText(tester, NotificationStrings.save);
-      expect(find.text(NotificationStrings.leadError), findsOneWidget);
       expect(find.text(NotificationStrings.timeError), findsOneWidget);
       expect(screen.harness.adapter.requests.length, 1);
-      await enter(tester, NotificationStrings.lead, '');
       await toggle(tester, 'quiet');
       await tapText(tester, NotificationStrings.save);
       expect(
@@ -362,7 +370,7 @@ void main() {
         requestBody(
           screen.harness.adapter.requests.last,
         )['reminder_lead_minutes'],
-        isNull,
+        45,
       );
     },
   );
@@ -375,7 +383,7 @@ void main() {
         (request) async => jsonResponse(settingsJson()),
         path: pagePath,
       );
-      await enter(tester, NotificationStrings.lead, '45');
+      await tapText(tester, '1 h');
       final container = screen.harness.container;
       container
           .read(sessionControllerProvider.notifier)
@@ -389,12 +397,10 @@ void main() {
       expect(screen.harness.adapter.requests.length, 1);
       expect(
         tester
-            .widget<AppTextField>(
-              find.widgetWithText(AppTextField, NotificationStrings.lead),
-            )
-            .controller!
-            .text,
-        '45',
+            .widgetList<SelectableChip>(find.byType(SelectableChip))
+            .where((chip) => chip.selected)
+            .map((chip) => chip.label),
+        ['1 h'],
       );
     },
   );
@@ -408,7 +414,7 @@ void main() {
         if (request.method == 'PUT') return pending.future;
         return jsonResponse(settingsJson(lead: ++loads == 1 ? 30 : 10));
       }, path: pagePath);
-      await enter(tester, NotificationStrings.lead, '60');
+      await tapText(tester, '1 h');
       await tapText(tester, NotificationStrings.save);
       expect(
         tester.widget<PrimaryButton>(find.byType(PrimaryButton)).onPressed,
@@ -418,24 +424,20 @@ void main() {
       await settle(tester);
       expect(
         tester
-            .widget<AppTextField>(
-              find.widgetWithText(AppTextField, NotificationStrings.lead),
-            )
-            .controller!
-            .text,
-        '10',
+            .widgetList<SelectableChip>(find.byType(SelectableChip))
+            .where((chip) => chip.selected)
+            .map((chip) => chip.label),
+        ['10 min'],
       );
       pending.complete(jsonResponse(settingsJson(lead: 60)));
       await settle(tester);
       expect(find.text(NotificationStrings.saved), findsNothing);
       expect(
         tester
-            .widget<AppTextField>(
-              find.widgetWithText(AppTextField, NotificationStrings.lead),
-            )
-            .controller!
-            .text,
-        '10',
+            .widgetList<SelectableChip>(find.byType(SelectableChip))
+            .where((chip) => chip.selected)
+            .map((chip) => chip.label),
+        ['10 min'],
       );
     },
   );
@@ -483,18 +485,16 @@ void main() {
             : jsonResponse({'detail': 'Not Found'}, 404),
         path: pagePath,
       );
-      await enter(tester, NotificationStrings.lead, '45');
+      await tapText(tester, '1 h');
       await tapText(tester, NotificationStrings.save);
       expect(find.text(NotificationStrings.dependency), findsOneWidget);
       expect(find.text(NotificationStrings.saved), findsNothing);
       expect(
         tester
-            .widget<AppTextField>(
-              find.widgetWithText(AppTextField, NotificationStrings.lead),
-            )
-            .controller!
-            .text,
-        '45',
+            .widgetList<SelectableChip>(find.byType(SelectableChip))
+            .where((chip) => chip.selected)
+            .map((chip) => chip.label),
+        ['1 h'],
       );
       expect(screen.harness.adapter.requests.map((request) => request.method), [
         'GET',
@@ -527,7 +527,7 @@ void main() {
           : apiError('RATE_LIMITED', 429, {'retry_after_seconds': 1}),
       path: pagePath,
     );
-    await enter(tester, NotificationStrings.lead, '45');
+    await tapText(tester, '1 h');
     await tapText(tester, NotificationStrings.save);
     expect(
       tester.widget<PrimaryButton>(find.byType(PrimaryButton)).onPressed,
@@ -543,12 +543,10 @@ void main() {
     );
     expect(
       tester
-          .widget<AppTextField>(
-            find.widgetWithText(AppTextField, NotificationStrings.lead),
-          )
-          .controller!
-          .text,
-      '45',
+          .widgetList<SelectableChip>(find.byType(SelectableChip))
+          .where((chip) => chip.selected)
+          .map((chip) => chip.label),
+      ['1 h'],
     );
     expect(screen.harness.adapter.requests.length, 2);
   });
@@ -588,23 +586,19 @@ void main() {
     await settle(tester);
     expect(
       tester
-          .widget<AppTextField>(
-            find.widgetWithText(AppTextField, NotificationStrings.lead),
-          )
-          .controller!
-          .text,
-      '10',
+          .widgetList<SelectableChip>(find.byType(SelectableChip))
+          .where((chip) => chip.selected)
+          .map((chip) => chip.label),
+      ['10 min'],
     );
     old.complete(jsonResponse(settingsJson(lead: 10080)));
     await settle(tester);
     expect(
       tester
-          .widget<AppTextField>(
-            find.widgetWithText(AppTextField, NotificationStrings.lead),
-          )
-          .controller!
-          .text,
-      '10',
+          .widgetList<SelectableChip>(find.byType(SelectableChip))
+          .where((chip) => chip.selected)
+          .map((chip) => chip.label),
+      ['10 min'],
     );
     expect(tester.takeException(), isNull);
   });
