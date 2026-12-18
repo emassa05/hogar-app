@@ -7,6 +7,7 @@ import 'package:hogar_app/features/tasks/presentation/screens/task_form_screen.d
 import 'package:hogar_app/features/tasks/presentation/screens/tasks_screen.dart';
 import 'package:hogar_app/features/tasks/presentation/task_strings.dart';
 
+import '../load/load_fixtures.dart';
 import '../support/fake_http_adapter.dart';
 import '../support/n2_fixtures.dart';
 import '../support/n2_screen_harness.dart';
@@ -23,6 +24,15 @@ HttpResponder _responder({
   if (request.method != 'GET') {
     if (onWrite != null) return onWrite(request);
     return jsonResponse(detail ?? taskJson());
+  }
+  if (request.path.endsWith('/load')) {
+    return jsonResponse(
+      loadJson(
+        members: [
+          memberLoadJson(id: 'user-1', name: 'Ana', share: 12, capacity: 16),
+        ],
+      ),
+    );
   }
   if (request.path == _tasksPath) {
     final status = request.queryParameters['status'];
@@ -232,6 +242,8 @@ void main() {
     await tapText(tester, TaskStrings.continueLabel);
 
     expect(find.text(TaskStrings.whoTitle), findsOneWidget);
+    expect(find.text('12 % de 16 %'), findsOneWidget);
+    expect(find.text(TaskStrings.margin), findsOneWidget);
     await tapText(tester, TaskStrings.createTask);
 
     final create = _writes(screen).single;

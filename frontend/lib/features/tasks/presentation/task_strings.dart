@@ -66,6 +66,16 @@ abstract final class TaskStrings {
   static const discardTitle = '¿Descartar la tarea?';
   static const discard = 'Descartar';
   static const keepEditing = 'Seguir editando';
+  static const margin = 'Con margen';
+  static const overloaded = 'Sobrecargado';
+  static const atCapacity = 'Al límite';
+  static String weeklyLoad(double share, int? capacity) {
+    final percent = share
+        .toStringAsFixed(share == share.round() ? 0 : 1)
+        .replaceAll('.', ',');
+    return capacity == null ? '$percent %' : '$percent % de $capacity %';
+  }
+
   static const createTask = 'Crear tarea';
   static const openTask = 'Abrir tarea';
   static const taskDetail = 'Detalle de tarea';

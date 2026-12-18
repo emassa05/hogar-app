@@ -21,6 +21,7 @@ import '../../../catalog/domain/catalog_entities.dart';
 import '../../../catalog/presentation/catalog_providers.dart';
 import '../../../households/domain/household_entities.dart';
 import '../../../households/presentation/widgets/household_layout.dart';
+import '../../../load/presentation/load_providers.dart';
 import '../../../routines/presentation/routine_actions.dart';
 import '../../../routines/presentation/routine_plan.dart';
 import '../../../routines/presentation/routine_strings.dart';
@@ -640,6 +641,15 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   );
 
   Widget _assignmentStep(HouseholdDetail household) {
+    final week = ref.watch(currentWeekLoadProvider).valueOrNull;
+    final loads = {
+      if (week != null)
+        for (final item in week.members)
+          item.member.userId: (
+            share: week.plannedShareOf(item),
+            capacity: item.capacityPercent,
+          ),
+    };
     final isAdmin = household.myRole == MemberRole.admin;
     final members = [
       for (final member in household.members)
@@ -711,6 +721,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: MemberChoice(
+                load: loads[member.userId],
                 member: member,
                 selected:
                     _people.contains(member.userId) ||
