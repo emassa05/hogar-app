@@ -43,7 +43,8 @@ void main() {
           screen.location,
           '/households/household-1/members/${own ? 'me' : 'user-2'}/profile',
         );
-        expect(find.text(own ? 'Marti' : 'Pau'), findsOneWidget);
+        expect(find.text(own ? 'Marti' : 'Pau'), findsNWidgets(own ? 1 : 2));
+        if (!own) expect(find.text('Pablo'), findsNothing);
         expect(
           find.text(own ? HouseholdStrings.capacityUnset : '35 %'),
           findsOneWidget,
@@ -76,6 +77,10 @@ void main() {
         );
         expect(identity, findsOneWidget);
         expect(
+          tester.widget<AvatarCircle>(identity).name,
+          own ? 'Marta' : 'Pau',
+        );
+        expect(
           find.ancestor(of: identity, matching: find.byType(AppCard)),
           findsNothing,
         );
@@ -92,6 +97,7 @@ void main() {
           find.text(own ? HouseholdStrings.roleAdmin : HouseholdStrings.member),
           findsOneWidget,
         );
+        expect(find.text('Cerrar sesión'), own ? findsOneWidget : findsNothing);
         expect(
           find.text(HouseholdStrings.editProfile),
           own ? findsOneWidget : findsNothing,
@@ -124,7 +130,7 @@ void main() {
       }, path: '/households/household-1/members/user-2/profile');
       expect(find.byType(ErrorBanner), findsOneWidget);
       await tapText(tester, HouseholdStrings.retry);
-      expect(find.text('Pau'), findsOneWidget);
+      expect(find.text('Pau'), findsNWidgets(2));
       expect(
         screen.harness.adapter.requests.every(
           (request) => request.method == 'GET',

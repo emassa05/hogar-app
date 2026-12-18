@@ -1,6 +1,10 @@
+import 'dart:ui';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hogar_app/features/load/presentation/load_strings.dart';
 import 'package:hogar_app/features/load/presentation/screens/load_screen.dart';
+import 'package:hogar_app/features/load/presentation/widgets/distribution_card.dart';
 import 'package:hogar_app/features/suggestions/presentation/screens/suggestion_detail_screen.dart';
 import 'package:hogar_app/features/suggestions/presentation/screens/suggestions_screen.dart';
 import '../load/load_fixtures.dart';
@@ -219,6 +223,51 @@ void main() {
       suggestionResponder(page: pending),
     );
     expect(find.text('Esta sugerencia ya no está disponible.'), findsOneWidget);
+  });
+
+  testWidgets('load links to suggestions without pending changes', (
+    tester,
+  ) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const LoadScreen(),
+      suggestionResponder(
+        page: suggestionPageJson([]),
+        load: loadJson(
+          members: [memberLoadJson(id: 'user-1', name: 'Marta')],
+        ),
+      ),
+    );
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    await tester.pumpAndSettle();
+    expect(
+      tester.getCenter(find.text(LoadStrings.seeHistory)).dy,
+      tester.getCenter(find.text(LoadStrings.howItWorks)).dy,
+    );
+    expect(
+      tester.getTopLeft(find.text('Sugerencias')).dy,
+      greaterThan(tester.getBottomLeft(find.byType(DistributionCard)).dy),
+    );
+    await tapText(tester, 'Sugerencias');
+    expect(screen.location, '/load/suggestions');
+  });
+
+  testWidgets('resolved suggestions appear separately from pending actions', (
+    tester,
+  ) async {
+    final respond = suggestionResponder(page: suggestionPageJson([]));
+    await pumpN2Screen(tester, const SuggestionsScreen(), (request) async {
+      if (request.queryParameters['status'] ==
+          'approved,rejected,dismissed,obsolete') {
+        return jsonResponse(
+          suggestionPageJson([suggestionJson(status: 'approved')]),
+        );
+      }
+      return respond(request);
+    });
+    expect(find.text('Sugerencias anteriores'), findsOneWidget);
+    expect(find.text('Aprobada'), findsOneWidget);
   });
 
   testWidgets('D1 opens the suggestions from the banner', (tester) async {

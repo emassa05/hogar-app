@@ -7,6 +7,7 @@ import 'package:hogar_app/features/tasks/presentation/screens/task_form_screen.d
 import 'package:hogar_app/features/tasks/presentation/screens/tasks_screen.dart';
 import 'package:hogar_app/features/tasks/presentation/task_strings.dart';
 
+import '../load/load_fixtures.dart';
 import '../support/fake_http_adapter.dart';
 import '../support/n2_fixtures.dart';
 import '../support/n2_screen_harness.dart';
@@ -23,6 +24,15 @@ HttpResponder _responder({
   if (request.method != 'GET') {
     if (onWrite != null) return onWrite(request);
     return jsonResponse(detail ?? taskJson());
+  }
+  if (request.path.endsWith('/load')) {
+    return jsonResponse(
+      loadJson(
+        members: [
+          memberLoadJson(id: 'user-1', name: 'Ana', share: 12, capacity: 16),
+        ],
+      ),
+    );
   }
   if (request.path == _tasksPath) {
     final status = request.queryParameters['status'];
@@ -45,6 +55,33 @@ List<RequestOptions> _writes(N2Screen screen) => screen.harness.adapter.requests
     .toList();
 
 void main() {
+  testWidgets('tomorrow rows show only the exact time when available', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final tomorrow = isoDate(DateTime(now.year, now.month, now.day + 1));
+    await pumpN2Screen(
+      tester,
+      const TasksScreen(householdId: 'household-1'),
+      _responder(
+        upcoming: [
+          taskJson(dueDate: tomorrow, dueTime: '08:00'),
+          taskJson(
+            id: 'untimed',
+            title: 'Regar',
+            dueDate: tomorrow,
+            dueTime: null,
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Mañana'), findsOneWidget);
+    expect(find.text('mañana'), findsNothing);
+    expect(find.text('08:00'), findsOneWidget);
+    expect(find.text('Regar'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+    expect(find.text('–'), findsNothing);
+  });
   testWidgets('C1 groups overdue and upcoming tasks and filters by tab', (
     tester,
   ) async {
@@ -67,6 +104,7 @@ void main() {
     expect(find.text(TaskStrings.overdue), findsOneWidget);
     expect(find.text(TaskStrings.overdueTag), findsOneWidget);
     expect(find.text('Sacar el reciclaje'), findsOneWidget);
+    expect(find.text('18:30'), findsNWidgets(2));
     expect(find.text('Hoy'), findsOneWidget);
     expect(find.text('Poner la lavadora'), findsOneWidget);
 
@@ -79,13 +117,17 @@ void main() {
   });
 
   testWidgets('C2 shows the empty state', (tester) async {
-    await pumpN2Screen(
+    final screen = await pumpN2Screen(
       tester,
       const TasksScreen(householdId: 'household-1'),
       _responder(),
     );
 
     expect(find.text(TaskStrings.emptyTitle), findsOneWidget);
+    await tapText(tester, TaskStrings.mine);
+    await tapText(tester, TaskStrings.resetFilters);
+    await tapText(tester, TaskStrings.createTask);
+    expect(screen.location, '/tasks/new');
   });
 
   testWidgets('C18 takes a free task with an idempotency key', (tester) async {
@@ -170,6 +212,39 @@ void main() {
     expect(delete.path, '$_tasksPath/task-1');
   });
 
+  testWidgets('closing a blank task skips confirmation', (tester) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const TaskFormScreen(householdId: 'household-1'),
+      _responder(),
+    );
+    final close = find.bySemanticsLabel(TaskStrings.closeTask);
+    final title = find.text(TaskStrings.newTask);
+    final step = find.text('Paso 1 de 3');
+    expect(tester.getRect(close).right, lessThan(tester.getRect(title).left));
+    expect(tester.getRect(title).right, lessThan(tester.getRect(step).left));
+    await tester.tap(close);
+    await settle(tester);
+    expect(screen.location, '/tasks');
+  });
+  testWidgets('system back and close protect unsaved input', (tester) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const TaskFormScreen(householdId: 'household-1'),
+      _responder(),
+    );
+    await tester.enterText(find.byType(EditableText).last, 'Detalle');
+    await settle(tester);
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.text(TaskStrings.discardTitle), findsOneWidget);
+    await tapText(tester, TaskStrings.keepEditing);
+    expect(find.text('Detalle'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel(TaskStrings.closeTask));
+    await settle(tester);
+    await tapText(tester, TaskStrings.discard);
+    expect(screen.location, '/tasks');
+  });
   testWidgets('C4 to C6 create a task assigned to me', (tester) async {
     final screen = await pumpN2Screen(
       tester,
@@ -192,6 +267,8 @@ void main() {
     await tapText(tester, TaskStrings.continueLabel);
 
     expect(find.text(TaskStrings.whoTitle), findsOneWidget);
+    expect(find.text('12 % de 16 %'), findsOneWidget);
+    expect(find.text(TaskStrings.margin), findsOneWidget);
     await tapText(tester, TaskStrings.createTask);
 
     final create = _writes(screen).single;

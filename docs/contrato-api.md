@@ -604,10 +604,12 @@ S13, «Guardar y entrar».
 
 #### `PATCH /users/me`
 
+El campo opcional `border_color` usa la paleta de Avatar y se guarda en la cuenta, independientemente del personaje. El valor null restablece el borde predeterminado.
+
 Cambia el nombre de la cuenta, el personaje o el hogar activo. El hogar activo es el último usado (RF09).
 
 ```json
-{ "name": "Marta", "avatar": "sky", "active_household_id": "5d0f8e2a-1b3c-4d5e-8f60-718293a4b5c6" }
+{ "name": "Marta", "avatar": "sky", "border_color": "pink", "active_household_id": "5d0f8e2a-1b3c-4d5e-8f60-718293a4b5c6" }
 ```
 
 Todos los campos son opcionales, pero debe enviarse al menos uno. `active_household_id` debe ser un hogar del usuario; si no, responde `404 HOUSEHOLD_NOT_FOUND`.
@@ -1612,6 +1614,7 @@ User {
   phone: PhoneNumber
   name: string
   avatar: Avatar | null
+  border_color: Avatar | null
   active_household_id: Uuid | null
   created_at: Timestamp
 }
@@ -1665,6 +1668,7 @@ Member {
   name: string
   nickname: string | null
   avatar: Avatar | null
+  border_color: Avatar | null
   role: Role
   joined_at: Timestamp
   is_me: boolean
@@ -1694,6 +1698,7 @@ MemberProfile {
   name: string
   nickname: string | null
   avatar: Avatar | null
+  border_color: Avatar | null
   role: Role
   is_me: boolean
   proposed_capacity_percent: Percent | null

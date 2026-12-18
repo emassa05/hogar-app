@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/info_banner.dart';
@@ -75,7 +76,7 @@ class _UnplannedTaskScreenState extends ConsumerState<UnplannedTaskScreen> {
   Future<void> _pickCategory() async {
     final categories = await ref.read(taskCategoriesProvider.future);
     if (!mounted) return;
-    final chosen = await showTaskSheet<TaskCategory>(
+    final chosen = await showAppSheet<TaskCategory>(
       context,
       (_) => CategorySheet(categories: categories, selected: _category?.key),
     );
@@ -94,7 +95,7 @@ class _UnplannedTaskScreenState extends ConsumerState<UnplannedTaskScreen> {
   }
 
   Future<void> _pickDuration() async {
-    final minutes = await showTaskSheet<int>(
+    final minutes = await showAppSheet<int>(
       context,
       (_) => DurationSheet(initial: _minutes),
     );
@@ -122,7 +123,7 @@ class _UnplannedTaskScreenState extends ConsumerState<UnplannedTaskScreen> {
     final error = ref.read(taskActionsProvider(widget.householdId)).error;
     if (error is ApiException && error.code == ApiErrorCode.similarTasksFound) {
       actions.clearError();
-      final confirm = await showTaskSheet<bool>(
+      final confirm = await showAppSheet<bool>(
         context,
         (_) => SimilarTasksSheet(similar: SimilarTask.listFrom(error)),
       );

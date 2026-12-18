@@ -273,6 +273,117 @@ class _MemberLoadBreakdownProviderElement
   String get userId => (origin as MemberLoadBreakdownProvider).userId;
 }
 
+String _$weeklyLoadHash() => r'321f3e489241a8b8c7f4d7a0663399a170fe13e6';
+
+@ProviderFor(weeklyLoad)
+const weeklyLoadProvider = WeeklyLoadFamily();
+
+class WeeklyLoadFamily extends Family<AsyncValue<LoadDistribution>> {
+  const WeeklyLoadFamily();
+
+  WeeklyLoadProvider call(String householdId) {
+    return WeeklyLoadProvider(householdId);
+  }
+
+  @override
+  WeeklyLoadProvider getProviderOverride(
+    covariant WeeklyLoadProvider provider,
+  ) {
+    return call(provider.householdId);
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'weeklyLoadProvider';
+}
+
+class WeeklyLoadProvider extends AutoDisposeFutureProvider<LoadDistribution> {
+  WeeklyLoadProvider(String householdId)
+    : this._internal(
+        (ref) => weeklyLoad(ref as WeeklyLoadRef, householdId),
+        from: weeklyLoadProvider,
+        name: r'weeklyLoadProvider',
+        debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+            ? null
+            : _$weeklyLoadHash,
+        dependencies: WeeklyLoadFamily._dependencies,
+        allTransitiveDependencies: WeeklyLoadFamily._allTransitiveDependencies,
+        householdId: householdId,
+      );
+
+  WeeklyLoadProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.householdId,
+  }) : super.internal();
+
+  final String householdId;
+
+  @override
+  Override overrideWith(
+    FutureOr<LoadDistribution> Function(WeeklyLoadRef provider) create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: WeeklyLoadProvider._internal(
+        (ref) => create(ref as WeeklyLoadRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        householdId: householdId,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<LoadDistribution> createElement() {
+    return _WeeklyLoadProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is WeeklyLoadProvider && other.householdId == householdId;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, householdId.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+mixin WeeklyLoadRef on AutoDisposeFutureProviderRef<LoadDistribution> {
+  String get householdId;
+}
+
+class _WeeklyLoadProviderElement
+    extends AutoDisposeFutureProviderElement<LoadDistribution>
+    with WeeklyLoadRef {
+  _WeeklyLoadProviderElement(super.provider);
+
+  @override
+  String get householdId => (origin as WeeklyLoadProvider).householdId;
+}
+
 String _$currentWeekLoadHash() => r'0f99c6bbaf80b0d975bb997d6fa2618194fe82dc';
 
 @ProviderFor(currentWeekLoad)

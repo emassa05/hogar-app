@@ -6,23 +6,24 @@ import '../../../../core/network/request_options.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../../core/widgets/info_banner.dart';
 import '../../../tasks/domain/task_entities.dart';
 import '../../../tasks/presentation/task_strings.dart';
-import '../../../tasks/presentation/widgets/task_widgets.dart';
 import '../swap_controllers.dart';
 import '../swap_strings.dart';
 import 'swap_widgets.dart';
 
 typedef SwapCandidate = ({HouseholdTask task, Participation participation});
 
-String swapDetail(DateTime dueDate, String? dueTime, int? minutes) => [
-  TaskStrings.shortDate(dueDate),
-  if (dueTime != null && dueTime.length >= 5) dueTime.substring(0, 5),
-  if (minutes != null) TaskStrings.duration(minutes),
+String swapDetail(HouseholdTask task) => [
+  TaskStrings.shortDate(task.dueDate),
+  if (task.dueTime case final time?) time,
+  TaskStrings.duration(task.estimatedDurationMinutes),
+  SwapStrings.points(participationPoints(task)),
 ].join(' · ');
 
 List<SwapCandidate> swapCandidatesFor(
@@ -59,7 +60,6 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
   final _message = TextEditingController();
   final _action = IdempotentAction();
   SwapCandidate? _chosen;
-  bool _showErrors = false;
 
   @override
   void initState() {
@@ -78,19 +78,14 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
   }
 
   Future<void> _choose(List<SwapCandidate> candidates) async {
-    final chosen = await showTaskSheet<SwapCandidate>(
+    final chosen = await showAppSheet<SwapCandidate>(
       context,
       (_) => SwapCandidateSheet(candidates: candidates),
     );
     if (chosen != null) setState(() => _chosen = chosen);
   }
 
-  Future<void> _send() async {
-    final chosen = _chosen;
-    if (chosen == null) {
-      setState(() => _showErrors = true);
-      return;
-    }
+  Future<void> _send(SwapCandidate chosen) async {
     final message = _message.text.trim();
     final created = await ref
         .read(swapActionsProvider(widget.householdId).notifier)
@@ -107,7 +102,14 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
   Widget build(BuildContext context) {
     final actions = ref.watch(swapActionsProvider(widget.householdId));
     final candidates = ref.watch(swapCandidatesProvider(widget.householdId));
-    final chosen = _chosen;
+    final options = swapCandidatesFor(
+      candidates.valueOrNull ?? [],
+      widget.task,
+      widget.userId,
+    );
+    final chosen = options
+        .where((option) => option.participation.id == _chosen?.participation.id)
+        .firstOrNull;
     return SheetFrame(
       title: SwapStrings.propose,
       closable: true,
@@ -118,11 +120,7 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
             SwapSideCard(
               label: SwapStrings.youGive,
               title: widget.task.title,
-              detail: swapDetail(
-                widget.task.dueDate,
-                widget.task.dueTime,
-                widget.task.estimatedDurationMinutes,
-              ),
+              detail: swapDetail(widget.task),
               person: widget.mine.assignee,
             ),
             const SizedBox(height: 8),
@@ -132,12 +130,7 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
               value: candidates,
               onRetry: () =>
                   ref.invalidate(swapCandidatesProvider(widget.householdId)),
-              builder: (tasks) {
-                final options = swapCandidatesFor(
-                  tasks,
-                  widget.task,
-                  widget.userId,
-                );
+              builder: (_) {
                 return chosen == null
                     ? SwapSideCard(
                         label: SwapStrings.otherGives,
@@ -158,11 +151,7 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
                           chosen.participation.assignee!.displayName,
                         ),
                         title: chosen.task.title,
-                        detail: swapDetail(
-                          chosen.task.dueDate,
-                          chosen.task.dueTime,
-                          chosen.task.estimatedDurationMinutes,
-                        ),
+                        detail: swapDetail(chosen.task),
                         person: chosen.participation.assignee,
                         dashed: true,
                         trailing: const AppIcon(
@@ -173,20 +162,20 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
                       );
               },
             ),
+            if (chosen != null)
+              SwapImpact(
+                offered: widget.task,
+                requested: chosen.task,
+                requester: widget.mine.assignee!,
+                recipient: chosen.participation.assignee!,
+              ),
           ],
         ),
-        if (_showErrors && chosen == null)
-          const InfoBanner(
-            message: SwapStrings.taskRequired,
-            tone: BannerTone.danger,
-            icon: AppIcons.alertCircle,
-          )
-        else
-          const InfoBanner(
-            message: SwapStrings.balanceNote,
-            tone: BannerTone.warning,
-            icon: AppIcons.balance,
-          ),
+        const InfoBanner(
+          message: SwapStrings.balanceNote,
+          tone: BannerTone.warning,
+          icon: AppIcons.balance,
+        ),
         AppTextField(
           label: SwapStrings.message,
           controller: _message,
@@ -213,7 +202,7 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
                 label: SwapStrings.send,
                 compact: true,
                 loading: actions.busy,
-                onPressed: _send,
+                onPressed: chosen == null ? null : () => _send(chosen),
               ),
             ),
           ],
@@ -237,11 +226,7 @@ class SwapCandidateSheet extends StatelessWidget {
         SwapSideCard(
           label: candidate.participation.assignee!.displayName,
           title: candidate.task.title,
-          detail: swapDetail(
-            candidate.task.dueDate,
-            candidate.task.dueTime,
-            candidate.task.estimatedDurationMinutes,
-          ),
+          detail: swapDetail(candidate.task),
           person: candidate.participation.assignee,
           onTap: () => Navigator.of(context).pop(candidate),
         ),

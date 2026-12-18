@@ -11,8 +11,8 @@ import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
-import '../../../../core/widgets/avatar_circle.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../capacity/presentation/capacity_strings.dart';
 import '../../../notifications/presentation/notification_strings.dart';
@@ -43,29 +43,15 @@ class HouseholdSettingsScreen extends ConsumerWidget {
         identityChanged = true;
       }
     });
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        scrollable: true,
-        title: const Text(HouseholdStrings.leaveQuestion),
-        content: Text('${household.name}\n${HouseholdStrings.leaveHelp}'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text(HouseholdStrings.cancel),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(
-              foregroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(HouseholdStrings.leaveHousehold(household.name)),
-          ),
-        ],
-      ),
+    final confirmed = await confirmWithSheet(
+      context,
+      title: HouseholdStrings.leaveQuestion,
+      body: HouseholdStrings.leaveHelp,
+      confirmLabel: HouseholdStrings.leaveHousehold(household.name),
+      danger: true,
     );
     subscription.close();
-    if (confirmed != true ||
+    if (!confirmed ||
         identityChanged ||
         !context.mounted ||
         ref.read(sessionControllerProvider).user?.id != userId ||
@@ -96,26 +82,8 @@ class HouseholdSettingsScreen extends ConsumerWidget {
     final actorId = ref.read(sessionControllerProvider).user?.id;
     final actorEpoch = ref.read(sessionControllerProvider.notifier).epoch;
     if (action == MemberAction.remove) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text(HouseholdStrings.removeQuestion),
-          content: Text(
-            '${member.displayName}\n${HouseholdStrings.historyPreserved}',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: const Text(HouseholdStrings.cancel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: const Text(HouseholdStrings.confirm),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true || !context.mounted) return;
+      final confirmed = await confirmRemoval(context, member);
+      if (!confirmed || !context.mounted) return;
     }
     if (ref.read(sessionControllerProvider).user?.activeHouseholdId != id ||
         ref.read(sessionControllerProvider).user?.id != actorId ||
@@ -163,36 +131,11 @@ class HouseholdSettingsScreen extends ConsumerWidget {
         flow.savedPart.isNotEmpty && flow.household?.id == activeId
         ? AsyncData<HouseholdDetail?>(flow.household)
         : active;
-    final members = household.isLoading || household.hasError
-        ? null
-        : household.asData?.value?.members;
-    final ownMembers = members?.where((member) => member.isMe);
-    final ownMember = ownMembers == null || ownMembers.isEmpty
-        ? null
-        : ownMembers.first;
     return HouseholdLayout(
       title: HouseholdStrings.household,
-      onBack: () => context.goNamed(RouteNames.home),
+      showBack: false,
       busy: flow.busy,
       bottomBar: const AppTabBar(current: AppTab.household),
-      trailing: ownMember == null
-          ? null
-          : InkWell(
-              onTap: flow.busy
-                  ? null
-                  : () => context.pushNamed(
-                      RouteNames.memberProfile,
-                      pathParameters: {
-                        'householdId': household.requireValue!.id,
-                        'userId': 'me',
-                      },
-                    ),
-              child: AvatarCircle(
-                avatar: ownMember.avatar,
-                name: ownMember.displayName,
-                size: 40,
-              ),
-            ),
       child: household.when(
         skipLoadingOnRefresh: false,
         skipLoadingOnReload: false,
@@ -208,18 +151,9 @@ class HouseholdSettingsScreen extends ConsumerWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: HouseholdSettingsRow(
-                  icon: AppIcons.home,
-                  title: value?.name ?? HouseholdStrings.myHouseholds,
-                  description: value == null
-                      ? HouseholdStrings.noActiveHousehold
-                      : HouseholdStrings.memberCount(value.members.length),
-                  onPressed: flow.busy
-                      ? null
-                      : () => context.pushNamed(RouteNames.householdSwitch),
-                ),
+              Text(
+                value?.name ?? HouseholdStrings.noActiveHousehold,
+                style: AppTypography.titleLarge,
               ),
               const SizedBox(height: 16),
               if (value != null) ...[
@@ -274,6 +208,11 @@ class HouseholdSettingsScreen extends ConsumerWidget {
                 ],
               ],
               const SizedBox(height: 16),
+              const Text(
+                HouseholdStrings.settings,
+                style: AppTypography.titleMedium,
+              ),
+              const SizedBox(height: 12),
               AppCard(
                 padding: EdgeInsets.zero,
                 child: Column(

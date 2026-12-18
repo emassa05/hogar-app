@@ -11,7 +11,13 @@ Map<String, dynamic> notificationJson({
   'household_id': 'household-1',
   'title': title,
   'body': body,
-  'data': {'task_id': 'task-1'},
+  'data': switch (type) {
+    'swap_request' || 'swap_resolved' => {'swap_request_id': 'swap-1'},
+    'suggestion_pending' ||
+    'suggestion_resolved' => {'suggestion_id': 'suggestion-1'},
+    'member_joined' => {'user_id': 'user-2'},
+    _ => {'task_id': 'task-1'},
+  },
   'read_at': readAt,
   'created_at': (createdAt ?? DateTime.now()).toUtc().toIso8601String(),
 };

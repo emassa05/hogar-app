@@ -8,8 +8,10 @@ import '../../../../core/router/route_names.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/floating_add_button.dart';
@@ -26,7 +28,6 @@ import '../task_state.dart';
 import '../task_strings.dart';
 import '../widgets/task_list_widgets.dart';
 import '../widgets/task_sheets.dart';
-import '../widgets/task_widgets.dart';
 
 class TasksScreen extends ConsumerWidget {
   const TasksScreen({required this.householdId, super.key});
@@ -39,7 +40,7 @@ class TasksScreen extends ConsumerWidget {
   ) async {
     final categories = await ref.read(taskCategoriesProvider.future);
     if (!context.mounted) return;
-    final choice = await showTaskSheet<TaskFilterChoice>(
+    final choice = await showAppSheet<TaskFilterChoice>(
       context,
       (_) => TaskFiltersSheet(filters: filters, categories: categories),
     );
@@ -60,7 +61,7 @@ class TasksScreen extends ConsumerWidget {
     DateTime today,
   ) async {
     ref.read(taskActionsProvider(householdId).notifier).clearError();
-    await showTaskSheet<HouseholdTask>(
+    await showAppSheet<HouseholdTask>(
       context,
       (_) => TakeTaskSheet(task: task, today: today),
     );
@@ -73,7 +74,7 @@ class TasksScreen extends ConsumerWidget {
     Participation participation,
   ) async {
     ref.read(taskActionsProvider(householdId).notifier).clearError();
-    await showTaskSheet<HouseholdTask>(
+    await showAppSheet<HouseholdTask>(
       context,
       (_) => CompleteTaskSheet(task: task, participation: participation),
     );
@@ -146,7 +147,17 @@ class TasksScreen extends ConsumerWidget {
             value: tasks,
             onRetry: () => ref.invalidate(taskListProvider(householdId)),
             builder: (data) => data.isEmpty
-                ? const _EmptyTasks()
+                ? _EmptyTasks(
+                    onReset:
+                        filters.isFiltered ||
+                            filters.assignee != AssigneeFilter.all ||
+                            filters.selectedDay !=
+                                TaskDates.dateOnly(DateTime.now())
+                        ? () => ref.invalidate(
+                            taskListFiltersControllerProvider(householdId),
+                          )
+                        : null,
+                  )
                 : _TaskTimeline(
                     data: data,
                     today: today,
@@ -241,32 +252,42 @@ class _TaskTimeline extends StatelessWidget {
 }
 
 class _EmptyTasks extends StatelessWidget {
-  const _EmptyTasks();
+  const _EmptyTasks({required this.onReset});
+  final VoidCallback? onReset;
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(top: 12),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
     child: AppCard(
-      padding: EdgeInsets.all(24),
+      padding: const EdgeInsets.all(24),
       child: Column(
         children: [
-          IconTile(
+          const IconTile(
             icon: AppIcons.checkCircleLarge,
             background: AppColors.successSubtle,
             color: AppColors.iconSuccess,
             size: 48,
           ),
-          SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 12),
+          const Text(
             TaskStrings.emptyTitle,
             style: AppTypography.titleMedium,
             textAlign: TextAlign.center,
           ),
-          SizedBox(height: 6),
-          Text(
+          const SizedBox(height: 6),
+          const Text(
             TaskStrings.emptyBody,
             style: AppTypography.bodySmall,
             textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 16),
+          if (onReset != null)
+            SecondaryButton(label: TaskStrings.resetFilters, onPressed: onReset)
+          else
+            PrimaryButton(
+              label: TaskStrings.createTask,
+              compact: true,
+              onPressed: () => context.pushNamed(RouteNames.taskCreate),
+            ),
         ],
       ),
     ),

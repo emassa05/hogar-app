@@ -163,23 +163,34 @@ void main() {
     expect(find.text('Pablo'), findsOneWidget);
   });
 
-  testWidgets('A10 formats the code, previews and joins', (tester) async {
-    final paths = <String>[];
-    await pumpN2Screen(tester, const HouseholdJoinScreen(), (request) async {
-      paths.add('${request.method} ${request.path}');
-      return request.method == 'POST'
-          ? jsonResponse(householdJson())
-          : jsonResponse(previewJson());
+  for (final configure in [true, false]) {
+    testWidgets('A10 previews and joins with profile setup: $configure', (
+      tester,
+    ) async {
+      final paths = <String>[];
+      await pumpN2Screen(tester, const HouseholdJoinScreen(), (request) async {
+        paths.add('${request.method} ${request.path}');
+        return request.method == 'POST'
+            ? jsonResponse(householdJson())
+            : jsonResponse(previewJson());
+      });
+      await tester.enterText(find.byType(EditableText), '7qk2m9xa');
+      await settle(tester);
+      expect(find.text('7QK2-M9XA'), findsOneWidget);
+      expect(find.text('Casa Los Robles'), findsOneWidget);
+      expect(find.text(HouseholdStrings.memberCount(4)), findsOneWidget);
+      await tapText(tester, HouseholdStrings.joinHome);
+      expect(paths, contains('POST /invitations/7QK2-M9XA/accept'));
+      await tapText(
+        tester,
+        configure ? HouseholdStrings.setupProfile : HouseholdStrings.setupLater,
+      );
+      expect(
+        find.text(configure ? RouteNames.householdProfile : RouteNames.home),
+        findsOneWidget,
+      );
     });
-    await tester.enterText(find.byType(EditableText), '7qk2m9xa');
-    await settle(tester);
-    expect(find.text('7QK2-M9XA'), findsOneWidget);
-    expect(find.text('Casa Los Robles'), findsOneWidget);
-    expect(find.text(HouseholdStrings.memberCount(4)), findsOneWidget);
-    await tapText(tester, HouseholdStrings.joinHome);
-    expect(paths, contains('POST /invitations/7QK2-M9XA/accept'));
-    expect(find.text(RouteNames.home), findsOneWidget);
-  });
+  }
 
   testWidgets('A10 shows an expired invitation on the field', (tester) async {
     await pumpN2Screen(

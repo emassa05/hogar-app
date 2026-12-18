@@ -7,11 +7,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_scaffold.dart';
+import '../../../../core/widgets/app_sheet.dart';
+import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/async_content.dart';
 import '../../../../core/widgets/avatar_circle.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/step_header.dart';
-import '../../../tasks/presentation/widgets/task_widgets.dart';
 import '../../domain/load_breakdown.dart';
 import '../../domain/load_distribution.dart';
 import '../../domain/load_figures.dart';
@@ -39,6 +40,7 @@ class LoadBreakdownScreen extends ConsumerWidget {
     final breakdown = ref.watch(memberLoadBreakdownProvider(userId));
     return AppScaffold(
       variant: ScaffoldVariant.household,
+      bottomBar: const AppTabBar(current: AppTab.load),
       header: StepHeader(
         title: LoadStrings.howItWorks,
         onBack: () => _back(context),
@@ -46,7 +48,7 @@ class LoadBreakdownScreen extends ConsumerWidget {
           icon: AppIcons.info,
           tooltip: LoadStrings.formulaTooltip,
           onPressed: () =>
-              showTaskSheet<void>(context, (_) => const _FormulaSheet()),
+              showAppSheet<void>(context, (_) => const _FormulaSheet()),
         ),
       ),
       child: AsyncContent<MemberLoadBreakdown?>(

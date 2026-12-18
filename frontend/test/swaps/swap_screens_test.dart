@@ -7,6 +7,7 @@ import 'package:hogar_app/features/tasks/presentation/screens/task_detail_screen
 import 'package:hogar_app/features/tasks/presentation/screens/tasks_screen.dart';
 import 'package:hogar_app/features/tasks/presentation/task_strings.dart';
 
+import '../load/load_fixtures.dart';
 import '../support/fake_http_adapter.dart';
 import '../support/n2_fixtures.dart';
 import '../support/n2_screen_harness.dart';
@@ -27,7 +28,7 @@ Map<String, dynamic> _theirs() => taskJson(
   participations: [
     participationJson(id: 'participation-2', assignee: _pablo()),
   ],
-);
+)..['estimated_duration_minutes'] = 35;
 
 Map<String, dynamic> _swapJson({
   String status = 'pending',
@@ -61,6 +62,7 @@ Map<String, dynamic> _swapJson({
 };
 
 HttpResponder _responder({
+  bool hasCandidates = true,
   Map<String, dynamic>? swap,
   List<Map<String, dynamic>> incoming = const [],
   ResponseBody Function(RequestOptions)? onWrite,
@@ -69,6 +71,19 @@ HttpResponder _responder({
     if (onWrite != null) return onWrite(request);
     return jsonResponse(swap ?? _swapJson(), 201);
   }
+  if (request.path.endsWith('/tasks/task-2')) return jsonResponse(_theirs());
+  if (request.path.endsWith('/load')) {
+    final members = [
+      memberLoadJson(id: 'user-1', name: 'Marta', share: 40),
+      memberLoadJson(id: 'user-2', name: 'Pablo', share: 60),
+    ];
+    (members.first['planned'] as Map<String, dynamic>)['load_index'] = 200;
+    (members.last['planned'] as Map<String, dynamic>)['load_index'] = 300;
+    final load = loadJson(start: todayIso(), end: todayIso(), members: members);
+    final totals = load['totals'] as Map<String, dynamic>;
+    (totals['planned'] as Map<String, dynamic>)['load_index'] = 500;
+    return jsonResponse(load);
+  }
   if (request.path == _swapsPath) {
     return jsonResponse({'items': incoming, 'next_cursor': null});
   }
@@ -76,7 +91,7 @@ HttpResponder _responder({
     return jsonResponse(swap ?? _swapJson());
   }
   if (request.path == '/households/household-1/tasks') {
-    return jsonResponse(taskPageJson([_mine(), _theirs()]));
+    return jsonResponse(taskPageJson([_mine(), if (hasCandidates) _theirs()]));
   }
   if (request.path.endsWith('/comments')) {
     return jsonResponse({'items': <Object>[], 'next_cursor': null});
@@ -95,6 +110,18 @@ List<RequestOptions> _writes(N2Screen screen) => screen.harness.adapter.requests
     .toList();
 
 void main() {
+  testWidgets('swap menu explains why there are no candidates', (tester) async {
+    await pumpN2Screen(
+      tester,
+      const TaskDetailScreen(householdId: 'household-1', taskId: 'task-1'),
+      _responder(hasCandidates: false),
+    );
+    await tester.tap(find.bySemanticsLabel(TaskStrings.moreActions));
+    await settle(tester);
+    await tapText(tester, SwapStrings.propose);
+    expect(find.text(SwapStrings.noCandidates), findsOneWidget);
+    expect(find.text(SwapStrings.send), findsNothing);
+  });
   testWidgets('C9 proposes swapping my task for another person task', (
     tester,
   ) async {
@@ -111,11 +138,17 @@ void main() {
     expect(find.text(SwapStrings.chooseHint(1)), findsOneWidget);
 
     await tapText(tester, SwapStrings.send);
-    expect(find.text(SwapStrings.taskRequired), findsOneWidget);
+    expect(find.text(SwapStrings.chooseTask), findsOneWidget);
     expect(_writes(screen), isEmpty);
 
     await tapText(tester, SwapStrings.chooseTask);
     await tapText(tester, 'Limpiar el baño');
+    expect(find.textContaining('62,5 puntos'), findsWidgets);
+    expect(find.textContaining('87,5 puntos'), findsOneWidget);
+    expect(
+      find.textContaining('Marta 40 % → 45 % · Pablo 60 % → 55 %'),
+      findsOneWidget,
+    );
     expect(find.text(SwapStrings.gives('Pablo')), findsOneWidget);
     await tester.enterText(
       find.byType(EditableText).last,
@@ -143,6 +176,12 @@ void main() {
       _responder(onWrite: (_) => jsonResponse(_swapJson(status: 'cancelled'))),
     );
 
+    expect(find.textContaining('62,5 puntos'), findsWidgets);
+    expect(find.textContaining('87,5 puntos'), findsOneWidget);
+    expect(
+      find.textContaining('Marta 40 % → 45 % · Pablo 60 % → 55 %'),
+      findsOneWidget,
+    );
     expect(find.text(SwapStrings.waitingFor('Pablo')), findsOneWidget);
     expect(find.text(SwapStrings.accept), findsNothing);
     await tapText(tester, SwapStrings.cancel);

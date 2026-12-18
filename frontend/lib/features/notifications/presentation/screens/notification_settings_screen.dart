@@ -85,7 +85,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   late bool _muted;
   late Set<String> _mutedTypes;
   late bool _quietEnabled;
-  late final TextEditingController _lead;
+  int? _lead;
   late final TextEditingController _start;
   late final TextEditingController _end;
   bool _dirty = false;
@@ -98,9 +98,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     _muted = settings.muted;
     _mutedTypes = settings.mutedTypes.toSet();
     _quietEnabled = settings.quietHours != null;
-    _lead = TextEditingController(
-      text: settings.reminderLeadMinutes?.toString() ?? '',
-    );
+    _lead = settings.reminderLeadMinutes;
     _start = TextEditingController(text: settings.quietHours?.start ?? '');
     _end = TextEditingController(text: settings.quietHours?.end ?? '');
   }
@@ -126,7 +124,6 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   @override
   void dispose() {
     _retryTimer?.cancel();
-    _lead.dispose();
     _start.dispose();
     _end.dispose();
     super.dispose();
@@ -143,7 +140,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
       muted: _muted,
       mutedTypes: _mutedTypes.toList(),
       quietHours: _quietEnabled ? QuietHours(_start.text, _end.text) : null,
-      reminderLeadMinutes: _lead.text.isEmpty ? null : int.parse(_lead.text),
+      reminderLeadMinutes: _lead,
     );
     final settings = await ref
         .read(notificationSettingsControllerProvider(widget.actor).notifier)
@@ -153,7 +150,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
       _muted = settings.muted;
       _mutedTypes = settings.mutedTypes.toSet();
       _quietEnabled = settings.quietHours != null;
-      _lead.text = settings.reminderLeadMinutes?.toString() ?? '';
+      _lead = settings.reminderLeadMinutes;
       _start.text = settings.quietHours?.start ?? '';
       _end.text = settings.quietHours?.end ?? '';
       _dirty = false;
@@ -230,43 +227,22 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             ['task_reminder', 'task_due', 'routine_without_candidate'],
             extra: [
               const SizedBox(height: 12),
+              const Text(NotificationStrings.lead),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final option in {
-                    10: '10 min',
-                    30: '30 min',
-                    60: '1 h',
-                    1440: '1 día',
-                  }.entries)
+                  for (final option in NotificationStrings.leadOptions.entries)
                     SelectableChip(
                       label: option.value,
-                      selected: int.tryParse(_lead.text) == option.key,
+                      selected: _lead == option.key,
                       onSelected: value.busy
                           ? null
-                          : (_) => _edit(() => _lead.text = '${option.key}'),
+                          : (selected) => _edit(
+                              () => _lead = selected ? option.key : null,
+                            ),
                     ),
                 ],
-              ),
-              const SizedBox(height: 12),
-              AppTextField(
-                label: NotificationStrings.lead,
-                controller: _lead,
-                enabled: !value.busy,
-                keyboardType: TextInputType.number,
-                helperText: NotificationStrings.leadHelp,
-                onChanged: (_) => _edit(() {}),
-                validator: (text) {
-                  if (text == null || text.isEmpty) return null;
-                  final minutes = int.tryParse(text);
-                  return RegExp(r'^[0-9]+$').hasMatch(text) &&
-                          minutes != null &&
-                          minutes >= 5 &&
-                          minutes <= 10080
-                      ? null
-                      : NotificationStrings.leadError;
-                },
               ),
             ],
           ),

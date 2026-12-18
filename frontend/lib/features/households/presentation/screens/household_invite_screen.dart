@@ -91,24 +91,7 @@ class _HouseholdInviteScreenState extends ConsumerState<HouseholdInviteScreen> {
           MemberRole.member,
         );
       case MemberAction.remove:
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text(HouseholdStrings.removeQuestion),
-            content: Text(member.displayName),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: const Text(HouseholdStrings.cancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text(HouseholdStrings.confirm),
-              ),
-            ],
-          ),
-        );
-        if (confirmed ?? false) {
+        if (await confirmRemoval(context, member)) {
           await controller.removeMember(widget.householdId, member.userId);
         }
     }
@@ -143,20 +126,18 @@ class _HouseholdInviteScreenState extends ConsumerState<HouseholdInviteScreen> {
               onPressed: () => unawaited(_share(household, invitation)),
             )
           : null,
-      footer: PrimaryButton(
-        label: widget.settingsMode
-            ? HouseholdStrings.done
-            : HouseholdStrings.continueLabel,
-        compact: true,
-        onPressed: household == null || state.busy
-            ? null
-            : widget.settingsMode
-            ? () => context.goNamed(RouteNames.householdSettings)
-            : () => context.pushNamed(
-                RouteNames.householdProfile,
-                pathParameters: {'householdId': widget.householdId},
-              ),
-      ),
+      footer: widget.settingsMode
+          ? null
+          : PrimaryButton(
+              label: HouseholdStrings.continueLabel,
+              compact: true,
+              onPressed: household == null || state.busy
+                  ? null
+                  : () => context.pushNamed(
+                      RouteNames.householdProfile,
+                      pathParameters: {'householdId': widget.householdId},
+                    ),
+            ),
       child: widget.settingsMode && activeId != widget.householdId
           ? const Text(HouseholdStrings.inactiveHousehold)
           : household == null

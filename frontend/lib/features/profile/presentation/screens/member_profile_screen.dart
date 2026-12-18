@@ -8,6 +8,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/avatar_circle.dart';
+import '../../../auth/presentation/widgets/logout_button.dart';
 import '../../../households/domain/household_entities.dart';
 import '../../../households/presentation/household_strings.dart';
 import '../../../households/presentation/widgets/household_layout.dart';
@@ -66,6 +67,7 @@ class MemberProfileScreen extends ConsumerWidget {
                       children: [
                         AvatarCircle(
                           avatar: value.avatar,
+                          borderChoice: value.borderColor,
                           name: value.name,
                           size: 140,
                         ),
@@ -92,6 +94,7 @@ class MemberProfileScreen extends ConsumerWidget {
                             pathParameters: {'householdId': householdId},
                           ),
                         ),
+                        const LogoutButton(),
                       ],
                     )
                   else
@@ -99,7 +102,8 @@ class MemberProfileScreen extends ConsumerWidget {
                       children: [
                         AvatarCircle(
                           avatar: value.avatar,
-                          name: value.name,
+                          borderChoice: value.borderColor,
+                          name: value.displayName,
                           size: 64,
                         ),
                         const SizedBox(width: 16),
@@ -107,7 +111,10 @@ class MemberProfileScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(value.name, style: AppTypography.titleLarge),
+                              Text(
+                                value.displayName,
+                                style: AppTypography.titleLarge,
+                              ),
                               const SizedBox(height: 8),
                               Text(
                                 value.role == MemberRole.admin
@@ -126,6 +133,7 @@ class MemberProfileScreen extends ConsumerWidget {
                       children: [
                         AvatarCircle(
                           avatar: value.avatar,
+                          borderChoice: value.borderColor,
                           name: value.displayName,
                           size: 44,
                         ),

@@ -3,11 +3,43 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/avatar_circle.dart';
 import '../../domain/household_entities.dart';
 import '../household_strings.dart';
 
 enum MemberAction { makeAdmin, makeMember, remove }
+
+Future<bool> confirmRemoval(BuildContext context, Member member) =>
+    confirmWithSheet(
+      context,
+      title: HouseholdStrings.removeQuestion,
+      body: HouseholdStrings.historyPreserved,
+      summary: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.sunken,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.borderSubtle),
+        ),
+        child: Row(
+          children: [
+            AvatarCircle(
+              avatar: member.avatar,
+              borderChoice: member.borderColor,
+              name: member.displayName,
+              size: 40,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(member.displayName, style: AppTypography.cardTitle),
+            ),
+          ],
+        ),
+      ),
+      confirmLabel: HouseholdStrings.removeMember,
+      danger: true,
+    );
 
 const _palette = [
   (
@@ -75,6 +107,7 @@ class MemberTile extends StatelessWidget {
               if (showCharacter && member.avatar != null)
                 AvatarCircle(
                   avatar: member.avatar,
+                  borderChoice: member.borderColor,
                   name: member.displayName,
                   size: 36,
                 )

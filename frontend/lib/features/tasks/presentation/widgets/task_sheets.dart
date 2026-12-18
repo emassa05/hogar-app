@@ -7,10 +7,13 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_icon.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/error_banner.dart';
 import '../../../catalog/domain/catalog_entities.dart';
 import '../../../routines/presentation/routine_strings.dart';
+import '../../../swaps/presentation/swap_controllers.dart';
 import '../../../swaps/presentation/swap_strings.dart';
+import '../../../swaps/presentation/widgets/propose_swap_sheet.dart';
 import '../../domain/task_entities.dart';
 import '../task_category_visuals.dart';
 import '../task_controllers.dart';
@@ -381,172 +384,127 @@ class DeleteTaskSheet extends ConsumerWidget {
   }
 }
 
-class SheetButtons extends StatelessWidget {
-  const SheetButtons({required this.primary, required this.busy, super.key});
-  final Widget primary;
-  final bool busy;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        primary,
-        const SizedBox(height: 8),
-        SecondaryButton(
-          label: AppStrings.cancel,
-          onPressed: busy ? null : () => Navigator.of(context).pop(),
-        ),
-      ],
-    ),
-  );
-}
-
-class DangerButton extends StatelessWidget {
-  const DangerButton({
-    required this.label,
-    required this.loading,
-    required this.onPressed,
-    super.key,
-  });
-  final String label;
-  final bool loading;
-  final VoidCallback onPressed;
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: label,
-    excludeSemantics: true,
-    child: Material(
-      color: AppColors.iconDanger,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        onTap: loading ? null : onPressed,
-        borderRadius: BorderRadius.circular(14),
-        child: SizedBox(
-          height: 48,
-          child: Center(
-            child: loading
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.inverse,
-                    ),
-                  )
-                : Text(
-                    label,
-                    style: AppTypography.labelLarge.copyWith(
-                      color: AppColors.inverse,
-                    ),
-                  ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 enum TaskMenuAction { edit, reassign, proposeSwap, release, endRoutine, delete }
 
-class TaskActionsSheet extends StatelessWidget {
+class TaskActionsSheet extends ConsumerWidget {
   const TaskActionsSheet({
     required this.task,
     required this.today,
     required this.canRelease,
+    required this.userId,
     this.canReassign = false,
     super.key,
   });
   final HouseholdTask task;
   final DateTime today;
   final bool canRelease;
+  final String? userId;
   final bool canReassign;
 
   @override
-  Widget build(BuildContext context) => SheetFrame(
-    title: task.title,
-    subtitle: [
-      task.categoryName,
-      TaskStrings.dueLabel(task, today),
-      ...task.assignees.map((person) => person.displayName),
-    ].join(' · '),
-    closable: true,
-    leading: CategoryBadge(
-      categoryKey: task.categoryKey,
-      size: 42,
-      iconSize: 24,
-      radius: 12,
-    ),
-    children: [
-      if (!task.isCompleted || canRelease)
+  Widget build(BuildContext context, WidgetRef ref) {
+    final candidates = canRelease
+        ? ref.watch(swapCandidatesProvider(task.householdId))
+        : null;
+    final reason = candidates?.when(
+      data: (tasks) => swapCandidatesFor(tasks, task, userId!).isEmpty
+          ? SwapStrings.noCandidates
+          : null,
+      loading: () => SwapStrings.checking,
+      error: (_, _) => SwapStrings.unavailable,
+    );
+    return SheetFrame(
+      title: task.title,
+      subtitle: [
+        task.categoryName,
+        TaskStrings.dueLabel(task, today),
+        ...task.assignees.map((person) => person.displayName),
+      ].join(' · '),
+      closable: true,
+      leading: CategoryBadge(
+        categoryKey: task.categoryKey,
+        size: 42,
+        iconSize: 24,
+        radius: 12,
+      ),
+      children: [
+        if (!task.isCompleted || canRelease)
+          SheetActionGroup(
+            actions: [
+              if (!task.isCompleted)
+                SheetAction(
+                  icon: AppIcons.pencil,
+                  iconColor: AppColors.iconBrand,
+                  iconBackground: AppColors.categoryOneSubtle,
+                  title: TaskStrings.editTask,
+                  body: TaskStrings.editTaskBody,
+                  onTap: () => Navigator.of(context).pop(TaskMenuAction.edit),
+                ),
+              if (canReassign)
+                SheetAction(
+                  icon: AppIcons.users,
+                  iconColor: AppColors.categorySixText,
+                  iconBackground: AppColors.categorySixSubtle,
+                  title: TaskStrings.reassign,
+                  body: TaskStrings.reassignBody,
+                  onTap: () =>
+                      Navigator.of(context).pop(TaskMenuAction.reassign),
+                ),
+              if (canRelease)
+                SheetAction(
+                  icon: AppIcons.swap,
+                  iconColor: AppColors.iconBrand,
+                  iconBackground: AppColors.brandSubtle,
+                  title: SwapStrings.propose,
+                  body: reason ?? SwapStrings.proposeBody,
+                  showChevron: reason == null,
+                  onTap: reason != null
+                      ? null
+                      : () => Navigator.of(
+                          context,
+                        ).pop(TaskMenuAction.proposeSwap),
+                ),
+              if (canRelease)
+                SheetAction(
+                  icon: AppIcons.hand,
+                  iconColor: AppColors.categorySixText,
+                  iconBackground: AppColors.categorySixSubtle,
+                  title: TaskStrings.release,
+                  body: TaskStrings.releaseBody,
+                  onTap: () =>
+                      Navigator.of(context).pop(TaskMenuAction.release),
+                ),
+            ],
+          ),
         SheetActionGroup(
           actions: [
-            if (!task.isCompleted)
+            if (task.routineId != null)
               SheetAction(
-                icon: AppIcons.pencil,
-                iconColor: AppColors.iconBrand,
-                iconBackground: AppColors.categoryOneSubtle,
-                title: TaskStrings.editTask,
-                body: TaskStrings.editTaskBody,
-                onTap: () => Navigator.of(context).pop(TaskMenuAction.edit),
-              ),
-            if (canReassign)
-              SheetAction(
-                icon: AppIcons.users,
-                iconColor: AppColors.categorySixText,
-                iconBackground: AppColors.categorySixSubtle,
-                title: TaskStrings.reassign,
-                body: TaskStrings.reassignBody,
-                onTap: () => Navigator.of(context).pop(TaskMenuAction.reassign),
-              ),
-            if (canRelease)
-              SheetAction(
-                icon: AppIcons.swap,
-                iconColor: AppColors.iconBrand,
-                iconBackground: AppColors.brandSubtle,
-                title: SwapStrings.propose,
-                body: SwapStrings.proposeBody,
+                icon: AppIcons.repeat,
+                iconColor: AppColors.iconDanger,
+                iconBackground: AppColors.dangerSubtle,
+                title: RoutineStrings.endRoutine,
+                body: RoutineStrings.endRoutineBody,
+                danger: true,
+                showChevron: false,
                 onTap: () =>
-                    Navigator.of(context).pop(TaskMenuAction.proposeSwap),
+                    Navigator.of(context).pop(TaskMenuAction.endRoutine),
               ),
-            if (canRelease)
-              SheetAction(
-                icon: AppIcons.hand,
-                iconColor: AppColors.categorySixText,
-                iconBackground: AppColors.categorySixSubtle,
-                title: TaskStrings.release,
-                body: TaskStrings.releaseBody,
-                onTap: () => Navigator.of(context).pop(TaskMenuAction.release),
-              ),
-          ],
-        ),
-      SheetActionGroup(
-        actions: [
-          if (task.routineId != null)
             SheetAction(
-              icon: AppIcons.repeat,
+              icon: AppIcons.trash,
               iconColor: AppColors.iconDanger,
               iconBackground: AppColors.dangerSubtle,
-              title: RoutineStrings.endRoutine,
-              body: RoutineStrings.endRoutineBody,
+              title: TaskStrings.deleteTask,
+              body: TaskStrings.deleteTaskBody,
               danger: true,
               showChevron: false,
-              onTap: () => Navigator.of(context).pop(TaskMenuAction.endRoutine),
+              onTap: () => Navigator.of(context).pop(TaskMenuAction.delete),
             ),
-          SheetAction(
-            icon: AppIcons.trash,
-            iconColor: AppColors.iconDanger,
-            iconBackground: AppColors.dangerSubtle,
-            title: TaskStrings.deleteTask,
-            body: TaskStrings.deleteTaskBody,
-            danger: true,
-            showChevron: false,
-            onTap: () => Navigator.of(context).pop(TaskMenuAction.delete),
-          ),
-        ],
-      ),
-    ],
-  );
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class TaskFiltersSheet extends StatefulWidget {

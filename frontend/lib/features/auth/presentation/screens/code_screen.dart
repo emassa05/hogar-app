@@ -42,21 +42,35 @@ class CodeScreen extends ConsumerStatefulWidget {
 
 class _CodeScreenState extends ConsumerState<CodeScreen> {
   String _code = '';
-  bool _verified = false;
+  bool _advancing = false;
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
+    if (ref.read(authControllerProvider).proof != null) {
+      _openPassword();
+      return;
+    }
     final confirmed = await ref
         .read(authControllerProvider.notifier)
         .confirmCode(_code);
     if (!confirmed || !mounted) return;
-    setState(() => _verified = true);
+    setState(() => _advancing = true);
     unawaited(AppHaptics.success());
     final reduced = MediaQuery.disableAnimationsOf(context);
     await Future<void>.delayed(
       reduced ? Duration.zero : MotionTokens.entrance * 2,
     );
     if (!mounted) return;
+    setState(() => _advancing = false);
+    _openPassword();
+  }
+
+  void _openPassword() {
+    final proof = ref.read(authControllerProvider).proof;
+    if (proof == null || !proof.expiresAt.isAfter(DateTime.now())) {
+      setState(() {});
+      return;
+    }
     unawaited(
       context.pushNamed(
         widget.recovery
@@ -67,7 +81,6 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   }
 
   Future<void> _resend() async {
-    setState(() => _verified = false);
     await ref.read(authControllerProvider.notifier).resendCode();
   }
 
@@ -117,6 +130,8 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(authControllerProvider);
     final verification = state.verification;
+    final proof = state.proof;
+    final verified = proof != null;
     final error = state.error;
     final codeError = error is ApiException && _codeErrors.contains(error.code)
         ? error
@@ -148,21 +163,21 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
       bannerError: codeError == null ? error : null,
       onRetry: () => unawaited(_submit()),
       footer: DeadlineBuilder(
-        deadline: verification?.expiresAt,
+        deadline: proof?.expiresAt ?? verification?.expiresAt,
         builder: (context, remaining) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             PrimaryButton(
-              label: widget.recovery
+              label: widget.recovery || verified
                   ? AppStrings.continueAction
                   : AuthStrings.verify,
               loading: state.busy,
               trailingIcon: widget.recovery ? AppIcons.arrowRight : null,
               onPressed:
-                  CodeValidator.isValidOtp(_code) &&
-                      remaining > 0 &&
-                      !exhausted &&
-                      !_verified
+                  remaining > 0 &&
+                      !_advancing &&
+                      (verified ||
+                          (CodeValidator.isValidOtp(_code) && !exhausted))
                   ? () => unawaited(_submit())
                   : null,
             ),
@@ -182,8 +197,8 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
         children: [
           OtpCodeField(
             errorPulse: state.errorPulse,
-            enabled: !state.busy && !_verified,
-            status: _verified
+            enabled: !state.busy && !verified,
+            status: verified
                 ? OtpStatus.success
                 : invalid
                 ? OtpStatus.error
@@ -196,8 +211,19 @@ class _CodeScreenState extends ConsumerState<CodeScreen> {
             },
           ),
           const SizedBox(height: 14),
-          if (_verified)
-            const FieldMessage.success(AuthStrings.codeCorrect)
+          if (proof != null)
+            DeadlineBuilder(
+              deadline: proof.expiresAt,
+              builder: (context, seconds) => seconds > 0
+                  ? const FieldMessage.success(AuthStrings.codeCorrect)
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const FieldMessage.error(AuthStrings.codeExpired),
+                        _resendRow(verification?.resendAvailableAt, state.busy),
+                      ],
+                    ),
+            )
           else ...[
             if (codeError != null &&
                 codeError.code != ApiErrorCode.verificationResendTooSoon) ...[

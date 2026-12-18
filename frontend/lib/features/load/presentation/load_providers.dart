@@ -79,6 +79,15 @@ Future<MemberLoadBreakdown?> memberLoadBreakdown(Ref ref, String userId) async {
 }
 
 @riverpod
+Future<LoadDistribution> weeklyLoad(Ref ref, String householdId) async {
+  ref.watch(sessionControllerProvider.select((session) => session.user?.id));
+  return (await ref
+          .watch(loadRepositoryProvider)
+          .distribution(householdId, period: LoadPeriod.week, date: _today()))
+      .valueOrThrow;
+}
+
+@riverpod
 Future<LoadDistribution?> currentWeekLoad(Ref ref) =>
     ref.watch(householdLoadProvider(LoadPeriod.week, _today()).future);
 

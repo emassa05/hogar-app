@@ -63,8 +63,11 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Result<SessionUser>> updateIdentity(
     String name,
-    AvatarChoice? avatar,
-  ) => capture(() => remote.updateIdentity(name, avatar));
+    AvatarChoice? avatar, {
+    AvatarChoice? borderColor,
+  }) => capture(
+    () => remote.updateIdentity(name, avatar, borderColor: borderColor),
+  );
   @override
   Future<Result<void>> logout(String refreshToken) =>
       capture(() => remote.logout(refreshToken));

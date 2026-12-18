@@ -119,8 +119,9 @@ class ProfileController extends _$ProfileController {
   Future<bool> saveIdentity(
     String name,
     String nickname,
-    AvatarChoice? avatar,
-  ) {
+    AvatarChoice? avatar, {
+    AvatarChoice? borderColor,
+  }) {
     final priorSavedPart = state.valueOrNull?.savedPart ?? '';
     return _run((operation) async {
       _checkIdentity(operation);
@@ -134,11 +135,17 @@ class ProfileController extends _$ProfileController {
       final normalizedNickname = nickname.trim().isEmpty
           ? null
           : nickname.trim();
-      if (normalizedName != user.name || avatar != user.avatar) {
+      if (normalizedName != user.name ||
+          avatar != user.avatar ||
+          (borderColor != null && borderColor != user.borderColor)) {
         final updated =
             (await ref
                     .read(authRepositoryProvider)
-                    .updateIdentity(normalizedName, avatar))
+                    .updateIdentity(
+                      normalizedName,
+                      avatar,
+                      borderColor: borderColor,
+                    ))
                 .valueOrThrow;
         _checkIdentity(operation);
         ref.read(sessionControllerProvider.notifier).confirmUser(updated);
@@ -147,6 +154,7 @@ class ProfileController extends _$ProfileController {
           state.requireValue.profile.copyWith(
             name: updated.name,
             avatar: updated.avatar,
+            borderColor: updated.borderColor,
           ),
           savedPart: HouseholdStrings.accountIdentitySaved,
         );

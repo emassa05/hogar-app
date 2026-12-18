@@ -1,6 +1,6 @@
 part of 'profile_controller.dart';
 
-String _$profileControllerHash() => r'a04ea6b0b43268e9878b77e062136fcd9978435c';
+String _$profileControllerHash() => r'caaeefa0dd49122f311ea4234ab4b42d174e5357';
 
 class _SystemHash {
   _SystemHash._();

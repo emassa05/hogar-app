@@ -1,4 +1,6 @@
 abstract final class HouseholdStrings {
+  static const borderColor = 'Color del borde';
+  static String borderOption(String color) => 'Borde $color';
   static const sensitiveArea = 'Zona sensible';
   static const leaveQuestion = '¿Abandonar este hogar?';
   static const leaveHelp =
@@ -86,6 +88,11 @@ abstract final class HouseholdStrings {
   static const appliedEmpty =
       'Empezaste con un hogar vacío. Podrás crear tareas cuando quieras.';
   static const codeHint = 'XXXX-XXXX';
+  static const setupProfile = 'Configurar mi perfil';
+  static const setupPrompt = '¿Quieres configurar tu perfil doméstico?';
+  static const setupBody =
+      'Define tu capacidad, disponibilidad y preferencias para el reparto de tareas. También puedes hacerlo más adelante.';
+  static const setupLater = 'Más adelante';
   static const joinNote =
       'Tu perfil doméstico es propio de cada hogar: podrás completarlo después de unirte.';
   static const nicknameHelp =
@@ -174,11 +181,13 @@ abstract final class HouseholdStrings {
       'sugiere cambios. Déjalo vacío para no recibir sugerencias.';
   static const imbalanceThresholdHint = 'Sin sugerencias';
   static const imbalanceThresholdRange = 'Escribe un número entre 1 y 100.';
-  static const done = 'Volver al hogar';
+  static String weeklyShare(int percent) =>
+      'Tu carga aquí esta semana: $percent%';
+  static const settings = 'Ajustes';
   static const historyPreserved =
       'Sus tareas pendientes quedarán libres y su historial se conserva como antiguo integrante.';
   static const invitationRevocation =
-      'El código caduca en 7 días. Regenerarlo invalida el código anterior.';
+      'Al regenerar el código, el anterior deja de funcionar.';
   static const activeHousehold = 'Hogar activo';
   static const switchHousehold = 'Cambiar a este hogar';
   static const noActiveHousehold =

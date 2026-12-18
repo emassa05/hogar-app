@@ -3,6 +3,13 @@ import '../domain/suggestion_entities.dart';
 
 abstract final class SuggestionStrings {
   static const title = 'Sugerencias';
+  static const previous = 'Sugerencias anteriores';
+  static const outcomes = {
+    SuggestionStatus.approved: 'Aprobada',
+    SuggestionStatus.rejected: 'Rechazada',
+    SuggestionStatus.dismissed: 'Descartada',
+    SuggestionStatus.obsolete: 'Ya no aplica',
+  };
   static String proposed(int count) =>
       count == 1 ? '1 cambio propuesto' : '$count cambios propuestos';
   static String detected(String summary) => 'Detectado: $summary';

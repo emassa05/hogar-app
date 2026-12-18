@@ -75,6 +75,7 @@ class MemberResponse(ApiModel):
     name: str
     nickname: str | None
     avatar: Avatar | None
+    border_color: Avatar | None
     role: Role
     joined_at: datetime
     is_me: bool
@@ -205,6 +206,7 @@ class MemberProfileResponse(ApiModel):
     name: str
     nickname: str | None
     avatar: Avatar | None
+    border_color: Avatar | None
     role: Role
     is_me: bool
     proposed_capacity_percent: int | None

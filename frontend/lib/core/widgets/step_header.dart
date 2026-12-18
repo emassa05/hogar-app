@@ -14,6 +14,7 @@ class StepHeader extends StatelessWidget {
     this.step,
     this.total,
     this.onBack,
+    this.leading,
     this.trailing,
     super.key,
   }) : assert(
@@ -24,6 +25,7 @@ class StepHeader extends StatelessWidget {
   final int? step;
   final int? total;
   final VoidCallback? onBack;
+  final Widget? leading;
   final Widget? trailing;
 
   Widget _segment(BuildContext context, int index) => Expanded(
@@ -62,13 +64,22 @@ class StepHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final leadingButton =
+        leading ??
+        (onBack == null
+            ? null
+            : HeaderIconButton(
+                icon: AppIcons.chevronLeft,
+                tooltip: AppStrings.back,
+                onPressed: onBack,
+              ));
     final progress = step == null
         ? null
         : Text(AppStrings.step(step!, total!), style: AppTypography.dataSmall);
     final large = MediaQuery.textScalerOf(context).scale(14) > 20;
     return Padding(
       padding: EdgeInsets.fromLTRB(
-        onBack == null ? 20 : 16,
+        leadingButton == null ? 20 : 16,
         2,
         20,
         step == null ? 8 : 12,
@@ -80,12 +91,8 @@ class StepHeader extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 48),
             child: Row(
               children: [
-                if (onBack != null) ...[
-                  HeaderIconButton(
-                    icon: AppIcons.chevronLeft,
-                    tooltip: AppStrings.back,
-                    onPressed: onBack,
-                  ),
+                if (leadingButton != null) ...[
+                  leadingButton,
                   const SizedBox(width: 8),
                 ],
                 Expanded(
@@ -115,7 +122,7 @@ class StepHeader extends StatelessWidget {
           if (step != null) ...[
             const SizedBox(height: 6),
             Padding(
-              padding: EdgeInsets.only(left: onBack == null ? 0 : 4),
+              padding: EdgeInsets.only(left: leadingButton == null ? 0 : 4),
               child: Semantics(
                 label: AppStrings.step(step!, total!),
                 child: ExcludeSemantics(
