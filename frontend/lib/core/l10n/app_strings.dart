@@ -8,7 +8,7 @@ abstract final class AppStrings {
   static const continueAction = 'Continuar';
   static const loading = 'Cargando';
   static const requiredField = 'Completa este campo.';
-  static const invalidPhone = 'Escribe un número de teléfono válido.';
+  static const invalidPhone = 'Ese número no es un teléfono chileno válido.';
   static const passwordLength = 'Usa entre 8 y 128 caracteres.';
   static const passwordUppercase = 'Añade una letra mayúscula.';
   static const passwordDigitOrSymbol = 'Añade un número o un símbolo.';

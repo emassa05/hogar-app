@@ -106,6 +106,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       await tapLabel(tester, AuthStrings.createAccount);
+      await tester.enterText(
+        find.byType(EditableText).first,
+        '+56 9 1234 5678',
+      );
+      await tapLabel(tester, AuthStrings.sendCode);
+      expect(
+        find.text('Ese número no es un teléfono chileno válido.'),
+        findsOneWidget,
+      );
       await tester.enterText(find.byType(EditableText).first, '987654321');
       await tapLabel(tester, AuthStrings.sendCode);
       await tester.enterText(find.byType(EditableText).first, '482715');

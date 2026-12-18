@@ -4,6 +4,13 @@ abstract final class PhoneValidator {
   static const defaultCountryCode = '+56';
   static final _format = RegExp(r'^\+[1-9]\d{7,14}$');
 
+  static final _chileanNumber = RegExp(
+    r'^(?:'
+    r'2(?:1982[0-6]|3314[05-9])\d{3}|(?:2(?:1(?:160|962)|3(?:(?:[24]\d|50)\d|3(?:[0346-9]\d|1[0-35-9]|2[1-9]|5[0-24-9])|600)|646[59])|(?:600|80[1-9])\d\d|9(?:(?:10[0-2]|7[1-9]\d)\d|3(?:[0-57-9]\d\d|6(?:0[02-9]|[1-9]\d))|6(?:[0-8]\d\d|9(?:[02-79]\d|1[05-9]))|9(?:[03-9]\d\d|1(?:[0235-9]\d|4[0-24-9])|2(?:[0-79]\d|8[0-46-9]))))\d{4}|(?:22|3[2-5]|[47][1-35]|5[1-3578]|6[13-57]|8[1-9]|9[2458])\d{7}'
+    r'|(?:123|8)00\d{6}|600\d{7,8}|44\d{7}'
+    r')$',
+  );
+
   static String normalize(
     String value, {
     String countryCode = defaultCountryCode,
@@ -12,7 +19,12 @@ abstract final class PhoneValidator {
     return compact.startsWith('+') ? compact : '$countryCode$compact';
   }
 
-  static bool isValid(String value) => _format.hasMatch(normalize(value));
+  static bool isValid(String value) {
+    final phone = normalize(value);
+    if (!phone.startsWith(defaultCountryCode)) return _format.hasMatch(phone);
+    return _chileanNumber.hasMatch(phone.substring(defaultCountryCode.length));
+  }
+
   static String? validate(String? value) =>
       value == null || value.trim().isEmpty
       ? AppStrings.requiredField
