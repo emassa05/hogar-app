@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import '../load/load_fixtures.dart';
 import '../notifications/notification_fixtures.dart';
 import '../support/fake_http_adapter.dart';
 import '../support/n2_screen_harness.dart';
+import '../support/task_fixtures.dart' as tasks;
 import 'dashboard_fixtures.dart';
 
 HttpResponder respondWith(
@@ -57,6 +59,35 @@ void main() {
       ),
     ],
   );
+
+  testWidgets('B1 opens an available task from its card', (tester) async {
+    await pumpN2Screen(tester, const DashboardScreen(), respondWith(busy));
+    await tapText(tester, 'Regar las plantas');
+    expect(find.text(RouteNames.taskDetail), findsOneWidget);
+  });
+
+  testWidgets('B1 opens the take confirmation for a free participation', (
+    tester,
+  ) async {
+    await pumpN2Screen(tester, const DashboardScreen(), (request) async {
+      if (request.uri.path.endsWith('/tasks/plants')) {
+        return jsonResponse(
+          tasks.taskJson(
+            id: 'plants',
+            participations: [tasks.participationJson()],
+          ),
+        );
+      }
+      return respondWith(busy)(request);
+    });
+    await tester.ensureVisible(find.text('Tomar'));
+    await tester.pump();
+    final take = tester.getSemantics(find.bySemanticsLabel('Tomar'));
+    expect(take.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    expect(take.rect.height, greaterThanOrEqualTo(48));
+    await tapText(tester, 'Tomar');
+    expect(find.text('¿Seguro que quieres tomar esta tarea?'), findsOneWidget);
+  });
 
   testWidgets('B1 shows my week and the task sections', (tester) async {
     await pumpN2Screen(tester, const DashboardScreen(), respondWith(busy));
