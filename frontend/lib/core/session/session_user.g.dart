@@ -6,6 +6,10 @@ _$SessionUserImpl _$$SessionUserImplFromJson(Map<String, dynamic> json) =>
       phone: json['phone'] as String,
       name: json['name'] as String,
       avatar: $enumDecodeNullable(_$AvatarChoiceEnumMap, json['avatar']),
+      borderColor: $enumDecodeNullable(
+        _$AvatarChoiceEnumMap,
+        json['border_color'],
+      ),
       activeHouseholdId: json['active_household_id'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
     );
@@ -16,6 +20,7 @@ Map<String, dynamic> _$$SessionUserImplToJson(_$SessionUserImpl instance) =>
       'phone': instance.phone,
       'name': instance.name,
       'avatar': _$AvatarChoiceEnumMap[instance.avatar],
+      'border_color': _$AvatarChoiceEnumMap[instance.borderColor],
       'active_household_id': instance.activeHouseholdId,
       'created_at': instance.createdAt.toIso8601String(),
     };

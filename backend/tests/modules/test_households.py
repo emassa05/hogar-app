@@ -31,6 +31,7 @@ async def test_create_household_sets_admin_invitation_and_active_household(
         "name": "Marta",
         "nickname": None,
         "avatar": "indigo",
+        "border_color": None,
         "role": "admin",
         "joined_at": body["members"][0]["joined_at"],
         "is_me": True,

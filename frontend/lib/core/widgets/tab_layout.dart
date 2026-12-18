@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/households/presentation/current_member_display_name.dart';
 import '../l10n/app_strings.dart';
 import '../session/session_controller.dart';
 import '../theme/app_shadows.dart';
@@ -63,7 +64,8 @@ class TabLayout extends ConsumerWidget {
                   const SizedBox(width: 10),
                   AvatarCircle(
                     avatar: user.avatar,
-                    name: user.name,
+                    borderChoice: user.borderColor,
+                    name: ref.watch(currentMemberDisplayNameProvider),
                     size: 44,
                     borderWidth: 2,
                     shadows: AppShadows.headerAvatar,

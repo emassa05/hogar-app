@@ -16,6 +16,8 @@ class CharacterPicker extends StatelessWidget {
   const CharacterPicker({
     required this.onSelected,
     this.selected,
+    this.owners = const {},
+    this.selectedBorder,
     this.enabled = true,
     this.showSelectionCheck = false,
     this.label,
@@ -23,61 +25,71 @@ class CharacterPicker extends StatelessWidget {
   });
   final ValueChanged<AvatarChoice> onSelected;
   final AvatarChoice? selected;
+  final Map<AvatarChoice, String> owners;
+  final Color? selectedBorder;
   final bool enabled;
   final bool showSelectionCheck;
   final String? label;
 
-  Widget _option(AvatarChoice avatar) => Semantics(
-    button: true,
-    inMutuallyExclusiveGroup: true,
-    selected: avatar == selected,
-    enabled: enabled,
-    label: AppStrings.character(AvatarCircle.names[avatar]!),
-    excludeSemantics: true,
-    child: PressableScale(
-      enabled: enabled,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: enabled
-            ? () {
-                unawaited(AppHaptics.selection());
-                onSelected(avatar);
-              }
-            : null,
-        child: Stack(
-          children: [
-            AvatarCircle(
-              avatar: avatar,
-              size: 72,
-              borderWidth: 3,
-              borderColor: avatar == selected
-                  ? AppColors.brand
-                  : AppColors.surface,
-              shadows: AppShadows.avatarOption,
-            ),
-            if (showSelectionCheck && avatar == selected)
-              Positioned(
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: const BoxDecoration(
-                    color: AppColors.brand,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check,
-                    size: 14,
-                    color: AppColors.inverse,
-                  ),
+  Widget _option(AvatarChoice avatar) {
+    final owner = owners[avatar];
+    final available = enabled && owner == null;
+    final label = AppStrings.character(AvatarCircle.names[avatar]!);
+    return Opacity(
+      opacity: owner == null ? 1 : 0.4,
+      child: Semantics(
+        button: true,
+        inMutuallyExclusiveGroup: true,
+        selected: avatar == selected,
+        enabled: available,
+        label: owner == null ? label : AppStrings.usedCharacter(label, owner),
+        excludeSemantics: true,
+        child: PressableScale(
+          enabled: available,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: available
+                ? () {
+                    unawaited(AppHaptics.selection());
+                    onSelected(avatar);
+                  }
+                : null,
+            child: Stack(
+              children: [
+                AvatarCircle(
+                  avatar: avatar,
+                  size: 72,
+                  borderWidth: 3,
+                  borderColor: avatar == selected
+                      ? selectedBorder ?? AppColors.brand
+                      : AppColors.surface,
+                  shadows: AppShadows.avatarOption,
                 ),
-              ),
-          ],
+                if (showSelectionCheck && avatar == selected)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      decoration: const BoxDecoration(
+                        color: AppColors.brand,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check,
+                        size: 14,
+                        color: AppColors.inverse,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {

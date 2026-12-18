@@ -4,10 +4,12 @@ import 'dart:ui' show SemanticsAction;
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/core/router/route_names.dart';
+import 'package:hogar_app/core/widgets/avatar_circle.dart';
 import 'package:hogar_app/features/dashboard/presentation/screens/dashboard_screen.dart';
 import '../load/load_fixtures.dart';
 import '../notifications/notification_fixtures.dart';
 import '../support/fake_http_adapter.dart';
+import '../support/n2_fixtures.dart' show householdJson, memberJson;
 import '../support/n2_screen_harness.dart';
 import '../support/task_fixtures.dart' as tasks;
 import 'dashboard_fixtures.dart';
@@ -16,6 +18,11 @@ HttpResponder respondWith(
   Map<String, dynamic> dashboard, {
   Map<String, dynamic>? load,
 }) => (request) async {
+  if (request.path == '/households/household-1') {
+    return jsonResponse(
+      householdJson()..['members'] = [memberJson()..['nickname'] = 'Mari'],
+    );
+  }
   if (request.uri.path.endsWith('/notifications')) {
     return jsonResponse(notificationPageJson([], unreadCount: 0));
   }
@@ -91,7 +98,16 @@ void main() {
 
   testWidgets('B1 shows my week and the task sections', (tester) async {
     await pumpN2Screen(tester, const DashboardScreen(), respondWith(busy));
-    expect(find.text('Hola, Marta'), findsOneWidget);
+    expect(find.text('Hola, Mari'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AvatarCircle &&
+            widget.name == 'Mari' &&
+            widget.size == 44,
+      ),
+      findsOneWidget,
+    );
     expect(find.text('4 h 40'), findsOneWidget);
     expect(find.text('3 h 20 hechas · 7 de 10 tareas'), findsOneWidget);
     expect(find.text('Acordado 30 %'), findsOneWidget);

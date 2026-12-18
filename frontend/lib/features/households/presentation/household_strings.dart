@@ -1,4 +1,6 @@
 abstract final class HouseholdStrings {
+  static const borderColor = 'Color del borde';
+  static String borderOption(String color) => 'Borde $color';
   static const sensitiveArea = 'Zona sensible';
   static const leaveQuestion = '¿Abandonar este hogar?';
   static const leaveHelp =

@@ -17,6 +17,7 @@ class MemberProfile with _$MemberProfile {
     required String name,
     required String? nickname,
     required AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     required MemberRole role,
     required bool isMe,
     required int? proposedCapacityPercent,

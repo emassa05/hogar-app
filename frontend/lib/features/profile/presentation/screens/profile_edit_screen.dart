@@ -8,11 +8,15 @@ import '../../../../core/l10n/error_messages.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/session/session_controller.dart';
 import '../../../../core/session/session_user.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
 import '../../../../core/validation/validators.dart';
 import '../../../../core/widgets/app_buttons.dart';
 import '../../../../core/widgets/app_text_field.dart';
+import '../../../../core/widgets/avatar_circle.dart';
 import '../../../../core/widgets/character_picker.dart';
 import '../../../../core/widgets/deadline_builder.dart';
+import '../../../households/presentation/household_controller.dart';
 import '../../../households/presentation/household_strings.dart';
 import '../../../households/presentation/widgets/household_layout.dart';
 import '../profile_controller.dart';
@@ -30,6 +34,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   final _nickname = TextEditingController();
   String? _seededUser;
   AvatarChoice? _avatar;
+  AvatarChoice? _borderColor;
 
   @override
   void dispose() {
@@ -48,7 +53,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
     if (!_form.currentState!.validate()) return;
     final saved = await ref
         .read(profileControllerProvider(widget.householdId).notifier)
-        .saveIdentity(_name.text, _nickname.text, _avatar);
+        .saveIdentity(
+          _name.text,
+          _nickname.text,
+          _avatar,
+          borderColor: _borderColor,
+        );
     if (saved && mounted) _back();
   }
 
@@ -64,8 +74,17 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       _seededUser = user.id;
       _name.text = user.name;
       _nickname.text = view!.profile.nickname ?? '';
-      _avatar = user.avatar;
+      _avatar = view.profile.avatar ?? user.avatar;
+      _borderColor = view.profile.borderColor ?? user.borderColor;
     }
+    final household = ref.watch(activeHouseholdProvider);
+    final members = household.valueOrNull;
+    final owners = {
+      if (members?.id == widget.householdId)
+        for (final member in members!.members)
+          if (!member.isMe && member.avatar != null)
+            member.avatar!: member.displayName,
+    };
     final busy = view?.busy ?? false;
     return HouseholdLayout(
       title: HouseholdStrings.editProfile,
@@ -99,11 +118,52 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                     label: HouseholdStrings.character,
                     showSelectionCheck: true,
                     selected: _avatar,
-                    enabled: !busy,
+                    owners: owners,
+                    selectedBorder: avatarAccents[_borderColor],
+                    enabled: !busy && members?.id == widget.householdId,
                     onSelected: (value) => setState(() => _avatar = value),
                   ),
                   const SizedBox(height: 16),
+                  if (household.hasError)
+                    LoadPlaceholder(
+                      error: asAppException(household.error),
+                      onRetry: () => ref.invalidate(activeHouseholdProvider),
+                    ),
                   const Text(HouseholdStrings.accountAvatar),
+                  const SizedBox(height: 16),
+                  const Text(
+                    HouseholdStrings.borderColor,
+                    style: AppTypography.fieldLabel,
+                  ),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      for (final color in AvatarChoice.values)
+                        Semantics(
+                          selected: _borderColor == color,
+                          inMutuallyExclusiveGroup: true,
+                          child: IconButton(
+                            tooltip: HouseholdStrings.borderOption(
+                              AvatarCircle.names[color]!,
+                            ),
+                            onPressed: busy
+                                ? null
+                                : () => setState(() => _borderColor = color),
+                            icon: CircleAvatar(
+                              radius: 16,
+                              backgroundColor: avatarAccents[color],
+                              child: _borderColor == color
+                                  ? const Icon(
+                                      Icons.check_circle,
+                                      color: AppColors.inverse,
+                                      size: 20,
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   AppTextField(
                     label: HouseholdStrings.accountName,

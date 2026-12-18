@@ -65,6 +65,39 @@ Future<void> enterIdentity(WidgetTester tester) async {
 
 void main() {
   testWidgets(
+    'marks the current character, blocks occupied choices and saves the border',
+    (tester) async {
+      final server = IdentityServer();
+      await pumpRouter(tester, (request) async {
+        if (request.path == '/households/household-1') {
+          return jsonResponse(
+            householdJson()
+              ..['members'] = [
+                memberJson(),
+                memberJson(id: 'user-2', isMe: false)..['avatar'] = 'green',
+              ],
+          );
+        }
+        return server.respond(request);
+      }, path: '/households/household-1/profile/edit');
+      final taken = find.bySemanticsLabel(RegExp('Lo usa Pablo'));
+      expect(taken, findsOneWidget);
+      await tester.tap(taken, warnIfMissed: false);
+      await tester.pump();
+      expect(
+        tester.widget<CharacterPicker>(find.byType(CharacterPicker)).selected,
+        AvatarChoice.indigo,
+      );
+      await tester.tap(
+        find.byTooltip(HouseholdStrings.borderOption('celeste')),
+      );
+      await tester.pump();
+      await tapText(tester, HouseholdStrings.saveChanges);
+      expect(server.user['border_color'], 'sky');
+    },
+  );
+
+  testWidgets(
     'own overview edits only account identity and household nickname then returns to overview at 200 percent',
     (tester) async {
       final server = IdentityServer();

@@ -12,6 +12,7 @@ class UserResponse(ApiModel):
     phone: str
     name: str
     avatar: Avatar | None
+    border_color: Avatar | None
     active_household_id: uuid.UUID | None
     created_at: datetime
 
@@ -19,6 +20,7 @@ class UserResponse(ApiModel):
 class UpdateUserRequest(ApiModel):
     name: TrimmedName | None = None
     avatar: Avatar | None = None
+    border_color: Avatar | None = None
     active_household_id: uuid.UUID | None = None
 
     @model_validator(mode="after")

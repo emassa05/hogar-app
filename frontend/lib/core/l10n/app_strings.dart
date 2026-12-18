@@ -47,6 +47,8 @@ abstract final class AppStrings {
 
   static String step(int current, int total) => 'Paso $current de $total';
   static String passwordScore(int score) => '$score de 4';
+  static String usedCharacter(String character, String owner) =>
+      '$character. Lo usa $owner';
   static String character(String name) => 'Personaje $name';
   static String initials(String name) => 'Avatar de $name';
   static String timeRemaining(int seconds) =>

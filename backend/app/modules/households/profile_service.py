@@ -154,6 +154,7 @@ class ProfileService:
             name=user.name,
             nickname=membership.nickname,
             avatar=user.avatar,
+            border_color=user.border_color,
             role=membership.role,
             is_me=user.id == context.user.id,
             proposed_capacity_percent=membership.proposed_capacity_percent,

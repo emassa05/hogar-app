@@ -62,6 +62,10 @@ _$MemberDtoImpl _$$MemberDtoImplFromJson(Map<String, dynamic> json) =>
       name: json['name'] as String,
       nickname: json['nickname'] as String?,
       avatar: $enumDecodeNullable(_$AvatarChoiceEnumMap, json['avatar']),
+      borderColor: $enumDecodeNullable(
+        _$AvatarChoiceEnumMap,
+        json['border_color'],
+      ),
       role: $enumDecode(_$MemberRoleEnumMap, json['role']),
       joinedAt: DateTime.parse(json['joined_at'] as String),
       isMe: json['is_me'] as bool,
@@ -73,6 +77,7 @@ Map<String, dynamic> _$$MemberDtoImplToJson(_$MemberDtoImpl instance) =>
       'name': instance.name,
       'nickname': instance.nickname,
       'avatar': _$AvatarChoiceEnumMap[instance.avatar],
+      'border_color': _$AvatarChoiceEnumMap[instance.borderColor],
       'role': _$MemberRoleEnumMap[instance.role]!,
       'joined_at': instance.joinedAt.toIso8601String(),
       'is_me': instance.isMe,

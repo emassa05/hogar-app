@@ -75,6 +75,7 @@ class MemberTile extends StatelessWidget {
               if (showCharacter && member.avatar != null)
                 AvatarCircle(
                   avatar: member.avatar,
+                  borderChoice: member.borderColor,
                   name: member.displayName,
                   size: 36,
                 )

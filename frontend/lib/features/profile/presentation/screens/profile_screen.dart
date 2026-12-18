@@ -22,15 +22,6 @@ import '../../domain/profile_entities.dart';
 import '../profile_controller.dart';
 import '../widgets/capacity_card.dart';
 
-const avatarAccents = {
-  AvatarChoice.indigo: AppColors.categoryOne,
-  AvatarChoice.green: AppColors.categoryTwo,
-  AvatarChoice.yellow: AppColors.categoryThree,
-  AvatarChoice.peach: AppColors.categoryFour,
-  AvatarChoice.sky: AppColors.categorySix,
-  AvatarChoice.pink: Color(0xFFD94A85),
-};
-
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({required this.householdId, super.key});
   final String householdId;
@@ -116,7 +107,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Identity(
-                    name: view.profile.name,
+                    name: view.profile.displayName,
                     avatar: _avatar,
                     enabled: !busy,
                     onAvatar: (value) {

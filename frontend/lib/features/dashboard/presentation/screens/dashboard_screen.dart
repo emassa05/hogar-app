@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/router/route_names.dart';
-import '../../../../core/session/session_controller.dart';
 import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/async_content.dart';
@@ -13,6 +12,7 @@ import '../../../../core/widgets/info_banner.dart';
 import '../../../../core/widgets/section_label.dart';
 import '../../../../core/widgets/tab_layout.dart';
 import '../../../households/domain/household_entities.dart';
+import '../../../households/presentation/current_member_display_name.dart';
 import '../../../load/domain/load_distribution.dart';
 import '../../../load/presentation/load_providers.dart';
 import '../../../load/presentation/load_strings.dart';
@@ -33,9 +33,7 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(
-      sessionControllerProvider.select((value) => value.user?.name ?? ''),
-    );
+    final name = ref.watch(currentMemberDisplayNameProvider);
     final dashboard = ref.watch(dashboardProvider);
     final load = ref.watch(currentWeekLoadProvider).valueOrNull;
     return TabLayout(
