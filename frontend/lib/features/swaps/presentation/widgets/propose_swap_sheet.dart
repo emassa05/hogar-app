@@ -59,7 +59,6 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
   final _message = TextEditingController();
   final _action = IdempotentAction();
   SwapCandidate? _chosen;
-  bool _showErrors = false;
 
   @override
   void initState() {
@@ -85,12 +84,7 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
     if (chosen != null) setState(() => _chosen = chosen);
   }
 
-  Future<void> _send() async {
-    final chosen = _chosen;
-    if (chosen == null) {
-      setState(() => _showErrors = true);
-      return;
-    }
+  Future<void> _send(SwapCandidate chosen) async {
     final message = _message.text.trim();
     final created = await ref
         .read(swapActionsProvider(widget.householdId).notifier)
@@ -107,7 +101,14 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
   Widget build(BuildContext context) {
     final actions = ref.watch(swapActionsProvider(widget.householdId));
     final candidates = ref.watch(swapCandidatesProvider(widget.householdId));
-    final chosen = _chosen;
+    final options = swapCandidatesFor(
+      candidates.valueOrNull ?? [],
+      widget.task,
+      widget.userId,
+    );
+    final chosen = options
+        .where((option) => option.participation.id == _chosen?.participation.id)
+        .firstOrNull;
     return SheetFrame(
       title: SwapStrings.propose,
       closable: true,
@@ -132,12 +133,7 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
               value: candidates,
               onRetry: () =>
                   ref.invalidate(swapCandidatesProvider(widget.householdId)),
-              builder: (tasks) {
-                final options = swapCandidatesFor(
-                  tasks,
-                  widget.task,
-                  widget.userId,
-                );
+              builder: (_) {
                 return chosen == null
                     ? SwapSideCard(
                         label: SwapStrings.otherGives,
@@ -175,18 +171,11 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
             ),
           ],
         ),
-        if (_showErrors && chosen == null)
-          const InfoBanner(
-            message: SwapStrings.taskRequired,
-            tone: BannerTone.danger,
-            icon: AppIcons.alertCircle,
-          )
-        else
-          const InfoBanner(
-            message: SwapStrings.balanceNote,
-            tone: BannerTone.warning,
-            icon: AppIcons.balance,
-          ),
+        const InfoBanner(
+          message: SwapStrings.balanceNote,
+          tone: BannerTone.warning,
+          icon: AppIcons.balance,
+        ),
         AppTextField(
           label: SwapStrings.message,
           controller: _message,
@@ -213,7 +202,7 @@ class _ProposeSwapSheetState extends ConsumerState<ProposeSwapSheet> {
                 label: SwapStrings.send,
                 compact: true,
                 loading: actions.busy,
-                onPressed: _send,
+                onPressed: chosen == null ? null : () => _send(chosen),
               ),
             ),
           ],

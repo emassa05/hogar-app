@@ -15,7 +15,9 @@ abstract final class SwapStrings {
   static const message = 'Mensaje (opcional)';
   static const messageHint = 'Por ejemplo, el sábado tengo médico';
   static const send = 'Enviar propuesta';
-  static const taskRequired = 'Elige la tarea que quieres a cambio.';
+  static const checking = 'Buscando tareas pendientes…';
+  static const unavailable =
+      'No se pudieron consultar las tareas. Vuelve a abrir el menú.';
   static const title = 'Intercambio';
   static const anyone = 'Cualquier integrante';
   static String waitingFor(String name) => 'Esperando a $name';

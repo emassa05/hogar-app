@@ -60,6 +60,7 @@ class TaskDetailScreen extends ConsumerWidget {
       (_) => TaskActionsSheet(
         task: task,
         today: today,
+        userId: mine?.assignee?.userId,
         canRelease: mine != null && !mine.isCompleted,
         canReassign: household?.myRole == MemberRole.admin && !task.isCompleted,
       ),

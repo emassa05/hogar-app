@@ -61,6 +61,7 @@ Map<String, dynamic> _swapJson({
 };
 
 HttpResponder _responder({
+  bool hasCandidates = true,
   Map<String, dynamic>? swap,
   List<Map<String, dynamic>> incoming = const [],
   ResponseBody Function(RequestOptions)? onWrite,
@@ -76,7 +77,7 @@ HttpResponder _responder({
     return jsonResponse(swap ?? _swapJson());
   }
   if (request.path == '/households/household-1/tasks') {
-    return jsonResponse(taskPageJson([_mine(), _theirs()]));
+    return jsonResponse(taskPageJson([_mine(), if (hasCandidates) _theirs()]));
   }
   if (request.path.endsWith('/comments')) {
     return jsonResponse({'items': <Object>[], 'next_cursor': null});
@@ -95,6 +96,18 @@ List<RequestOptions> _writes(N2Screen screen) => screen.harness.adapter.requests
     .toList();
 
 void main() {
+  testWidgets('swap menu explains why there are no candidates', (tester) async {
+    await pumpN2Screen(
+      tester,
+      const TaskDetailScreen(householdId: 'household-1', taskId: 'task-1'),
+      _responder(hasCandidates: false),
+    );
+    await tester.tap(find.bySemanticsLabel(TaskStrings.moreActions));
+    await settle(tester);
+    await tapText(tester, SwapStrings.propose);
+    expect(find.text(SwapStrings.noCandidates), findsOneWidget);
+    expect(find.text(SwapStrings.send), findsNothing);
+  });
   testWidgets('C9 proposes swapping my task for another person task', (
     tester,
   ) async {
@@ -111,7 +124,7 @@ void main() {
     expect(find.text(SwapStrings.chooseHint(1)), findsOneWidget);
 
     await tapText(tester, SwapStrings.send);
-    expect(find.text(SwapStrings.taskRequired), findsOneWidget);
+    expect(find.text(SwapStrings.chooseTask), findsOneWidget);
     expect(_writes(screen), isEmpty);
 
     await tapText(tester, SwapStrings.chooseTask);

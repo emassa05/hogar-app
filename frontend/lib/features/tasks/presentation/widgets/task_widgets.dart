@@ -274,7 +274,7 @@ class SheetAction extends StatelessWidget {
   final Color iconBackground;
   final String title;
   final String? body;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool danger;
   final Widget? trailing;
   final Color? background;
@@ -283,10 +283,13 @@ class SheetAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    enabled: onTap != null,
     label: [title, ?body].join('. '),
     excludeSemantics: true,
     child: Material(
-      color: background ?? Colors.transparent,
+      color: onTap == null
+          ? AppColors.sunken
+          : background ?? Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
