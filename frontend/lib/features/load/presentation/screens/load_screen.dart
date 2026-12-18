@@ -105,40 +105,46 @@ class _LoadContent extends ConsumerWidget {
           distribution: distribution,
           footer: Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Wrap(
-              spacing: 16,
+            child: Row(
               children: [
-                TextLinkButton(
-                  label: LoadStrings.seeHistory,
-                  onPressed: () => context.pushNamed(RouteNames.loadHistory),
-                ),
-                TextLinkButton(
-                  label: SuggestionStrings.title,
-                  onPressed: () => context.pushNamed(RouteNames.suggestions),
+                Flexible(
+                  flex: 4,
+                  child: TextLinkButton(
+                    label: LoadStrings.seeHistory,
+                    onPressed: () => context.pushNamed(RouteNames.loadHistory),
+                  ),
                 ),
                 if (myUserId != null &&
                     distribution.members.any(
                       (member) => member.member.userId == myUserId,
                     ))
-                  TextLinkButton(
-                    label: LoadStrings.howItWorks,
-                    onPressed: () => context.pushNamed(
-                      RouteNames.loadBreakdown,
-                      pathParameters: {'userId': myUserId},
+                  Flexible(
+                    flex: 5,
+                    child: TextLinkButton(
+                      label: LoadStrings.howItWorks,
+                      onPressed: () => context.pushNamed(
+                        RouteNames.loadBreakdown,
+                        pathParameters: {'userId': myUserId},
+                      ),
                     ),
                   ),
               ],
             ),
           ),
         ),
-        if (suggestions.isNotEmpty) ...[
-          const SizedBox(height: 16),
+        const SizedBox(height: 16),
+        if (suggestions.isEmpty)
+          SecondaryButton(
+            label: SuggestionStrings.title,
+            leadingIcon: AppIcons.sparkle,
+            onPressed: () => context.pushNamed(RouteNames.suggestions),
+          )
+        else
           DiscoverBanner(
             title: SuggestionStrings.toBalance(suggestions.length),
             body: suggestions.first.summary,
             onTap: () => context.pushNamed(RouteNames.suggestions),
           ),
-        ],
         Padding(
           padding: const EdgeInsets.only(top: 20, bottom: 4),
           child: SectionLabel(
