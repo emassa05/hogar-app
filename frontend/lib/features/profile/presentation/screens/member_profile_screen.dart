@@ -101,7 +101,7 @@ class MemberProfileScreen extends ConsumerWidget {
                         AvatarCircle(
                           avatar: value.avatar,
                           borderChoice: value.borderColor,
-                          name: value.name,
+                          name: value.displayName,
                           size: 64,
                         ),
                         const SizedBox(width: 16),
@@ -109,7 +109,10 @@ class MemberProfileScreen extends ConsumerWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(value.name, style: AppTypography.titleLarge),
+                              Text(
+                                value.displayName,
+                                style: AppTypography.titleLarge,
+                              ),
                               const SizedBox(height: 8),
                               Text(
                                 value.role == MemberRole.admin

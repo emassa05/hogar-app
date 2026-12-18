@@ -107,7 +107,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _Identity(
-                    name: view.profile.name,
+                    name: view.profile.displayName,
                     avatar: _avatar,
                     enabled: !busy,
                     onAvatar: (value) {
