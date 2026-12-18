@@ -63,6 +63,7 @@ class TabLayout extends ConsumerWidget {
                   const SizedBox(width: 10),
                   AvatarCircle(
                     avatar: user.avatar,
+                    borderChoice: user.borderColor,
                     name: user.name,
                     size: 44,
                     borderWidth: 2,

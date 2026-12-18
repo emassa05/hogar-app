@@ -38,6 +38,7 @@ class Member with _$Member {
     required String name,
     required String? nickname,
     required AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     required MemberRole role,
     required DateTime joinedAt,
     required bool isMe,

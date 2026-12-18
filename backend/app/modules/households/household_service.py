@@ -274,6 +274,7 @@ def member_response(membership: Membership, user: User, viewer_id: uuid.UUID) ->
         name=user.name,
         nickname=membership.nickname,
         avatar=user.avatar,
+        border_color=user.border_color,
         role=membership.role,
         joined_at=membership.joined_at,
         is_me=user.id == viewer_id,

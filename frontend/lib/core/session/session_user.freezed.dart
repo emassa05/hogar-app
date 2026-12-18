@@ -15,6 +15,7 @@ mixin _$SessionUser {
   String get phone => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   AvatarChoice? get avatar => throw _privateConstructorUsedError;
+  AvatarChoice? get borderColor => throw _privateConstructorUsedError;
   String? get activeHouseholdId => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
 
@@ -36,6 +37,7 @@ abstract class $SessionUserCopyWith<$Res> {
     String phone,
     String name,
     AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     String? activeHouseholdId,
     DateTime createdAt,
   });
@@ -55,6 +57,7 @@ class _$SessionUserCopyWithImpl<$Res, $Val extends SessionUser>
     Object? phone = null,
     Object? name = null,
     Object? avatar = freezed,
+    Object? borderColor = freezed,
     Object? activeHouseholdId = freezed,
     Object? createdAt = null,
   }) {
@@ -64,6 +67,9 @@ class _$SessionUserCopyWithImpl<$Res, $Val extends SessionUser>
             phone: null == phone ? _value.phone : phone as String,
             name: null == name ? _value.name : name as String,
             avatar: freezed == avatar ? _value.avatar : avatar as AvatarChoice?,
+            borderColor: freezed == borderColor
+                ? _value.borderColor
+                : borderColor as AvatarChoice?,
             activeHouseholdId: freezed == activeHouseholdId
                 ? _value.activeHouseholdId
                 : activeHouseholdId as String?,
@@ -89,6 +95,7 @@ abstract class _$$SessionUserImplCopyWith<$Res>
     String phone,
     String name,
     AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     String? activeHouseholdId,
     DateTime createdAt,
   });
@@ -109,6 +116,7 @@ class __$$SessionUserImplCopyWithImpl<$Res>
     Object? phone = null,
     Object? name = null,
     Object? avatar = freezed,
+    Object? borderColor = freezed,
     Object? activeHouseholdId = freezed,
     Object? createdAt = null,
   }) {
@@ -118,6 +126,9 @@ class __$$SessionUserImplCopyWithImpl<$Res>
         phone: null == phone ? _value.phone : phone as String,
         name: null == name ? _value.name : name as String,
         avatar: freezed == avatar ? _value.avatar : avatar as AvatarChoice?,
+        borderColor: freezed == borderColor
+            ? _value.borderColor
+            : borderColor as AvatarChoice?,
         activeHouseholdId: freezed == activeHouseholdId
             ? _value.activeHouseholdId
             : activeHouseholdId as String?,
@@ -134,6 +145,7 @@ class _$SessionUserImpl implements _SessionUser {
     required this.phone,
     required this.name,
     this.avatar,
+    this.borderColor,
     this.activeHouseholdId,
     required this.createdAt,
   });
@@ -150,6 +162,8 @@ class _$SessionUserImpl implements _SessionUser {
   @override
   final AvatarChoice? avatar;
   @override
+  final AvatarChoice? borderColor;
+  @override
   final String? activeHouseholdId;
   @override
   final DateTime createdAt;
@@ -163,6 +177,8 @@ class _$SessionUserImpl implements _SessionUser {
             (identical(other.phone, phone) || other.phone == phone) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.avatar, avatar) || other.avatar == avatar) &&
+            (identical(other.borderColor, borderColor) ||
+                other.borderColor == borderColor) &&
             (identical(other.activeHouseholdId, activeHouseholdId) ||
                 other.activeHouseholdId == activeHouseholdId) &&
             (identical(other.createdAt, createdAt) ||
@@ -177,6 +193,7 @@ class _$SessionUserImpl implements _SessionUser {
     phone,
     name,
     avatar,
+    borderColor,
     activeHouseholdId,
     createdAt,
   );
@@ -199,6 +216,7 @@ abstract class _SessionUser implements SessionUser {
     required final String phone,
     required final String name,
     final AvatarChoice? avatar,
+    final AvatarChoice? borderColor,
     final String? activeHouseholdId,
     required final DateTime createdAt,
   }) = _$SessionUserImpl;
@@ -214,6 +232,8 @@ abstract class _SessionUser implements SessionUser {
   String get name;
   @override
   AvatarChoice? get avatar;
+  @override
+  AvatarChoice? get borderColor;
   @override
   String? get activeHouseholdId;
   @override

@@ -465,6 +465,7 @@ mixin _$Member {
   String get name => throw _privateConstructorUsedError;
   String? get nickname => throw _privateConstructorUsedError;
   AvatarChoice? get avatar => throw _privateConstructorUsedError;
+  AvatarChoice? get borderColor => throw _privateConstructorUsedError;
   MemberRole get role => throw _privateConstructorUsedError;
   DateTime get joinedAt => throw _privateConstructorUsedError;
   bool get isMe => throw _privateConstructorUsedError;
@@ -482,6 +483,7 @@ abstract class $MemberCopyWith<$Res> {
     String name,
     String? nickname,
     AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     MemberRole role,
     DateTime joinedAt,
     bool isMe,
@@ -502,6 +504,7 @@ class _$MemberCopyWithImpl<$Res, $Val extends Member>
     Object? name = null,
     Object? nickname = freezed,
     Object? avatar = freezed,
+    Object? borderColor = freezed,
     Object? role = null,
     Object? joinedAt = null,
     Object? isMe = null,
@@ -514,6 +517,9 @@ class _$MemberCopyWithImpl<$Res, $Val extends Member>
                 ? _value.nickname
                 : nickname as String?,
             avatar: freezed == avatar ? _value.avatar : avatar as AvatarChoice?,
+            borderColor: freezed == borderColor
+                ? _value.borderColor
+                : borderColor as AvatarChoice?,
             role: null == role ? _value.role : role as MemberRole,
             joinedAt: null == joinedAt ? _value.joinedAt : joinedAt as DateTime,
             isMe: null == isMe ? _value.isMe : isMe as bool,
@@ -535,6 +541,7 @@ abstract class _$$MemberImplCopyWith<$Res> implements $MemberCopyWith<$Res> {
     String name,
     String? nickname,
     AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     MemberRole role,
     DateTime joinedAt,
     bool isMe,
@@ -556,6 +563,7 @@ class __$$MemberImplCopyWithImpl<$Res>
     Object? name = null,
     Object? nickname = freezed,
     Object? avatar = freezed,
+    Object? borderColor = freezed,
     Object? role = null,
     Object? joinedAt = null,
     Object? isMe = null,
@@ -566,6 +574,9 @@ class __$$MemberImplCopyWithImpl<$Res>
         name: null == name ? _value.name : name as String,
         nickname: freezed == nickname ? _value.nickname : nickname as String?,
         avatar: freezed == avatar ? _value.avatar : avatar as AvatarChoice?,
+        borderColor: freezed == borderColor
+            ? _value.borderColor
+            : borderColor as AvatarChoice?,
         role: null == role ? _value.role : role as MemberRole,
         joinedAt: null == joinedAt ? _value.joinedAt : joinedAt as DateTime,
         isMe: null == isMe ? _value.isMe : isMe as bool,
@@ -580,6 +591,7 @@ class _$MemberImpl extends _Member {
     required this.name,
     required this.nickname,
     required this.avatar,
+    this.borderColor,
     required this.role,
     required this.joinedAt,
     required this.isMe,
@@ -594,6 +606,8 @@ class _$MemberImpl extends _Member {
   @override
   final AvatarChoice? avatar;
   @override
+  final AvatarChoice? borderColor;
+  @override
   final MemberRole role;
   @override
   final DateTime joinedAt;
@@ -602,7 +616,7 @@ class _$MemberImpl extends _Member {
 
   @override
   String toString() {
-    return 'Member(userId: $userId, name: $name, nickname: $nickname, avatar: $avatar, role: $role, joinedAt: $joinedAt, isMe: $isMe)';
+    return 'Member(userId: $userId, name: $name, nickname: $nickname, avatar: $avatar, borderColor: $borderColor, role: $role, joinedAt: $joinedAt, isMe: $isMe)';
   }
 
   @override
@@ -615,6 +629,8 @@ class _$MemberImpl extends _Member {
             (identical(other.nickname, nickname) ||
                 other.nickname == nickname) &&
             (identical(other.avatar, avatar) || other.avatar == avatar) &&
+            (identical(other.borderColor, borderColor) ||
+                other.borderColor == borderColor) &&
             (identical(other.role, role) || other.role == role) &&
             (identical(other.joinedAt, joinedAt) ||
                 other.joinedAt == joinedAt) &&
@@ -628,6 +644,7 @@ class _$MemberImpl extends _Member {
     name,
     nickname,
     avatar,
+    borderColor,
     role,
     joinedAt,
     isMe,
@@ -646,6 +663,7 @@ abstract class _Member extends Member {
     required final String name,
     required final String? nickname,
     required final AvatarChoice? avatar,
+    final AvatarChoice? borderColor,
     required final MemberRole role,
     required final DateTime joinedAt,
     required final bool isMe,
@@ -660,6 +678,8 @@ abstract class _Member extends Member {
   String? get nickname;
   @override
   AvatarChoice? get avatar;
+  @override
+  AvatarChoice? get borderColor;
   @override
   MemberRole get role;
   @override

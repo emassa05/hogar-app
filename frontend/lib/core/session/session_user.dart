@@ -13,6 +13,7 @@ class SessionUser with _$SessionUser {
     required String phone,
     required String name,
     AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     String? activeHouseholdId,
     required DateTime createdAt,
   }) = _SessionUser;

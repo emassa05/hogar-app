@@ -5,12 +5,21 @@ from tests.factories import RegisteredUser, create_household
 
 async def test_update_name_and_avatar(client: AsyncClient, marta: RegisteredUser) -> None:
     response = await client.patch(
-        "/users/me", json={"name": "Marta Núñez", "avatar": "sky"}, headers=marta.headers
+        "/users/me",
+        json={"name": "Marta Núñez", "avatar": "sky", "border_color": "pink"},
+        headers=marta.headers,
     )
 
     assert response.status_code == 200
     assert response.json()["name"] == "Marta Núñez"
     assert response.json()["avatar"] == "sky"
+    assert (await client.get("/users/me", headers=marta.headers)).json()["border_color"] == "pink"
+    invalid = await client.patch(
+        "/users/me", json={"border_color": "unknown"}, headers=marta.headers
+    )
+    assert invalid.status_code == 422
+    cleared = await client.patch("/users/me", json={"border_color": None}, headers=marta.headers)
+    assert cleared.json()["border_color"] is None
 
 
 async def test_clear_avatar(client: AsyncClient, marta: RegisteredUser) -> None:

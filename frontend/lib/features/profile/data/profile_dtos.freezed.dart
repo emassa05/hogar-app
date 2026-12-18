@@ -15,6 +15,7 @@ mixin _$MemberProfileDto {
   String get name => throw _privateConstructorUsedError;
   String? get nickname => throw _privateConstructorUsedError;
   AvatarChoice? get avatar => throw _privateConstructorUsedError;
+  AvatarChoice? get borderColor => throw _privateConstructorUsedError;
   MemberRole get role => throw _privateConstructorUsedError;
   bool get isMe => throw _privateConstructorUsedError;
   int? get proposedCapacityPercent => throw _privateConstructorUsedError;
@@ -41,6 +42,7 @@ abstract class $MemberProfileDtoCopyWith<$Res> {
     String name,
     String? nickname,
     AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     MemberRole role,
     bool isMe,
     int? proposedCapacityPercent,
@@ -68,6 +70,7 @@ class _$MemberProfileDtoCopyWithImpl<$Res, $Val extends MemberProfileDto>
     Object? name = null,
     Object? nickname = freezed,
     Object? avatar = freezed,
+    Object? borderColor = freezed,
     Object? role = null,
     Object? isMe = null,
     Object? proposedCapacityPercent = freezed,
@@ -84,6 +87,9 @@ class _$MemberProfileDtoCopyWithImpl<$Res, $Val extends MemberProfileDto>
                 ? _value.nickname
                 : nickname as String?,
             avatar: freezed == avatar ? _value.avatar : avatar as AvatarChoice?,
+            borderColor: freezed == borderColor
+                ? _value.borderColor
+                : borderColor as AvatarChoice?,
             role: null == role ? _value.role : role as MemberRole,
             isMe: null == isMe ? _value.isMe : isMe as bool,
             proposedCapacityPercent: freezed == proposedCapacityPercent
@@ -136,6 +142,7 @@ abstract class _$$MemberProfileDtoImplCopyWith<$Res>
     String name,
     String? nickname,
     AvatarChoice? avatar,
+    AvatarChoice? borderColor,
     MemberRole role,
     bool isMe,
     int? proposedCapacityPercent,
@@ -166,6 +173,7 @@ class __$$MemberProfileDtoImplCopyWithImpl<$Res>
     Object? name = null,
     Object? nickname = freezed,
     Object? avatar = freezed,
+    Object? borderColor = freezed,
     Object? role = null,
     Object? isMe = null,
     Object? proposedCapacityPercent = freezed,
@@ -180,6 +188,9 @@ class __$$MemberProfileDtoImplCopyWithImpl<$Res>
         name: null == name ? _value.name : name as String,
         nickname: freezed == nickname ? _value.nickname : nickname as String?,
         avatar: freezed == avatar ? _value.avatar : avatar as AvatarChoice?,
+        borderColor: freezed == borderColor
+            ? _value.borderColor
+            : borderColor as AvatarChoice?,
         role: null == role ? _value.role : role as MemberRole,
         isMe: null == isMe ? _value.isMe : isMe as bool,
         proposedCapacityPercent: freezed == proposedCapacityPercent
@@ -209,6 +220,7 @@ class _$MemberProfileDtoImpl extends _MemberProfileDto {
     required this.name,
     required this.nickname,
     required this.avatar,
+    this.borderColor,
     required this.role,
     required this.isMe,
     required this.proposedCapacityPercent,
@@ -231,6 +243,8 @@ class _$MemberProfileDtoImpl extends _MemberProfileDto {
   @override
   final AvatarChoice? avatar;
   @override
+  final AvatarChoice? borderColor;
+  @override
   final MemberRole role;
   @override
   final bool isMe;
@@ -252,7 +266,7 @@ class _$MemberProfileDtoImpl extends _MemberProfileDto {
 
   @override
   String toString() {
-    return 'MemberProfileDto(userId: $userId, name: $name, nickname: $nickname, avatar: $avatar, role: $role, isMe: $isMe, proposedCapacityPercent: $proposedCapacityPercent, approvedCapacityPercent: $approvedCapacityPercent, availability: $availability, restrictions: $restrictions, preferences: $preferences)';
+    return 'MemberProfileDto(userId: $userId, name: $name, nickname: $nickname, avatar: $avatar, borderColor: $borderColor, role: $role, isMe: $isMe, proposedCapacityPercent: $proposedCapacityPercent, approvedCapacityPercent: $approvedCapacityPercent, availability: $availability, restrictions: $restrictions, preferences: $preferences)';
   }
 
   @override
@@ -265,6 +279,8 @@ class _$MemberProfileDtoImpl extends _MemberProfileDto {
             (identical(other.nickname, nickname) ||
                 other.nickname == nickname) &&
             (identical(other.avatar, avatar) || other.avatar == avatar) &&
+            (identical(other.borderColor, borderColor) ||
+                other.borderColor == borderColor) &&
             (identical(other.role, role) || other.role == role) &&
             (identical(other.isMe, isMe) || other.isMe == isMe) &&
             (identical(
@@ -295,6 +311,7 @@ class _$MemberProfileDtoImpl extends _MemberProfileDto {
     name,
     nickname,
     avatar,
+    borderColor,
     role,
     isMe,
     proposedCapacityPercent,
@@ -325,6 +342,7 @@ abstract class _MemberProfileDto extends MemberProfileDto {
     required final String name,
     required final String? nickname,
     required final AvatarChoice? avatar,
+    final AvatarChoice? borderColor,
     required final MemberRole role,
     required final bool isMe,
     required final int? proposedCapacityPercent,
@@ -346,6 +364,8 @@ abstract class _MemberProfileDto extends MemberProfileDto {
   String? get nickname;
   @override
   AvatarChoice? get avatar;
+  @override
+  AvatarChoice? get borderColor;
   @override
   MemberRole get role;
   @override

@@ -66,6 +66,7 @@ class MemberProfileScreen extends ConsumerWidget {
                       children: [
                         AvatarCircle(
                           avatar: value.avatar,
+                          borderChoice: value.borderColor,
                           name: value.name,
                           size: 140,
                         ),
@@ -99,6 +100,7 @@ class MemberProfileScreen extends ConsumerWidget {
                       children: [
                         AvatarCircle(
                           avatar: value.avatar,
+                          borderChoice: value.borderColor,
                           name: value.name,
                           size: 64,
                         ),
@@ -126,6 +128,7 @@ class MemberProfileScreen extends ConsumerWidget {
                       children: [
                         AvatarCircle(
                           avatar: value.avatar,
+                          borderChoice: value.borderColor,
                           name: value.displayName,
                           size: 44,
                         ),

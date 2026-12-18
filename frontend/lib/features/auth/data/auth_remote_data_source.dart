@@ -83,11 +83,18 @@ class AuthRemoteDataSource {
     );
   }
 
-  Future<SessionUser> updateIdentity(String name, AvatarChoice? avatar) async =>
-      SessionUser.fromJson(
-        (await client.patch<Map<String, dynamic>>(
-          '/users/me',
-          data: {'name': name, 'avatar': avatar?.name},
-        )).data!,
-      );
+  Future<SessionUser> updateIdentity(
+    String name,
+    AvatarChoice? avatar, {
+    AvatarChoice? borderColor,
+  }) async => SessionUser.fromJson(
+    (await client.patch<Map<String, dynamic>>(
+      '/users/me',
+      data: {
+        'name': name,
+        'avatar': avatar?.name,
+        if (borderColor != null) 'border_color': borderColor.name,
+      },
+    )).data!,
+  );
 }

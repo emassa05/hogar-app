@@ -5,19 +5,30 @@ import '../session/session_user.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 
+const avatarAccents = {
+  AvatarChoice.indigo: AppColors.categoryOne,
+  AvatarChoice.green: AppColors.categoryTwo,
+  AvatarChoice.yellow: AppColors.categoryThree,
+  AvatarChoice.peach: AppColors.categoryFour,
+  AvatarChoice.sky: AppColors.categorySix,
+  AvatarChoice.pink: Color(0xFFD94A85),
+};
+
 class AvatarCircle extends StatelessWidget {
-  const AvatarCircle({
+  AvatarCircle({
     this.avatar,
     this.name = '',
     this.size = 48,
-    this.borderWidth = 0,
-    this.borderColor = AppColors.surface,
+    double borderWidth = 0,
+    Color borderColor = AppColors.surface,
+    AvatarChoice? borderChoice,
     this.shadows,
     this.background,
     this.foreground = AppColors.categoryFourText,
     this.semanticLabel,
     super.key,
-  });
+  }) : borderWidth = borderChoice == null ? borderWidth : 2,
+       borderColor = avatarAccents[borderChoice] ?? borderColor;
   final AvatarChoice? avatar;
   final String name;
   final double size;
