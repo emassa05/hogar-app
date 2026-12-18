@@ -1,6 +1,7 @@
 abstract final class NotificationStrings {
   static const title = 'Avisos';
   static const open = 'Abrir avisos';
+  static const settings = 'Configurar avisos';
   static const more = 'Más opciones';
   static const markAllRead = 'Marcar todo como leído';
   static const all = 'Todos';

@@ -22,6 +22,8 @@ import '../notification_feed.dart';
 import '../notification_strings.dart';
 import '../widgets/notification_card.dart';
 
+enum _Option { markAllRead, settings }
+
 class NotificationCenterScreen extends ConsumerStatefulWidget {
   const NotificationCenterScreen({super.key});
   @override
@@ -43,25 +45,6 @@ class _NotificationCenterScreenState
       context.goNamed(RouteNames.home);
     }
   }
-
-  Future<void> _showOptions(bool hasUnread) => showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheetContext) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        child: SecondaryButton(
-          label: NotificationStrings.markAllRead,
-          onPressed: hasUnread
-              ? () {
-                  Navigator.of(sheetContext).pop();
-                  unawaited(_controller.markAllRead());
-                }
-              : null,
-        ),
-      ),
-    ),
-  );
 
   static String _groupLabel(DateTime date, DateTime today) {
     final local = date.toLocal();
@@ -146,10 +129,31 @@ class _NotificationCenterScreenState
           StepHeader(
             title: NotificationStrings.title,
             onBack: _back,
-            trailing: HeaderIconButton(
-              icon: AppIcons.more,
+            trailing: PopupMenuButton<_Option>(
+              icon: const AppIcon(AppIcons.more),
               tooltip: NotificationStrings.more,
-              onPressed: () => unawaited(_showOptions(hasUnread)),
+              position: PopupMenuPosition.under,
+              itemBuilder: (_) => [
+                if (hasUnread)
+                  const PopupMenuItem(
+                    value: _Option.markAllRead,
+                    child: Text(NotificationStrings.markAllRead),
+                  ),
+                const PopupMenuItem(
+                  value: _Option.settings,
+                  child: Text(NotificationStrings.settings),
+                ),
+              ],
+              onSelected: (option) {
+                switch (option) {
+                  case _Option.markAllRead:
+                    unawaited(_controller.markAllRead());
+                  case _Option.settings:
+                    unawaited(
+                      context.pushNamed(RouteNames.notificationSettings),
+                    );
+                }
+              },
             ),
           ),
           SingleChildScrollView(

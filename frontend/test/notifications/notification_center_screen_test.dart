@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hogar_app/core/router/route_names.dart';
 import 'package:hogar_app/core/widgets/filter_pill.dart';
 import 'package:hogar_app/features/notifications/presentation/screens/notification_center_screen.dart';
 import 'package:hogar_app/features/notifications/presentation/widgets/notification_bell.dart';
@@ -84,7 +85,22 @@ void main() {
     expect(posts(), hasLength(1));
   });
 
-  testWidgets('B5 marks every notice as read from the options sheet', (
+  testWidgets('B5 offers only settings when all notices are read', (
+    tester,
+  ) async {
+    await pumpN2Screen(
+      tester,
+      const NotificationCenterScreen(),
+      (_) async => jsonResponse(notificationPageJson([])),
+    );
+    await tester.tap(find.byTooltip('Más opciones'));
+    await settle(tester);
+    expect(find.text('Marcar todo como leído'), findsNothing);
+    await tapText(tester, 'Configurar avisos');
+    expect(find.text(RouteNames.notificationSettings), findsOneWidget);
+  });
+
+  testWidgets('B5 marks every notice as read from the options menu', (
     tester,
   ) async {
     final screen = await pumpN2Screen(
