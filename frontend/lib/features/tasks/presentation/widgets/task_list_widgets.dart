@@ -192,15 +192,15 @@ class TaskTimelineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 62,
+            width: 54,
             child: Padding(
               padding: const EdgeInsets.only(top: 16, right: 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (TaskStrings.timeRange(task.dueTime) case final range?)
+                  if (task.dueTime case final time?)
                     Text(
-                      range,
+                      time,
                       style: AppTypography.dataBody.copyWith(
                         height: 16 / 13,
                         color: tone.accent,

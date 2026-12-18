@@ -55,12 +55,32 @@ List<RequestOptions> _writes(N2Screen screen) => screen.harness.adapter.requests
     .toList();
 
 void main() {
-  test('task slots use hour ranges and omit missing times', () {
-    expect(TaskStrings.timeRange('07:00'), '7–13 h');
-    expect(TaskStrings.timeRange('13:00'), '13–20 h');
-    expect(TaskStrings.timeRange('20:00'), '20–23 h');
-    expect(TaskStrings.timeRange('23:30'), '23:30');
-    expect(TaskStrings.timeRange(null), isNull);
+  testWidgets('tomorrow rows show only the exact time when available', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final tomorrow = isoDate(DateTime(now.year, now.month, now.day + 1));
+    await pumpN2Screen(
+      tester,
+      const TasksScreen(householdId: 'household-1'),
+      _responder(
+        upcoming: [
+          taskJson(dueDate: tomorrow, dueTime: '08:00'),
+          taskJson(
+            id: 'untimed',
+            title: 'Regar',
+            dueDate: tomorrow,
+            dueTime: null,
+          ),
+        ],
+      ),
+    );
+    expect(find.text('Mañana'), findsOneWidget);
+    expect(find.text('mañana'), findsNothing);
+    expect(find.text('08:00'), findsOneWidget);
+    expect(find.text('Regar'), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+    expect(find.text('–'), findsNothing);
   });
   testWidgets('C1 groups overdue and upcoming tasks and filters by tab', (
     tester,
@@ -84,7 +104,7 @@ void main() {
     expect(find.text(TaskStrings.overdue), findsOneWidget);
     expect(find.text(TaskStrings.overdueTag), findsOneWidget);
     expect(find.text('Sacar el reciclaje'), findsOneWidget);
-    expect(find.text('13–20 h'), findsNWidgets(2));
+    expect(find.text('18:30'), findsNWidgets(2));
     expect(find.text('Hoy'), findsOneWidget);
     expect(find.text('Poner la lavadora'), findsOneWidget);
 
@@ -198,7 +218,12 @@ void main() {
       const TaskFormScreen(householdId: 'household-1'),
       _responder(),
     );
-    await tester.tap(find.bySemanticsLabel(TaskStrings.closeTask));
+    final close = find.bySemanticsLabel(TaskStrings.closeTask);
+    final title = find.text(TaskStrings.newTask);
+    final step = find.text('Paso 1 de 3');
+    expect(tester.getRect(close).right, lessThan(tester.getRect(title).left));
+    expect(tester.getRect(title).right, lessThan(tester.getRect(step).left));
+    await tester.tap(close);
     await settle(tester);
     expect(screen.location, '/tasks');
   });
