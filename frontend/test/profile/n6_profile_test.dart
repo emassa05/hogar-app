@@ -92,6 +92,7 @@ void main() {
           find.text(own ? HouseholdStrings.roleAdmin : HouseholdStrings.member),
           findsOneWidget,
         );
+        expect(find.text('Cerrar sesión'), own ? findsOneWidget : findsNothing);
         expect(
           find.text(HouseholdStrings.editProfile),
           own ? findsOneWidget : findsNothing,
