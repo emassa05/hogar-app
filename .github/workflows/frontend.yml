@@ -1,6 +1,12 @@
 name: Frontend
 
 on:
+  workflow_call:
+    inputs:
+      upload_apk:
+        description: Upload the debug APK as a workflow artifact.
+        type: boolean
+        default: false
   pull_request:
     branches: [dev, main]
     paths:
@@ -14,11 +20,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-frontend
   cancel-in-progress: true
 
 env:
-  FLUTTER_VERSION: 3.32.4
+  FLUTTER_VERSION: 3.44.9
 
 defaults:
   run:
@@ -52,6 +58,7 @@ jobs:
 
   build:
     name: Build debug APK
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -76,4 +83,22 @@ jobs:
         run: flutter pub get
 
       - name: Build APK
-        run: flutter build apk --debug
+        env:
+          API_BASE_URL: ${{ inputs.upload_apk && vars.EVALUATION_API_BASE_URL || '' }}
+        run: |
+          if [[ -z "$API_BASE_URL" ]]; then
+            flutter build apk --debug
+          elif [[ "$API_BASE_URL" =~ ^https://([[:alnum:]]([[:alnum:].-]*[[:alnum:]])?|\[[[:xdigit:]:.]+\])(:[0-9]+)?([/?#]|$) ]]; then
+            flutter build apk --debug --dart-define="API_BASE_URL=$API_BASE_URL"
+          else
+            echo "EVALUATION_API_BASE_URL must be an HTTPS URL with a host." >&2
+            exit 1
+          fi
+
+      - name: Upload debug APK
+        if: ${{ inputs.upload_apk }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: hogar-app-debug-apk
+          path: frontend/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error

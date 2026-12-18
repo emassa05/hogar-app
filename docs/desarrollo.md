@@ -160,7 +160,7 @@ fix(frontend): show overdue tasks on dashboard
 
 ## Integración continua
 
-Los workflows de GitHub Actions están en `.github/workflows/` y se ejecutan en cada PR y en cada push a `dev` y `main`, solo cuando cambian archivos de su carpeta.
+Los workflows `backend.yml` y `frontend.yml` se ejecutan en cada PR y push a `dev` y `main` cuando cambian archivos de su carpeta. Cada uno ejecuta sus comprobaciones y pruebas antes de compilar.
 
 | Workflow | Jobs | Pasos |
 | --- | --- | --- |
@@ -172,3 +172,11 @@ Los workflows de GitHub Actions están en `.github/workflows/` y se ejecutan en 
 `alembic check` falla si los modelos tienen cambios sin su migración: genera la migración antes de hacer push.
 
 Dependabot (`.github/dependabot.yml`) abre cada semana PRs hacia `dev` para actualizar las acciones de GitHub y las dependencias de `uv` y `pub`.
+
+### Build de evaluación
+
+`evaluation-build.yml` ejecuta ambos workflows y ofrece la APK en **Actions → Evaluation build → Artifacts → `hogar-app-debug-apk`**. Se activa al subir cambios a `ci/evaluation-build` y se puede lanzar manualmente cuando el workflow esté en la rama predeterminada. La imagen del backend se construye, pero no se publica en un registro ni se despliega.
+
+Para generar la APK de evaluación, configura la variable de Actions `EVALUATION_API_BASE_URL` con la URL HTTPS de la API, incluido `/api/v1`. Si la variable está vacía, la APK usa `http://10.0.2.2:8000/api/v1` y está destinada a pruebas con el emulador, no a la evaluación en un teléfono.
+
+Desde la raíz del repositorio, `bash .github/tests/evaluation-contract.sh` comprueba localmente que ambos workflows tienen grupos de concurrencia distintos y que la compilación acepta una URL HTTPS con host. No ejecuta Flutter ni contacta la VPS.
