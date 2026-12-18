@@ -44,10 +44,12 @@ import '../../features/tasks/presentation/task_strings.dart';
 import '../../features/tasks/presentation/widgets/active_household_scope.dart';
 import '../../features/templates/presentation/screens/templates_screen.dart';
 import '../l10n/app_strings.dart';
+import '../motion/motion_tokens.dart';
 import '../session/session_controller.dart';
 import '../session/session_state.dart';
 import '../validation/validators.dart';
 import '../widgets/app_scaffold.dart';
+import '../widgets/app_tab_bar.dart';
 import '../widgets/step_header.dart';
 import 'route_names.dart';
 
@@ -191,112 +193,113 @@ GoRouter appRouter(Ref ref) {
     },
     errorBuilder: (context, state) =>
         const AppScaffold(child: Text(AppStrings.foundation)),
-    routes: routes.entries
-        .map(
-          (entry) => GoRoute(
-            name: entry.key,
-            path: entry.value.$1,
-            builder: (context, state) => switch (entry.key) {
-              RouteNames.notificationSettings =>
-                const NotificationSettingsScreen(),
-              RouteNames.capacity => CapacityScreen(
-                householdId: state.pathParameters['householdId']!,
+    routes: routes.entries.map((entry) {
+      Widget screen(BuildContext context, GoRouterState state) =>
+          switch (entry.key) {
+            RouteNames.notificationSettings =>
+              const NotificationSettingsScreen(),
+            RouteNames.capacity => CapacityScreen(
+              householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.welcome => const WelcomeScreen(),
+            RouteNames.registerPhone => const PhoneScreen(),
+            RouteNames.registerCode => const CodeScreen(),
+            RouteNames.registerPassword => const PasswordScreen(),
+            RouteNames.registerName => const NameScreen(),
+            RouteNames.registerCharacter => const CharacterScreen(),
+            RouteNames.accountCreated => const AccountCreatedScreen(),
+            RouteNames.login => const LoginScreen(),
+            RouteNames.recoverPhone => const PhoneScreen(recovery: true),
+            RouteNames.recoverCode => const CodeScreen(recovery: true),
+            RouteNames.recoverPassword => const PasswordScreen(recovery: true),
+            RouteNames.householdChoice => const HouseholdChoiceScreen(),
+            RouteNames.householdCreate => const HouseholdCreateScreen(),
+            RouteNames.householdJoin => const HouseholdJoinScreen(),
+            RouteNames.householdInvite => HouseholdInviteScreen(
+              householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.householdProfile => ProfileScreen(
+              householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.householdAvailability => AvailabilityScreen(
+              householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.householdPreferences => PreferencesScreen(
+              householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.householdTemplates => TemplatesScreen(
+              householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.home => const DashboardScreen(),
+            RouteNames.tasks => ActiveHouseholdScope(
+              builder: (householdId) => TasksScreen(householdId: householdId),
+            ),
+            RouteNames.taskCreate => ActiveHouseholdScope(
+              builder: (householdId) =>
+                  TaskFormScreen(householdId: householdId),
+            ),
+            RouteNames.taskUnplanned => ActiveHouseholdScope(
+              builder: (householdId) =>
+                  UnplannedTaskScreen(householdId: householdId),
+            ),
+            RouteNames.taskDetail => ActiveHouseholdScope(
+              builder: (householdId) => TaskDetailScreen(
+                householdId: householdId,
+                taskId: state.pathParameters['taskId']!,
               ),
-              RouteNames.welcome => const WelcomeScreen(),
-              RouteNames.registerPhone => const PhoneScreen(),
-              RouteNames.registerCode => const CodeScreen(),
-              RouteNames.registerPassword => const PasswordScreen(),
-              RouteNames.registerName => const NameScreen(),
-              RouteNames.registerCharacter => const CharacterScreen(),
-              RouteNames.accountCreated => const AccountCreatedScreen(),
-              RouteNames.login => const LoginScreen(),
-              RouteNames.recoverPhone => const PhoneScreen(recovery: true),
-              RouteNames.recoverCode => const CodeScreen(recovery: true),
-              RouteNames.recoverPassword => const PasswordScreen(
-                recovery: true,
+            ),
+            RouteNames.swapDetail => ActiveHouseholdScope(
+              builder: (householdId) => SwapRequestScreen(
+                householdId: householdId,
+                swapId: state.pathParameters['swapId']!,
               ),
-              RouteNames.householdChoice => const HouseholdChoiceScreen(),
-              RouteNames.householdCreate => const HouseholdCreateScreen(),
-              RouteNames.householdJoin => const HouseholdJoinScreen(),
-              RouteNames.householdInvite => HouseholdInviteScreen(
-                householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.taskEdit => ActiveHouseholdScope(
+              builder: (householdId) => TaskFormScreen(
+                householdId: householdId,
+                taskId: state.pathParameters['taskId']!,
               ),
-              RouteNames.householdProfile => ProfileScreen(
-                householdId: state.pathParameters['householdId']!,
-              ),
-              RouteNames.householdAvailability => AvailabilityScreen(
-                householdId: state.pathParameters['householdId']!,
-              ),
-              RouteNames.householdPreferences => PreferencesScreen(
-                householdId: state.pathParameters['householdId']!,
-              ),
-              RouteNames.householdTemplates => TemplatesScreen(
-                householdId: state.pathParameters['householdId']!,
-              ),
-              RouteNames.home => const DashboardScreen(),
-              RouteNames.tasks => ActiveHouseholdScope(
-                builder: (householdId) => TasksScreen(householdId: householdId),
-              ),
-              RouteNames.taskCreate => ActiveHouseholdScope(
-                builder: (householdId) =>
-                    TaskFormScreen(householdId: householdId),
-              ),
-              RouteNames.taskUnplanned => ActiveHouseholdScope(
-                builder: (householdId) =>
-                    UnplannedTaskScreen(householdId: householdId),
-              ),
-              RouteNames.taskDetail => ActiveHouseholdScope(
-                builder: (householdId) => TaskDetailScreen(
-                  householdId: householdId,
-                  taskId: state.pathParameters['taskId']!,
-                ),
-              ),
-              RouteNames.swapDetail => ActiveHouseholdScope(
-                builder: (householdId) => SwapRequestScreen(
-                  householdId: householdId,
-                  swapId: state.pathParameters['swapId']!,
-                ),
-              ),
-              RouteNames.taskEdit => ActiveHouseholdScope(
-                builder: (householdId) => TaskFormScreen(
-                  householdId: householdId,
-                  taskId: state.pathParameters['taskId']!,
-                ),
-              ),
-              RouteNames.load => const LoadScreen(),
-              RouteNames.loadHistory => const LoadHistoryScreen(),
-              RouteNames.loadBreakdown => LoadBreakdownScreen(
-                userId: state.pathParameters['userId']!,
-              ),
-              RouteNames.notifications => const NotificationCenterScreen(),
-              RouteNames.suggestions => const SuggestionsScreen(),
-              RouteNames.suggestionDetail => SuggestionDetailScreen(
-                suggestionId: state.pathParameters['suggestionId']!,
-              ),
-              RouteNames.householdSettings => const HouseholdSettingsScreen(),
-              RouteNames.householdSwitch => const HouseholdSwitchScreen(),
-              RouteNames.memberProfile => MemberProfileScreen(
-                householdId: state.pathParameters['householdId']!,
-                userId: state.pathParameters['userId']!,
-              ),
-              RouteNames.profileEdit => ProfileEditScreen(
-                householdId: state.pathParameters['householdId']!,
-              ),
-              RouteNames.householdEdit => HouseholdEditScreen(
-                householdId: state.pathParameters['householdId']!,
-              ),
-              RouteNames.settingsInvite => HouseholdInviteScreen(
-                householdId: state.pathParameters['householdId']!,
-                settingsMode: true,
-              ),
-              _ => AppScaffold(
-                header: StepHeader(title: entry.value.$2),
-                child: const Text(AppStrings.foundation),
-              ),
-            },
-          ),
-        )
-        .toList(),
+            ),
+            RouteNames.load => const LoadScreen(),
+            RouteNames.loadHistory => const LoadHistoryScreen(),
+            RouteNames.loadBreakdown => LoadBreakdownScreen(
+              userId: state.pathParameters['userId']!,
+            ),
+            RouteNames.notifications => const NotificationCenterScreen(),
+            RouteNames.suggestions => const SuggestionsScreen(),
+            RouteNames.suggestionDetail => SuggestionDetailScreen(
+              suggestionId: state.pathParameters['suggestionId']!,
+            ),
+            RouteNames.householdSettings => const HouseholdSettingsScreen(),
+            RouteNames.householdSwitch => const HouseholdSwitchScreen(),
+            RouteNames.memberProfile => MemberProfileScreen(
+              householdId: state.pathParameters['householdId']!,
+              userId: state.pathParameters['userId']!,
+            ),
+            RouteNames.profileEdit => ProfileEditScreen(
+              householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.householdEdit => HouseholdEditScreen(
+              householdId: state.pathParameters['householdId']!,
+            ),
+            RouteNames.settingsInvite => HouseholdInviteScreen(
+              householdId: state.pathParameters['householdId']!,
+              settingsMode: true,
+            ),
+            _ => AppScaffold(
+              header: StepHeader(title: entry.value.$2),
+              child: const Text(AppStrings.foundation),
+            ),
+          };
+      return GoRoute(
+        name: entry.key,
+        path: entry.value.$1,
+        builder: screen,
+        pageBuilder: _tabRoutes.contains(entry.key)
+            ? (context, state) => _tabPage(state, screen(context, state))
+            : null,
+      );
+    }).toList(),
   );
   ref.onDispose(() {
     router.dispose();
@@ -304,6 +307,26 @@ GoRouter appRouter(Ref ref) {
   });
   return router;
 }
+
+final _tabRoutes = {for (final tab in AppTab.values) tab.routeName};
+
+CustomTransitionPage<void> _tabPage(GoRouterState state, Widget child) =>
+    CustomTransitionPage<void>(
+      key: state.pageKey,
+      name: state.name,
+      arguments: {...state.pathParameters, ...state.uri.queryParameters},
+      restorationId: state.pageKey.value,
+      transitionDuration: MotionTokens.entrance,
+      reverseTransitionDuration: MotionTokens.exit,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+          MediaQuery.disableAnimationsOf(context)
+          ? child
+          : FadeTransition(
+              opacity: animation.drive(CurveTween(curve: MotionTokens.easeOut)),
+              child: child,
+            ),
+      child: child,
+    );
 
 bool _isPublic(String path) =>
     path == '/' ||
