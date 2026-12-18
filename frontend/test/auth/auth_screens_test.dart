@@ -28,8 +28,16 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
+      final storage = MemoryTokenStorage();
+      var revoked = false;
       final dio = Dio()
         ..httpClientAdapter = FakeHttpAdapter((request) async {
+          if (request.path == '/auth/logout') {
+            revoked =
+                (request.data as Map<String, dynamic>)['refresh_token'] ==
+                'refresh';
+            return apiError('INTERNAL_ERROR', 500, {});
+          }
           if (request.path == '/auth/phone-verifications') {
             return jsonResponse(verificationJson(), 202);
           }
@@ -47,7 +55,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+            tokenStorageProvider.overrideWithValue(storage),
             authRepositoryProvider.overrideWithValue(
               AuthRepositoryImpl(AuthRemoteDataSource(dio)),
             ),
@@ -75,6 +83,14 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text(AuthStrings.sendCode), findsNothing);
+      await tapLabel(tester, AuthStrings.logout);
+      await tapLabel(tester, 'Cancelar');
+      expect(storage.tokens, isNotNull);
+      await tapLabel(tester, AuthStrings.logout);
+      await tapLabel(tester, AuthStrings.logout);
+      expect(revoked, isTrue);
+      expect(storage.tokens, isNull);
+      expect(find.text(AuthStrings.createAccount), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
