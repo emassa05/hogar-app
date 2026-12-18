@@ -119,7 +119,11 @@ void main() {
       await tapLabel(tester, AuthStrings.sendCode);
       await tester.enterText(find.byType(EditableText).first, '482715');
       await tapLabel(tester, AuthStrings.verify);
+      expect(find.text('Seguridad de la contraseña'), findsOneWidget);
+      expect(find.text('Contraseña segura'), findsNothing);
       await tester.enterText(find.byType(EditableText).first, 'Segura12');
+      await tester.pump();
+      expect(find.text('Contraseña segura'), findsOneWidget);
       await tapLabel(tester, 'Continuar');
       await tester.enterText(find.byType(EditableText).first, 'Marta');
       await tapLabel(tester, 'Continuar');

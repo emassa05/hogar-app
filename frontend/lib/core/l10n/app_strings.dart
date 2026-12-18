@@ -19,6 +19,7 @@ abstract final class AppStrings {
   static const hidePassword = 'Ocultar contraseña';
   static const countryChile = 'Chile, código de país +56';
   static const otp = 'Código de verificación de seis dígitos';
+  static const passwordStrength = 'Seguridad de la contraseña';
   static const safePassword = 'Contraseña segura';
   static const passwordMinimum = 'Al menos 8 caracteres';
   static const passwordCapital = 'Una letra mayúscula';

@@ -18,6 +18,9 @@ class PasswordRulesChecklist extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rules = PasswordRules(password);
+    final label = rules.isValid
+        ? AppStrings.safePassword
+        : AppStrings.passwordStrength;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final duration = reduced ? Duration.zero : MotionTokens.entrance;
     final items = [
@@ -52,8 +55,7 @@ class PasswordRulesChecklist extends StatelessWidget {
         const SizedBox(height: 8),
         Semantics(
           liveRegion: true,
-          label:
-              '${AppStrings.safePassword}: ${AppStrings.passwordScore(rules.score)}',
+          label: '$label: ${AppStrings.passwordScore(rules.score)}',
           excludeSemantics: true,
           child: Row(
             children: [
@@ -66,7 +68,7 @@ class PasswordRulesChecklist extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  AppStrings.safePassword,
+                  label,
                   style: AppTypography.bodySmall.copyWith(
                     fontWeight: FontWeight.w600,
                     color: rules.isValid
