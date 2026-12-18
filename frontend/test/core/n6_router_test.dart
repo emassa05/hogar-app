@@ -14,7 +14,6 @@ import 'package:hogar_app/core/widgets/app_card.dart';
 import 'package:hogar_app/core/widgets/avatar_circle.dart';
 import 'package:hogar_app/core/widgets/error_banner.dart';
 import 'package:hogar_app/core/widgets/section_label.dart';
-import 'package:hogar_app/core/widgets/step_header.dart';
 import 'package:hogar_app/features/capacity/presentation/capacity_strings.dart';
 import 'package:hogar_app/features/households/domain/household_entities.dart';
 import 'package:hogar_app/features/households/presentation/household_controller.dart';
@@ -118,14 +117,8 @@ void main() {
         tester.widgetList<MemberTile>(find.byType(MemberTile)).first.onAction,
         isNull,
       );
-      expect(
-        find.descendant(
-          of: find.byType(StepHeader),
-          matching: find.byType(AvatarCircle),
-        ),
-        findsOneWidget,
-      );
-      await tapText(tester, 'Casa Los Robles');
+      expect(find.text('Casa Los Robles'), findsOneWidget);
+      await tapText(tester, HouseholdStrings.myHouseholds);
       expect(screen.location, '/households/switch');
       expect(find.text('Perteneces a 2 hogares'), findsOneWidget);
       expect(find.text(HouseholdStrings.profileLocal), findsOneWidget);
@@ -285,7 +278,7 @@ void main() {
     );
   });
 
-  testWidgets('switch reload hides the previous members and header avatar', (
+  testWidgets('switch reload hides the previous members and name', (
     tester,
   ) async {
     final response = Completer<ResponseBody>();
@@ -293,13 +286,6 @@ void main() {
       if (request.path == '/households/household-2') return response.future;
       return householdResponse(request);
     });
-    expect(
-      find.descendant(
-        of: find.byType(StepHeader),
-        matching: find.byType(AvatarCircle),
-      ),
-      findsOneWidget,
-    );
     screen.harness.container
         .read(sessionControllerProvider.notifier)
         .confirmUser(
@@ -317,13 +303,6 @@ void main() {
     await settle(tester);
     expect(find.text('Casa del Mar'), findsOneWidget);
     expect(find.byType(MemberTile), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(StepHeader),
-        matching: find.byType(AvatarCircle),
-      ),
-      findsNothing,
-    );
   });
 
   testWidgets(
@@ -351,7 +330,7 @@ void main() {
           jsonResponse(householdJson()..['members'] = <Map<String, dynamic>>[]),
     );
     expect(find.text(HouseholdStrings.noMembers), findsOneWidget);
-    expect(find.text('0 integrantes'), findsOneWidget);
+    expect(tester.widget<SectionLabel>(find.byType(SectionLabel)).count, 0);
     expect(find.byType(MemberTile), findsNothing);
   });
 
