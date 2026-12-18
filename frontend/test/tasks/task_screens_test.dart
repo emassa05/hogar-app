@@ -79,13 +79,17 @@ void main() {
   });
 
   testWidgets('C2 shows the empty state', (tester) async {
-    await pumpN2Screen(
+    final screen = await pumpN2Screen(
       tester,
       const TasksScreen(householdId: 'household-1'),
       _responder(),
     );
 
     expect(find.text(TaskStrings.emptyTitle), findsOneWidget);
+    await tapText(tester, TaskStrings.mine);
+    await tapText(tester, TaskStrings.resetFilters);
+    await tapText(tester, TaskStrings.createTask);
+    expect(screen.location, '/tasks/new');
   });
 
   testWidgets('C18 takes a free task with an idempotency key', (tester) async {

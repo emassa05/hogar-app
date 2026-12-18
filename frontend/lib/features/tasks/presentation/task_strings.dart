@@ -31,6 +31,7 @@ abstract final class TaskStrings {
   static const period = 'Periodo';
   static const thisWeek = 'Esta semana';
   static const thisMonth = 'Este mes';
+  static const resetFilters = 'Limpiar filtros';
   static const emptyTitle = 'No hay tareas aquí';
   static const emptyBody =
       'Prueba con otro día o cambia los filtros. También puedes crear una tarea nueva.';
