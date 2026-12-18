@@ -67,11 +67,17 @@ void main() {
     ],
   );
 
-  testWidgets('B1 opens an available task from its card', (tester) async {
-    await pumpN2Screen(tester, const DashboardScreen(), respondWith(busy));
-    await tapText(tester, 'Regar las plantas');
-    expect(find.text(RouteNames.taskDetail), findsOneWidget);
-  });
+  for (final title in [
+    'Sacar el reciclaje',
+    'Poner la lavadora',
+    'Cocinar la cena',
+  ]) {
+    testWidgets('B1 opens the detail for $title', (tester) async {
+      await pumpN2Screen(tester, const DashboardScreen(), respondWith(busy));
+      await tapText(tester, title);
+      expect(find.text(RouteNames.taskDetail), findsOneWidget);
+    });
+  }
 
   testWidgets('B1 opens the take confirmation for a free participation', (
     tester,
@@ -87,12 +93,16 @@ void main() {
       }
       return respondWith(busy)(request);
     });
-    await tester.ensureVisible(find.text('Tomar'));
+    await tester.ensureVisible(find.text('Regar las plantas'));
     await tester.pump();
-    final take = tester.getSemantics(find.bySemanticsLabel('Tomar'));
+    expect(find.text('Tomar'), findsNothing);
+    final take = tester.getSemantics(
+      find.bySemanticsLabel(RegExp('^Regar las plantas')),
+    );
+    expect(take.hint, 'Tomar tarea');
     expect(take.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     expect(take.rect.height, greaterThanOrEqualTo(48));
-    await tapText(tester, 'Tomar');
+    await tapText(tester, 'Regar las plantas');
     expect(find.text('¿Seguro que quieres tomar esta tarea?'), findsOneWidget);
   });
 

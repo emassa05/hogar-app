@@ -4,6 +4,7 @@ abstract final class DashboardStrings {
     return first.isEmpty ? 'Hola' : 'Hola, $first';
   }
 
+  static const takeTask = 'Tomar tarea';
   static const unavailable = 'Esta tarea ya no está disponible.';
   static const myWeek = 'Tu parte de la semana';
   static const seeDetail = 'Ver detalle';
