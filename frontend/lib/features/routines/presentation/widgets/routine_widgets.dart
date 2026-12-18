@@ -519,10 +519,10 @@ class _RotationList extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       buildDefaultDragHandles: false,
-      onReorder: (from, to) {
+      onReorderItem: (from, to) {
         final ids = order.map((member) => member.userId).toList();
         final moved = ids.removeAt(from);
-        ids.insert(to > from ? to - 1 : to, moved);
+        ids.insert(to, moved);
         onReorder(ids);
       },
       children: [

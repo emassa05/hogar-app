@@ -9,7 +9,7 @@ Cómo preparar el entorno, ejecutar el proyecto y contribuir a `hogar-app`. Las 
 | [Docker](https://docs.docker.com/get-docker/) con Docker Compose | Reciente | PostgreSQL y Redis locales |
 | [uv](https://docs.astral.sh/uv/) | Reciente | Dependencias y entorno de Python |
 | Python | 3.13 | Backend (uv puede instalarlo con `uv python install 3.13`) |
-| [Flutter](https://docs.flutter.dev/get-started/install) | 3.32.x (estable) | Aplicación móvil |
+| [Flutter](https://docs.flutter.dev/get-started/install) | 3.44.0 o posterior (estable; CI usa 3.44.9) | Aplicación móvil |
 | Android SDK | API 33 o superior | Emulador o dispositivo para ejecutar la app |
 | JDK | 17 | Compilación de Android |
 
@@ -160,7 +160,7 @@ fix(frontend): show overdue tasks on dashboard
 
 ## Integración continua
 
-Los workflows de GitHub Actions están en `.github/workflows/` y se ejecutan en cada PR y en cada push a `dev` y `main`, solo cuando cambian archivos de su carpeta.
+Los workflows `backend.yml` y `frontend.yml` se ejecutan en cada PR hacia `dev` o `main` y en cada push a `dev` cuando cambian archivos de su carpeta. En los push a `main` los ejecuta `deploy.yml`. Cada uno ejecuta sus comprobaciones y pruebas antes de compilar.
 
 | Workflow | Jobs | Pasos |
 | --- | --- | --- |
@@ -168,7 +168,47 @@ Los workflows de GitHub Actions están en `.github/workflows/` y se ejecutan en 
 | | Build Docker image | `docker build` de `backend/` |
 | `frontend.yml` | Format, analyze and test | `flutter pub get`, `dart format --set-exit-if-changed`, `flutter analyze --fatal-infos`, `flutter test --coverage` |
 | | Build debug APK | `flutter build apk --debug` |
+| `deploy.yml` | Backend y frontend | Ejecuta los dos workflows anteriores y publica la APK como artefacto |
+| | Deploy API to VPS | Solo si todo lo anterior pasa: despliega el commit en la VPS y comprueba la API pública |
 
 `alembic check` falla si los modelos tienen cambios sin su migración: genera la migración antes de hacer push.
 
 Dependabot (`.github/dependabot.yml`) abre cada semana PRs hacia `dev` para actualizar las acciones de GitHub y las dependencias de `uv` y `pub`.
+
+### Build de evaluación
+
+`evaluation-build.yml` ejecuta ambos workflows y ofrece la APK en **Actions → Evaluation build → Artifacts → `hogar-app-debug-apk`**. Se activa al subir cambios a `ci/evaluation-build` y se puede lanzar manualmente cuando el workflow esté en la rama predeterminada. La imagen del backend se construye, pero no se publica en un registro ni se despliega.
+
+Para generar la APK de evaluación, configura la variable de Actions `EVALUATION_API_BASE_URL` con la URL HTTPS de la API, incluido `/api/v1`. Si la variable está vacía, la APK usa `http://10.0.2.2:8000/api/v1` y está destinada a pruebas con el emulador, no a la evaluación en un teléfono.
+
+Desde la raíz del repositorio, `bash .github/tests/evaluation-contract.sh` comprueba localmente que ambos workflows tienen grupos de concurrencia distintos y que la compilación acepta una URL HTTPS con host. No ejecuta Flutter ni contacta la VPS.
+
+## Despliegue
+
+Cada push a `main` ejecuta `deploy.yml`: compila y prueba el backend y el frontend y, si todo pasa, despliega la API en <https://hogar.nanex.lol/api/v1/health/ready>.
+
+1. GitHub Actions se conecta por SSH como `hogar-deploy` y envía el SHA del commit. Esa clave solo puede ejecutar `deploy-hogar`; no da acceso a una terminal.
+2. `deploy-hogar` rechaza cualquier commit que no esté en `main`, compila la imagen en la VPS (ARM64) y levanta API, PostgreSQL y Redis con Docker Compose.
+3. La API aplica las migraciones al iniciar. Si no queda saludable, se vuelve a la imagen anterior; las migraciones ya aplicadas no se revierten.
+4. Caddy entrega HTTPS. PostgreSQL y Redis no publican puertos.
+
+### Configuración en GitHub
+
+| Tipo | Nombre | Contenido |
+| --- | --- | --- |
+| Secret | `DEPLOY_SSH_KEY` | Clave privada exclusiva del despliegue |
+| Variable | `DEPLOY_HOST` | `hogar.nanex.lol` |
+| Variable | `DEPLOY_KNOWN_HOSTS` | Clave pública SSH de la VPS |
+| Variable | `EVALUATION_API_BASE_URL` | `https://hogar.nanex.lol/api/v1` |
+
+### Configuración en la VPS
+
+Las credenciales de la aplicación viven solo en `/opt/hogar-app/.env`, legible únicamente por `root`. Las variables están en `deploy/.env.example`; `TWILIO_FROM_NUMBER` y `TWILIO_MESSAGING_SERVICE_SID` son alternativas. Se edita con `sudo nano /opt/hogar-app/.env` y los cambios se aplican en el siguiente despliegue.
+
+Los archivos de `deploy/` son la referencia de lo instalado en la VPS. Por seguridad el despliegue no los actualiza: tras modificarlos, un administrador de la VPS debe instalarlos.
+
+| Archivo | Ubicación en la VPS |
+| --- | --- |
+| `deploy/compose.yaml` | `/opt/hogar-app/compose.yaml` |
+| `deploy/deploy-hogar.sh` | `/usr/local/sbin/deploy-hogar` |
+| `deploy/Caddyfile` | Bloque dentro del Caddyfile central |

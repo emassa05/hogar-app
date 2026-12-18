@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hogar_app/features/routines/domain/routine_entities.dart';
 import 'package:hogar_app/features/routines/presentation/routine_strings.dart';
@@ -127,6 +127,66 @@ void main() {
 
     expect(find.text(RoutineStrings.needRotation), findsOneWidget);
     expect(_writes(screen), isEmpty);
+  });
+
+  testWidgets('C7 saves the adjusted destination when moving a member down', (
+    tester,
+  ) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const TaskFormScreen(householdId: 'household-1'),
+      _responder(),
+    );
+
+    await _openRoutineStep(tester);
+    final rotation = tester.widget<ReorderableListView>(
+      find.byType(ReorderableListView),
+    );
+    rotation.onReorderItem!(0, 1);
+    await settle(tester);
+    expect(find.bySemanticsLabel('1. Pablo'), findsOneWidget);
+    await tapText(
+      tester,
+      RoutineStrings.frequencyLabel(RoutineFrequency.daily),
+    );
+    await tapText(tester, RoutineStrings.createRoutine);
+
+    final body = requestBody(_writes(screen).single);
+    expect(body['assignment'], {
+      'mode': 'rotating',
+      'member_ids': ['user-2', 'user-1'],
+    });
+  });
+
+  testWidgets('C7 saves the rotation after moving a member up', (tester) async {
+    final screen = await pumpN2Screen(
+      tester,
+      const TaskFormScreen(householdId: 'household-1'),
+      _responder(),
+    );
+
+    await _openRoutineStep(tester);
+    expect(find.bySemanticsLabel('2. Pablo'), findsOneWidget);
+    final rotation = tester.widget<ReorderableListView>(
+      find.byType(ReorderableListView),
+    );
+    rotation.onReorderItem!(1, 0);
+    await settle(tester);
+
+    expect(find.bySemanticsLabel('1. Pablo'), findsOneWidget);
+    expect(_writes(screen), isEmpty);
+    await tapText(
+      tester,
+      RoutineStrings.frequencyLabel(RoutineFrequency.daily),
+    );
+    await tapText(tester, RoutineStrings.createRoutine);
+
+    final create = _writes(screen).single;
+    expect(create.path, _routinesPath);
+    expect(requestBody(create)['assignment'], {
+      'mode': 'rotating',
+      'member_ids': ['user-2', 'user-1'],
+    });
   });
 
   testWidgets('C7 alternates between the two chosen people', (tester) async {
