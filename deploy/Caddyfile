@@ -1,0 +1,17 @@
+hogar.nanex.lol {
+	encode zstd gzip
+
+	header {
+		Referrer-Policy no-referrer
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		-Server
+	}
+
+	request_body {
+		max_size 1MB
+	}
+
+	reverse_proxy hogar-api:8000
+}

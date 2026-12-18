@@ -7,7 +7,7 @@ on:
     paths:
       - backend/**
   push:
-    branches: [dev, main]
+    branches: [dev]
     paths:
       - backend/**
 

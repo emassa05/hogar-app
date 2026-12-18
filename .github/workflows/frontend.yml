@@ -12,7 +12,7 @@ on:
     paths:
       - frontend/**
   push:
-    branches: [dev, main]
+    branches: [dev]
     paths:
       - frontend/**
 
