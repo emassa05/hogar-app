@@ -254,11 +254,11 @@ void main() {
       });
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.byType(MemberTile), findsNothing);
-      expect(find.byType(AvatarCircle), findsNothing);
+      expect(find.byType(AvatarCircle), findsOneWidget);
       response.complete(apiError('HOUSEHOLD_NOT_FOUND', 404));
       await settle(tester);
       expect(find.byType(ErrorBanner), findsOneWidget);
-      expect(find.byType(AvatarCircle), findsNothing);
+      expect(find.byType(AvatarCircle), findsOneWidget);
       expect(screen.location, '/households/settings');
       expect(
         screen.harness.container
@@ -320,7 +320,7 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(find.text('Casa Los Robles'), findsNothing);
     expect(find.byType(MemberTile), findsNothing);
-    expect(find.byType(AvatarCircle), findsNothing);
+    expect(find.byType(AvatarCircle), findsOneWidget);
     response.complete(jsonResponse(secondHousehold()));
     await settle(tester);
     expect(find.text('Casa del Mar'), findsOneWidget);

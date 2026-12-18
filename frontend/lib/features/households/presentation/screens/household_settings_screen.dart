@@ -14,6 +14,7 @@ import '../../../../core/widgets/app_icon.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/app_tab_bar.dart';
 import '../../../../core/widgets/section_label.dart';
+import '../../../../core/widgets/tab_layout.dart';
 import '../../../capacity/presentation/capacity_strings.dart';
 import '../../../notifications/presentation/notification_strings.dart';
 import '../../domain/household_entities.dart';
@@ -131,200 +132,202 @@ class HouseholdSettingsScreen extends ConsumerWidget {
         flow.savedPart.isNotEmpty && flow.household?.id == activeId
         ? AsyncData<HouseholdDetail?>(flow.household)
         : active;
-    return HouseholdLayout(
-      title: HouseholdStrings.household,
-      showBack: false,
-      busy: flow.busy,
-      bottomBar: const AppTabBar(current: AppTab.household),
-      child: household.when(
-        skipLoadingOnRefresh: false,
-        skipLoadingOnReload: false,
-        loading: () => LoadPlaceholder(
-          error: null,
-          onRetry: () => ref.invalidate(activeHouseholdProvider),
-        ),
-        error: (error, _) => LoadPlaceholder(
-          error: asAppException(error),
-          onRetry: () => ref.invalidate(activeHouseholdProvider),
-        ),
-        data: (value) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                value?.name ?? HouseholdStrings.noActiveHousehold,
-                style: AppTypography.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              if (value != null) ...[
-                SectionLabel(
-                  key: membersKey,
-                  label: HouseholdStrings.members,
-                  count: value.members.length,
+    return PopScope(
+      canPop: !flow.busy,
+      child: TabLayout(
+        tab: AppTab.household,
+        title: HouseholdStrings.household,
+        child: household.when(
+          skipLoadingOnRefresh: false,
+          skipLoadingOnReload: false,
+          loading: () => LoadPlaceholder(
+            error: null,
+            onRetry: () => ref.invalidate(activeHouseholdProvider),
+          ),
+          error: (error, _) => LoadPlaceholder(
+            error: asAppException(error),
+            onRetry: () => ref.invalidate(activeHouseholdProvider),
+          ),
+          data: (value) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  value?.name ?? HouseholdStrings.noActiveHousehold,
+                  style: AppTypography.titleLarge,
                 ),
                 const SizedBox(height: 16),
-                if (value.members.isEmpty)
-                  const AppCard(child: Text(HouseholdStrings.noMembers)),
-                for (final (index, member) in value.members.indexed) ...[
-                  if (index > 0) const SizedBox(height: 16),
-                  MemberTile(
-                    member: member,
-                    index: index,
-                    showCharacter: true,
-                    canRemove: !member.isMe,
-                    canChangeRole:
-                        !member.isMe ||
-                        value.members
-                                .where(
-                                  (value) => value.role == MemberRole.admin,
-                                )
-                                .length >
-                            1,
-                    onAction:
-                        value.myRole == MemberRole.admin &&
-                            !flow.busy &&
-                            (!member.isMe ||
-                                value.members
-                                        .where(
-                                          (value) =>
-                                              value.role == MemberRole.admin,
-                                        )
-                                        .length >
-                                    1)
-                        ? (action) => unawaited(
-                            _act(context, ref, value.id, member, action),
-                          )
-                        : null,
+                if (value != null) ...[
+                  SectionLabel(
+                    key: membersKey,
+                    label: HouseholdStrings.members,
+                    count: value.members.length,
+                  ),
+                  const SizedBox(height: 16),
+                  if (value.members.isEmpty)
+                    const AppCard(child: Text(HouseholdStrings.noMembers)),
+                  for (final (index, member) in value.members.indexed) ...[
+                    if (index > 0) const SizedBox(height: 16),
+                    MemberTile(
+                      member: member,
+                      index: index,
+                      showCharacter: true,
+                      canRemove: !member.isMe,
+                      canChangeRole:
+                          !member.isMe ||
+                          value.members
+                                  .where(
+                                    (value) => value.role == MemberRole.admin,
+                                  )
+                                  .length >
+                              1,
+                      onAction:
+                          value.myRole == MemberRole.admin &&
+                              !flow.busy &&
+                              (!member.isMe ||
+                                  value.members
+                                          .where(
+                                            (value) =>
+                                                value.role == MemberRole.admin,
+                                          )
+                                          .length >
+                                      1)
+                          ? (action) => unawaited(
+                              _act(context, ref, value.id, member, action),
+                            )
+                          : null,
+                      onPressed: flow.busy
+                          ? null
+                          : () => context.pushNamed(
+                              RouteNames.memberProfile,
+                              pathParameters: {
+                                'householdId': value.id,
+                                'userId': member.isMe ? 'me' : member.userId,
+                              },
+                            ),
+                    ),
+                  ],
+                ],
+                const SizedBox(height: 16),
+                const Text(
+                  HouseholdStrings.settings,
+                  style: AppTypography.titleMedium,
+                ),
+                const SizedBox(height: 12),
+                AppCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      HouseholdSettingsRow(
+                        title: NotificationStrings.entry,
+                        icon: AppIcons.alertCircle,
+                        onPressed: flow.busy
+                            ? null
+                            : () => context.pushNamed(
+                                RouteNames.notificationSettings,
+                              ),
+                      ),
+                      if (value != null) ...[
+                        const Divider(height: 1),
+                        HouseholdSettingsRow(
+                          title: CapacityStrings.entry,
+                          icon: AppIcons.handHeart,
+                          onPressed: flow.busy
+                              ? null
+                              : () => context.pushNamed(
+                                  RouteNames.capacity,
+                                  pathParameters: {'householdId': value.id},
+                                ),
+                        ),
+                      ],
+                      if (value?.myRole == MemberRole.admin) ...[
+                        const Divider(height: 1),
+                        HouseholdSettingsRow(
+                          title: HouseholdStrings.editHousehold,
+                          icon: AppIcons.home,
+                          onPressed: flow.busy
+                              ? null
+                              : () => context.pushNamed(
+                                  RouteNames.householdEdit,
+                                  pathParameters: {'householdId': value!.id},
+                                ),
+                        ),
+                        const Divider(height: 1),
+                        HouseholdSettingsRow(
+                          title: HouseholdStrings.invite,
+                          icon: AppIcons.plus,
+                          onPressed: flow.busy
+                              ? null
+                              : () => context.pushNamed(
+                                  RouteNames.settingsInvite,
+                                  pathParameters: {'householdId': value!.id},
+                                ),
+                        ),
+                      ],
+                      const Divider(height: 1),
+                      HouseholdSettingsRow(
+                        title: HouseholdStrings.myHouseholds,
+                        icon: AppIcons.building,
+                        onPressed: flow.busy
+                            ? null
+                            : () =>
+                                  context.pushNamed(RouteNames.householdSwitch),
+                      ),
+                    ],
+                  ),
+                ),
+                if (value != null) ...[
+                  const SizedBox(height: 24),
+                  const Text(
+                    HouseholdStrings.sensitiveArea,
+                    style: AppTypography.titleMedium,
+                  ),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
                     onPressed: flow.busy
                         ? null
-                        : () => context.pushNamed(
-                            RouteNames.memberProfile,
-                            pathParameters: {
-                              'householdId': value.id,
-                              'userId': member.isMe ? 'me' : member.userId,
-                            },
+                        : () => _leave(context, ref, value),
+                    child: Text(HouseholdStrings.leaveHousehold(value.name)),
+                  ),
+                  if (flow.error case ApiException(
+                    code: ApiErrorCode.lastAdminMustTransfer,
+                  )) ...[
+                    const Text(HouseholdStrings.transferBeforeLeaving),
+                    TextButton(
+                      onPressed: () {
+                        final target = membersKey.currentContext;
+                        if (target != null) {
+                          unawaited(Scrollable.ensureVisible(target));
+                        }
+                      },
+                      child: const Text(HouseholdStrings.manageMembers),
+                    ),
+                  ],
+                ],
+                if (flow.error != null || flow.savedPart.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  SaveFeedback(
+                    error: flow.error,
+                    savedPart: flow.savedPart,
+                    onRetry: flow.busy || activeId == null
+                        ? null
+                        : flow.savedPart == HouseholdStrings.leaveUncertain &&
+                              value != null
+                        ? () => unawaited(_leave(context, ref, value))
+                        : () => unawaited(
+                            ref
+                                .read(householdControllerProvider.notifier)
+                                .refreshConfirmedHousehold(activeId),
                           ),
                   ),
                 ],
               ],
-              const SizedBox(height: 16),
-              const Text(
-                HouseholdStrings.settings,
-                style: AppTypography.titleMedium,
-              ),
-              const SizedBox(height: 12),
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    HouseholdSettingsRow(
-                      title: NotificationStrings.entry,
-                      icon: AppIcons.alertCircle,
-                      onPressed: flow.busy
-                          ? null
-                          : () => context.pushNamed(
-                              RouteNames.notificationSettings,
-                            ),
-                    ),
-                    if (value != null) ...[
-                      const Divider(height: 1),
-                      HouseholdSettingsRow(
-                        title: CapacityStrings.entry,
-                        icon: AppIcons.handHeart,
-                        onPressed: flow.busy
-                            ? null
-                            : () => context.pushNamed(
-                                RouteNames.capacity,
-                                pathParameters: {'householdId': value.id},
-                              ),
-                      ),
-                    ],
-                    if (value?.myRole == MemberRole.admin) ...[
-                      const Divider(height: 1),
-                      HouseholdSettingsRow(
-                        title: HouseholdStrings.editHousehold,
-                        icon: AppIcons.home,
-                        onPressed: flow.busy
-                            ? null
-                            : () => context.pushNamed(
-                                RouteNames.householdEdit,
-                                pathParameters: {'householdId': value!.id},
-                              ),
-                      ),
-                      const Divider(height: 1),
-                      HouseholdSettingsRow(
-                        title: HouseholdStrings.invite,
-                        icon: AppIcons.plus,
-                        onPressed: flow.busy
-                            ? null
-                            : () => context.pushNamed(
-                                RouteNames.settingsInvite,
-                                pathParameters: {'householdId': value!.id},
-                              ),
-                      ),
-                    ],
-                    const Divider(height: 1),
-                    HouseholdSettingsRow(
-                      title: HouseholdStrings.myHouseholds,
-                      icon: AppIcons.building,
-                      onPressed: flow.busy
-                          ? null
-                          : () => context.pushNamed(RouteNames.householdSwitch),
-                    ),
-                  ],
-                ),
-              ),
-              if (value != null) ...[
-                const SizedBox(height: 24),
-                const Text(
-                  HouseholdStrings.sensitiveArea,
-                  style: AppTypography.titleMedium,
-                ),
-                const SizedBox(height: 12),
-                TextButton(
-                  style: TextButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
-                  ),
-                  onPressed: flow.busy
-                      ? null
-                      : () => _leave(context, ref, value),
-                  child: Text(HouseholdStrings.leaveHousehold(value.name)),
-                ),
-                if (flow.error case ApiException(
-                  code: ApiErrorCode.lastAdminMustTransfer,
-                )) ...[
-                  const Text(HouseholdStrings.transferBeforeLeaving),
-                  TextButton(
-                    onPressed: () {
-                      final target = membersKey.currentContext;
-                      if (target != null) {
-                        unawaited(Scrollable.ensureVisible(target));
-                      }
-                    },
-                    child: const Text(HouseholdStrings.manageMembers),
-                  ),
-                ],
-              ],
-              if (flow.error != null || flow.savedPart.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                SaveFeedback(
-                  error: flow.error,
-                  savedPart: flow.savedPart,
-                  onRetry: flow.busy || activeId == null
-                      ? null
-                      : flow.savedPart == HouseholdStrings.leaveUncertain &&
-                            value != null
-                      ? () => unawaited(_leave(context, ref, value))
-                      : () => unawaited(
-                          ref
-                              .read(householdControllerProvider.notifier)
-                              .refreshConfirmedHousehold(activeId),
-                        ),
-                ),
-              ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

@@ -45,7 +45,9 @@ class MemberProfileScreen extends ConsumerWidget {
           : loaded.isMe
           ? HouseholdStrings.ownProfile
           : HouseholdStrings.profileOf(loaded.displayName),
-      onBack: () => context.goNamed(RouteNames.householdSettings),
+      onBack: () => context.canPop()
+          ? context.pop()
+          : context.goNamed(RouteNames.householdSettings),
       child: activeId != householdId
           ? const Text(HouseholdStrings.inactiveHousehold)
           : profile.when(
