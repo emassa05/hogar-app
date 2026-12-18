@@ -21,3 +21,8 @@ jobs:
       - name: Check HTTPS port 443
         if: ${{ !cancelled() }}
         run: curl --noproxy '*' --connect-timeout 10 --max-time 15 --head https://200.13.4.235/
+
+      - name: Check public HTTP control
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: curl --noproxy '*' --connect-timeout 10 --max-time 15 --head http://example.com/
