@@ -86,6 +86,11 @@ abstract final class HouseholdStrings {
   static const appliedEmpty =
       'Empezaste con un hogar vacío. Podrás crear tareas cuando quieras.';
   static const codeHint = 'XXXX-XXXX';
+  static const setupProfile = 'Configurar mi perfil';
+  static const setupPrompt = '¿Quieres configurar tu perfil doméstico?';
+  static const setupBody =
+      'Define tu capacidad, disponibilidad y preferencias para el reparto de tareas. También puedes hacerlo más adelante.';
+  static const setupLater = 'Más adelante';
   static const joinNote =
       'Tu perfil doméstico es propio de cada hogar: podrás completarlo después de unirte.';
   static const nicknameHelp =

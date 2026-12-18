@@ -76,7 +76,34 @@ class _HouseholdJoinScreenState extends ConsumerState<HouseholdJoinScreen> {
   Future<void> _accept() async {
     if (!await _controller.accept() || !mounted) return;
     unawaited(AppHaptics.success());
+    final id = ref.read(householdControllerProvider).household!.id;
+    final configure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text(HouseholdStrings.setupPrompt),
+        content: const Text(HouseholdStrings.setupBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text(HouseholdStrings.setupLater),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text(HouseholdStrings.setupProfile),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
     context.goNamed(RouteNames.home);
+    if (configure == true) {
+      unawaited(
+        context.pushNamed(
+          RouteNames.householdProfile,
+          pathParameters: {'householdId': id},
+        ),
+      );
+    }
   }
 
   Future<void> _openExisting(String id) async {
