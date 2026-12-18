@@ -1,0 +1,19 @@
+name: VPS connectivity check
+
+"on":
+  push:
+    branches: [ci/vps-connectivity]
+
+permissions: {}
+
+jobs:
+  connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check HTTP port 80
+        run: curl --noproxy '*' --connect-timeout 10 --max-time 15 --fail --head http://200.13.4.235/
+
+      - name: Check SSH port 22
+        if: ${{ !cancelled() }}
+        run: timeout 10s bash -c 'true < /dev/tcp/200.13.4.235/22'
