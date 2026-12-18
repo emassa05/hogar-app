@@ -166,4 +166,31 @@ void main() {
     );
     expect(title, findsOneWidget);
   });
+
+  testWidgets('only the main sections fade when they open', (tester) async {
+    final harness = N2Harness((request) async => jsonResponse({}));
+    addTearDown(harness.dispose);
+    await tester.runAsync(harness.signIn);
+    final router = harness.container.read(appRouterProvider);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: harness.container,
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    Object settingsOf(Type screen) =>
+        ModalRoute.of(tester.element(find.byType(screen)))!.settings;
+
+    for (final tab in AppTab.values) {
+      router.goNamed(tab.routeName);
+      await settle(tester);
+      expect(settingsOf(AppTabBar), isA<CustomTransitionPage<void>>());
+    }
+    await tester.tap(find.bySemanticsLabel('Mi perfil'));
+    await settle(tester);
+    expect(
+      settingsOf(MemberProfileScreen),
+      isNot(isA<CustomTransitionPage<void>>()),
+    );
+  });
 }
